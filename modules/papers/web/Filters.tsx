@@ -51,7 +51,7 @@ export function FilterBar({
         <>
           {!brief && (
             <fieldset>
-              <legend>发表时间</legend>
+              <legend>{f.clock?"收录时间":"发表时间"}</legend>
               <div className="pt-period">
                 {[
                   [7, "近 7 天"],

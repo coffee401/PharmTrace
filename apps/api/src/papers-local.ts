@@ -21,7 +21,7 @@ app.addHook("onRequest", async (req, reply) => {
     .header("Referrer-Policy", "no-referrer")
     .header(
       "Content-Security-Policy",
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      "default-src 'self'; connect-src 'self' https://translate.googleapis.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     );
 });
 // Only the anonymous start page is cached across browser sessions. Personal queries stay in the browser.

@@ -31,7 +31,9 @@ import { Icon, Vesicle } from "./Art";
 import { FilterBar } from "./Filters";
 import { Dialog, Guide, PaperDialog, Result, download, uniqueSaved, type Action, type Panel } from "./Reader";
 import { usePapers } from "./usePapers";
+import {Timeline,TimeBar} from "./Timeline";
 import "./papers.css";
+import "./timeline.css";
 
 const tabs = { search: "文献发现", brief: "文献简报", watch: "我的追踪", library: "我的文库" };
 type Tab = keyof typeof tabs;
@@ -477,13 +479,13 @@ export default function Explorer() {
                     <select
                       aria-label="排序方式"
                       value={f.sort}
-                      onChange={(e) => apply({ ...f, sort: e.target.value as Filters["sort"] })}
+                      onChange={(e) => apply({ ...f, clock:undefined, sort: e.target.value as Filters["sort"] })}
                     >
                       {(Object.keys(sorts) as Filters["sort"][])
                         .filter((k) => k !== "cited" || f.source !== "ncbi")
                         .map((k) => (
                           <option key={k} value={k}>
-                            {sorts[k]}
+                            {k==="latest"&&f.clock?"最新收录":sorts[k]}
                           </option>
                         ))}
                     </select>
@@ -641,7 +643,8 @@ export default function Explorer() {
                     Crossref 按期刊文章检索，建议使用英文。部分记录缺少摘要或精确日期，不区分研究类型与开放状态。
                   </p>
                 )}
-                {page?.source === "ncbi" && (
+                {!brief && !exact(f.q) && <TimeBar f={f} change={apply}/>}
+                {page?.source === "ncbi" && !f.clock && (
                   <p className="pt-notice">
                     {f.source !== "ncbi" ? "Europe PMC 响应较慢或不可用，已切换至 PubMed 直连。" : ""}PubMed
                     按出版日期检索，列表优先显示电子发表日，两者可能不同。
@@ -704,7 +707,7 @@ export default function Explorer() {
                     {items.map(draw)}
                   </section>
                 ))
-              : visible.map(draw)}
+              : !library && f.sort==="latest" && !exact(f.q) ? <Timeline key={queryParams(f).toString()} entry={!!f.clock} papers={visible} read={shelf.read} draw={draw} mark={ids=>update({...shelf,read:ids.every(id=>shelf.read.includes(id))?shelf.read.filter(id=>!ids.includes(id)):[...new Set([...shelf.read,...ids])]})}/> : visible.map(draw)}
             {!visible.length && (library || (!busy && !error)) && (
               <div className="pt-empty">
                 <Icon name={library ? "star" : "search"} size={30} />

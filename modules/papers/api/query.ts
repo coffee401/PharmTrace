@@ -31,6 +31,7 @@ export function parseParams(raw: Record<string, unknown>) {
   };
   const source = choice("source", ["epmc", "ncbi", "crossref"] as const) ?? "epmc";
   const params: PaperQuery = {
+    clock: choice("clock", ["entry"]),
     q: str("q", 600),
     author: str("author"),
     journal: str("journal"),
@@ -50,6 +51,7 @@ export function parseParams(raw: Record<string, unknown>) {
   if (params.from && params.to && params.from > params.to) throw new PaperQueryError("起始日期不能晚于结束日期。");
   if (source === "crossref" && (params.topic || params.type || params.oa))
     throw new PaperQueryError("Crossref 不支持这些筛选条件。");
+  if(params.clock && source!=="ncbi") throw new PaperQueryError("收录时间仅可用于 PubMed 直连。");
   return { source, params };
 }
 

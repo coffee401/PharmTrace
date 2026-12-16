@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PaperQueryError, type Paper } from "@aihot/contracts/papers";
-import { parsePubMed, searchPubMed } from "@aihot/backend/publication/pubmed";
+import { searchCrossref } from "@aihot/backend/publication/crossref";
+import { loadPubMedTimes, parsePubMed, searchPubMed } from "@aihot/backend/publication/pubmed";
 import { parseParams, retrieve } from "../api/query.ts";
 import {
   bibtex,
@@ -266,6 +267,66 @@ test("offline NCBI search carries date, sort and page offset into ESearch and fe
       PaperQueryError,
     );
   }
+});
+
+function withHistory(id: string, clock: string) {
+  return record.replace(item.pmid, id).replace("<PubmedData>", [
+    "<PubmedData><History>",
+    '<PubMedPubDate PubStatus="entrez"><Year>2024</Year><Month>2</Month><Day>29</Day><Hour>23</Hour><Minute>5</Minute></PubMedPubDate>',
+    '<PubMedPubDate PubStatus="pubmed"><Year>2024</Year><Month>3</Month><Day>1</Day>' + clock + "</PubMedPubDate>",
+    "</History>",
+  ].join(""));
+}
+
+test("PubMed reports the recorded entry time, distinct from publication and Entrez record creation", async () => {
+  const batch = "<PubmedArticleSet>" + [
+    withHistory("1", "<Hour>7</Hour><Minute>3</Minute>"),
+    withHistory("2", ""), withHistory("3", "<Hour>7</Hour>"),
+    withHistory("4", "<Hour>0</Hour><Minute>0</Minute>"), record,
+  ].join("") + "</PubmedArticleSet>";
+  const [full, day, partial, midnight, missing] = parsePubMed(batch);
+  assert.equal(full.date, "2024-02-29");
+  assert.equal(full.indexedAt, "2024-03-01T07:03");
+  assert.equal(day.indexedAt, "2024-03-01");
+  assert.equal(partial.indexedAt, "2024-03-01");
+  assert.equal(midnight.indexedAt, "2024-03-01T00:00");
+  assert.equal(missing.indexedAt, undefined);
+  const ids = ["1", "2", "3", "1", item.pmid];
+  const times = await loadPubMedTimes(ids, async input => {
+    const url = new URL(String(input));
+    assert.ok(url.pathname.endsWith("/efetch.fcgi"));
+    assert.equal(url.searchParams.get("id"), "1,2,3," + item.pmid);
+    return new Response(batch);
+  });
+  assert.deepEqual(times, { "1": "2024-03-01T07:03", "2": "2024-03-01", "3": "2024-03-01" });
+  for (const invalid of [[], ["1,2"], ["0"], ["-1"], Array(21).fill("1")]) {
+    await assert.rejects(loadPubMedTimes(invalid, async () => assert.fail("must not fetch")), PaperQueryError);
+  }
+});
+
+test("entry timeline asks PubMed to filter the whole index by EDAT without overriding its default order", async () => {
+  const result = await searchPubMed({ clock: "entry", from: "2024-03-01", to: "2024-03-02" }, async input => {
+    const params = new URL(String(input)).searchParams;
+    assert.match(params.get("term")!, /2024\/03\/01:2024\/03\/02\[edat\]/);
+    assert.doesNotMatch(params.get("term")!, /\[dp\]/);
+    assert.equal(params.has("sort"), false);
+    return Response.json({ esearchresult: { idlist: [], count: "0" } });
+  });
+  assert.equal(result.total, 0);
+});
+
+test("Crossref uses the initial DOI registration in UTC and never substitutes a publication date or last update", async () => {
+  const work = { DOI: "10.1234/Test_A", title: ["Example"], published: { "date-parts": [[2024, 2, 29]] },
+    deposited: { "date-time": "2025-11-28T08:00:00Z" } };
+  const reply = await searchCrossref({ scope: "all" }, async () => Response.json({ message: {
+    "total-results": 3, items: [
+      { ...work, created: { "date-time": "2024-03-03T02:15:08+08:00" } },
+      { ...work, DOI: "10.1234/Test_B" },
+      { ...work, DOI: "10.1234/Test_C", created: { "date-time": "2024-03-04" } },
+    ],
+  } }));
+  assert.equal(reply.papers[0].date, "2024-02-29");
+  assert.deepEqual(reply.papers.map(p => p.indexedAt), ["2024-03-02T18:15", undefined, undefined]);
 });
 
 test("only unpaginated searches with compatible filters can fall back from Europe PMC to PubMed", async (t) => {

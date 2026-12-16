@@ -182,7 +182,7 @@ export function buildPaperQuery(params: PaperQuery, index: Index = "epmc"): stri
   const to = params.to || new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
   if (!validDate(from) || !validDate(to) || from > to) throw new PaperQueryError("请使用有效的起止日期，起始日期不得晚于结束日期。");
   parts.push(index === "epmc" ? "FIRST_PDATE:[" + from + " TO " + to + "]"
-    : (from + ":" + to).replaceAll("-", "/") + "[dp]");
+    : (from + ":" + to).replaceAll("-", "/") + (params.clock === "entry" ? "[edat]" : "[dp]"));
   if (journal) {
     const match = CORE_JOURNALS.find(pair => pair.some(name => name.toLowerCase() === journal.toLowerCase()));
     parts.push(term("journal", match?.[1] ?? journal));
@@ -210,6 +210,7 @@ type MedRecord = {
   authorList?: { author?: { fullName?: string; collectiveName?: string }[] };
   journalInfo?: { journal?: { title?: string; medlineAbbreviation?: string } };
   firstPublicationDate?: string;
+  firstIndexDate?: string;
   abstractText?: string;
   pubTypeList?: { pubType?: string[] };
   isOpenAccess?: string;
@@ -257,6 +258,7 @@ function paper(record: MedRecord): Paper | null {
   return {
     id: pmid, pmid, pmcid, doi, title, authors, journal, abstract, type, oa, fullTextUrl,
     url: "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/",
+    indexedAt: record.firstIndexDate && validDate(record.firstIndexDate) ? record.firstIndexDate : undefined,
     date: record.firstPublicationDate ?? "", citations: record.citedByCount ?? 0, topics: paperTopics(title, abstract),
   };
 }

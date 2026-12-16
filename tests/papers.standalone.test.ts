@@ -91,6 +91,8 @@ test("MED core records keep their first-publication date, scientific notation an
   assert.equal(page.total, 3);
   const [pub, sample] = page.papers;
   assert.equal(pub.date, "2026-12-14");
+  assert.equal(pub.indexedAt, "2026-12-15");
+  assert.equal(sample.indexedAt, undefined);
   assert.equal(pub.journal, "International Journal of Pharmaceutics");
   assert.equal(pub.url, "https://pubmed.ncbi.nlm.nih.gov/43186782/");
   assert.equal(pub.abstract, "");

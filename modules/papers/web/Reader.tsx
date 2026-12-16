@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Paper } from "@aihot/contracts/papers";
 import { bibtex, citation, doiLink, paperKey, ris, topicName, types, type Shelf } from "../library";
 import { Icon } from "./Art";
+import { Translation } from "./Translation";
 
 export function Dialog({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -65,7 +66,8 @@ export function Result({
   const saved = shelf.saved.some((item) => paperKey(item) === key);
   const read = shelf.read.includes(key);
   const href = p.fullTextUrl || (p.doi ? doiLink(p.doi) : p.url);
-  const toggle = () => setOpen((v) => !v);
+  const [translated,setTranslated]=useState(false);
+  const toggle = () => {if(open)setTranslated(false);setOpen((v) => !v)};
   const authors = p.authors.length > 4 && !open ? [...p.authors.slice(0, 3), "et al."] : p.authors;
   return (
     <article className={"pt-paper" + (read ? " pt-read" : "") + (compact ? " pt-compact" : "")}>
@@ -95,6 +97,7 @@ export function Result({
           {p.title}
         </button>
       </h3>
+      {translated&&<Translation paper={p}/>}
       {authors.length > 0 && <div className="pt-authors">{authors.join(", ")}</div>}
       {shelf.notes[key] && (
         <div className="pt-note">
@@ -140,6 +143,7 @@ export function Result({
           {open ? "收起摘要" : "展开摘要"}
           <Icon name="chevron" size={14} />
         </button>
+        <button className="pt-more" onClick={()=>{setTranslated(!translated); if(!translated)setOpen(true);}}>{translated?"隐藏译文":"中英对照"}</button>
         {href && (
           <a href={href} target="_blank" rel="noreferrer" onClick={() => act("open", p)}>
             {p.fullTextUrl ? "全文" : p.doi ? "原文" : "PubMed"}

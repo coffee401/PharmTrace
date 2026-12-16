@@ -37,6 +37,7 @@ export const links: Route.LinksFunction = () => [
 
 /** The release rendering this document: once a newer one is deployed, a render error reloads the page (entry.client). */
 export function loader({ request, context }: Route.LoaderArgs) {
+  context.set(documentRead, context.get(documentRead) ?? {});
   for (const m of webModules()) {
     const headers = m.root?.documentHeaders?.(request);
     if (headers) context.set(documentRead, { ...context.get(documentRead), ...headers });

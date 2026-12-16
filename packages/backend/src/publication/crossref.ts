@@ -18,11 +18,19 @@ type Work = {
   "is-referenced-by-count"?: number;
   published?: CrossrefDate;
   issued?: CrossrefDate;
+  created?: { "date-time"?: string };
 };
 
 // Strip the JATS wrappers while keeping comparison signs and inline chemical formulae intact.
 function text(raw = ""): string {
   return plainText(decodeEntities(raw).replace(/<(\/?)jats:/gi, "<$1"));
+}
+
+// "created" denotes the first DOI registration. Never infer a time from the publishing date.
+function createdAt(value?: string): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 16) : undefined;
 }
 
 function toPaper(work: Work): Paper | null {
@@ -36,7 +44,7 @@ function toPaper(work: Work): Paper | null {
   const date = parts.map((part) => String(part).padStart(2, "0")).join("-");
   return {
     id: "doi:" + doi, pmid: "", pmcid: "", doi, title, authors, journal: text(work["container-title"]?.[0]),
-    date, abstract, type: "article", topics: paperTopics(title, abstract),
+    date, indexedAt: createdAt(work.created?.["date-time"]), abstract, type: "article", topics: paperTopics(title, abstract),
     url: "https://doi.org/" + doi.split("/").map(encodeURIComponent).join("/"),
     // A Crossref text-mining link or licence does not establish free reader access.
     oa: false, fullTextUrl: "", citations: work["is-referenced-by-count"] ?? 0,

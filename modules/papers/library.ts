@@ -44,6 +44,7 @@ export function forSource(f: Filters, source: Source): Filters {
   return {
     ...f,
     source,
+    clock:source==="ncbi"?f.clock:undefined,
     ...(source === "crossref" ? { topic: undefined, type: undefined } : {}),
     ...(source !== "epmc" ? { oa: false } : {}),
     sort: source === "ncbi" && f.sort === "cited" ? "relevance" : f.sort,
@@ -62,12 +63,13 @@ export function searchFor(f: Filters, q: string) {
   if (!q && !f.q) return { ...f };
   if (!q) return { ...initial, source: f.source };
   // Default exploratory queries span all years. Preserve filters the reader deliberately set.
-  const fresh = !f.q && !f.journal && !f.author && !f.topic && !f.type && !f.oa && f.days === 30;
+  const fresh = !f.clock && !f.q && !f.journal && !f.author && !f.topic && !f.type && !f.oa && f.days === 30;
   return { ...f, q, scope: "all" as const, ...(fresh ? { days: 0, sort: "relevance" as const } : {}) };
 }
 export function describe(f: Filters) {
   return [
     f.q,
+    f.clock==="entry" && "按收录时间",
     topicName(f.topic),
     f.author,
     f.journal,
@@ -206,7 +208,7 @@ export function mergeBackup(s: Shelf, raw: unknown): Shelf {
           (d) => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d))),
         ) &&
         Object.keys(w.filters).every((k) =>
-          ["q", "source", "type", "topic", "scope", "journal", "author", "days", "from", "to", "oa", "sort"].includes(
+          ["clock", "q", "source", "type", "topic", "scope", "journal", "author", "days", "from", "to", "oa", "sort"].includes(
             k,
           ),
         ) &&

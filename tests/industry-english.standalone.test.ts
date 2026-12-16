@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { CATEGORIES, CATEGORY_TAGS, TAG_DISPLAY, TOPIC_TAGS } from "@aihot/industry/taxonomy";
 import { CATEGORY_EN, TAG_EN, TOPIC_EN, TOPIC_GROUP_EN } from "@aihot/industry/english";
+import { PAPER_TOPICS } from "@aihot/contracts/papers";
+import { normalizeTags } from "@aihot/backend/editorial/vocabulary";
 
 const pack = JSON.parse(readFileSync(new URL("../industry/topics.json", import.meta.url), "utf8")) as {
   groups: Array<{ key: string }>;
@@ -22,4 +24,13 @@ test("every word of the industry pack a reader sees has its English", () => {
     ...pack.groups.filter((g) => !TOPIC_GROUP_EN[g.key]).map((g) => `topic group ${g.key}`),
   ];
   assert.deepEqual(missing, [], "industry/english.ts 缺这些词的英文");
+});
+
+test("the live paper filter and the editorial archive use the same research directions", () => {
+  assert.deepEqual(PAPER_TOPICS.map(({ key, label }) => [key, label]), CATEGORIES.map(({ key, label }) => [key, label]));
+});
+
+test("journal terms normalize to one article type and distinct study tags", () => {
+  assert.deepEqual(normalizeTags(["LNP", "Review", "脂质纳米颗粒", "liposome", "未知标签"]), ["综述", "脂质纳米粒", "脂质体"]);
+  assert.deepEqual(normalizeTags(["systematic review", "bioavailability", "bioequivalence"]), ["系统综述", "生物利用度", "生物等效性"]);
 });

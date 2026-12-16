@@ -10,15 +10,30 @@ function date(year: string, month: string, day: string) {
   return year + "-" + String(m).padStart(2, "0") + (day ? "-" + day.padStart(2, "0") : "");
 }
 
-export function parsePubMed(xml: string): Paper[] {
+// PubStatus="pubmed" is PubMed's [edat]. NCBI supplies local clock fields without a UTC offset.
+function entryTime(field: (key: string) => string): string | undefined {
+  const read = (key: string) => field('PubmedData > History > PubMedPubDate[PubStatus="pubmed"] > ' + key);
+  const day = date(read("Year"), read("Month"), read("Day"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) || !new Date(day).toISOString().startsWith(day)) return;
+  const hour = read("Hour");
+  const minute = read("Minute");
+  if (!/^\d{1,2}$/.test(hour) || !/^\d{1,2}$/.test(minute) || +hour > 23 || +minute > 59) return day;
+  return day + "T" + hour.padStart(2, "0") + ":" + minute.padStart(2, "0");
+}
+
+function entries(xml: string) {
   const $ = load(xml, { xml: true });
   if (!$("PubmedArticleSet").length) throw new Error("NCBI did not return an article set");
-  return $("PubmedArticle")
-    .toArray()
-    .map((node): Paper => {
-      const rec = $(node);
-      const field = (selector: string) => rec.find(selector).first().text().replace(/\s+/g, " ").trim();
-      const pmid = field("MedlineCitation > PMID");
+  return $("PubmedArticle").toArray().map((node) => {
+    const rec = $(node);
+    const field = (selector: string) => rec.find(selector).first().text().replace(/\s+/g, " ").trim();
+    return { $, rec, field, pmid: field("MedlineCitation > PMID"), indexedAt: entryTime(field) };
+  });
+}
+
+export function parsePubMed(xml: string): Paper[] {
+  return entries(xml)
+    .map(({ $, rec, field, pmid, indexedAt }): Paper => {
       const doi = field('ArticleId[IdType="doi"]') || field('ELocationID[EIdType="doi"]');
       const pmcid = field('ArticleId[IdType="pmc"]');
       const title = plainText(rec.find("ArticleTitle").first().html() ?? "");
@@ -47,6 +62,7 @@ export function parsePubMed(xml: string): Paper[] {
       return {
         id: pmid,
         pmid,
+        indexedAt,
         pmcid,
         doi,
         title,
@@ -100,6 +116,21 @@ async function ncbi(endpoint: string, params: Record<string, string>, fetcher: t
   return res;
 }
 
+/** Optional enrichment of an already displayed page; never called during search. */
+export async function loadPubMedTimes(ids: string[], fetcher = fetch): Promise<Record<string, string>> {
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 20 ||
+      ids.some(id => typeof id !== "string" || !/^[1-9]\d{0,9}$/.test(id))) {
+    throw new PaperQueryError("请提供 1 至 20 个有效 PMID。");
+  }
+  const requested = new Set(ids);
+  const response = await ncbi("efetch", { id: [...requested].join(","), retmode: "xml" }, fetcher);
+  const times: Record<string, string> = {};
+  for (const { pmid, indexedAt } of entries(await response.text())) {
+    if (requested.has(pmid) && indexedAt) times[pmid] = indexedAt;
+  }
+  return times;
+}
+
 export async function searchPubMed(params: PaperQuery, fetcher = fetch): Promise<PaperPage> {
   if (params.sort === "cited" || params.oa)
     throw new PaperQueryError("PubMed 直连不提供被引排序和开放许可筛选，请切换至 Europe PMC。");
@@ -115,7 +146,7 @@ export async function searchPubMed(params: PaperQuery, fetcher = fetch): Promise
         retmode: "json",
         retstart: String(start),
         retmax: String(count),
-        sort: params.sort === "relevance" ? "relevance" : "pub_date",
+        ...(params.clock === "entry" ? {} : { sort: params.sort === "relevance" ? "relevance" : "pub_date" }),
       },
       fetcher,
     )

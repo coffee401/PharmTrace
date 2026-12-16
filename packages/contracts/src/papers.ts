@@ -11,6 +11,7 @@ export type PaperQuery = {
   cursor?: string;
   limit?: number;
   scope?: "field" | "all";
+  clock?: "entry";
 };
 
 export function paperIdentifier(q: string): { kind: "doi" | "pmid" | "pmcid"; value: string } | null {
@@ -32,6 +33,8 @@ export type Paper = {
   authors: string[];
   journal: string;
   date: string;
+  /** Provider's entry date or minute. PubMed uses its recorded clock, Crossref DOI creation uses UTC. */
+  indexedAt?: string;
   abstract: string;
   type: "research" | "review" | "trial" | "article";
   oa: boolean;

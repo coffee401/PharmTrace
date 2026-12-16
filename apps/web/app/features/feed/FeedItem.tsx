@@ -19,6 +19,11 @@ import { rememberPreview } from "../item/preview";
 import { Link } from "../../lib/link";
 import { useLocale, useT } from "../../lib/i18n";
 
+// WebKit can crash while snapshotting a long, partly collapsed timeline on Back.
+// Leave its history navigation to the router. Blink also includes AppleWebKit in its UA.
+const ua = typeof window === "undefined" ? "" : navigator.userAgent;
+const feedTransition = !/AppleWebKit\//.test(ua) || /(?:Chrome|Chromium)\//.test(ua);
+
 export interface FeedItemProps {
   item: FeedItemSummary;
   group?: GroupInfo | null;
@@ -88,14 +93,14 @@ export const FeedItem = memo(function FeedItem({ item, group, developments, filt
 
       {isX ? (
         item.summary ? <p className={`mt-1.5 whitespace-pre-line text-ui-body leading-[1.75] line-clamp-5 lg:mt-2 lg:line-clamp-4 ${readTone(read, "text-ink")}`}>
-          <IntentLink viewTransition to={`/items/${item.id}`} onClick={open} className="after:absolute after:inset-0 after:content-['']">
+          <IntentLink viewTransition={feedTransition} to={`/items/${item.id}`} onClick={open} className="after:absolute after:inset-0 after:content-['']">
             {shortAddresses(item.summary)}
           </IntentLink>
-        </p> : <IntentLink viewTransition to={`/items/${item.id}`} onClick={open} aria-label={t(`查看 ${item.x!.authorName} 的帖子`, `View ${item.x!.authorName}'s post`)} className="absolute inset-0" />
+        </p> : <IntentLink viewTransition={feedTransition} to={`/items/${item.id}`} onClick={open} aria-label={t(`查看 ${item.x!.authorName} 的帖子`, `View ${item.x!.authorName}'s post`)} className="absolute inset-0" />
       ) : (
         <>
           <h3 className={`mt-1.5 line-clamp-2 text-ui-subheading-sm font-[650] leading-[1.5] lg:mt-2 lg:line-clamp-none lg:leading-[1.55] ${readTone(read, "text-ink")}`}>
-            <IntentLink viewTransition to={`/items/${item.id}`} onClick={open} className="after:absolute after:inset-0 after:content-['']">
+            <IntentLink viewTransition={feedTransition} to={`/items/${item.id}`} onClick={open} className="after:absolute after:inset-0 after:content-['']">
               {item.title}
             </IntentLink>
           </h3>
@@ -124,7 +129,7 @@ export const FeedItem = memo(function FeedItem({ item, group, developments, filt
       {item.sameEvent && (
         <p className="relative z-10 mt-2 line-clamp-1 text-ui-caption-lg text-ink-4">
           {t("同一件事，精选收录的是", "Same story in Top Picks: ")}
-          <Link viewTransition to={`/items/${item.sameEvent.id}`} className="text-ink-3 transition-colors hover:text-accent">
+          <Link viewTransition={feedTransition} to={`/items/${item.sameEvent.id}`} className="text-ink-3 transition-colors hover:text-accent">
             {t(`《${item.sameEvent.title}》`, `“${item.sameEvent.title}”`)}
           </Link>
         </p>
