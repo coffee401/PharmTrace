@@ -9,6 +9,7 @@
   <title>安布雷拉 · 药剂学文献追踪</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./data/feed.js" defer></script>
+  <script src="./refresh.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -23,7 +24,7 @@
         <button type="button" data-view="saved" aria-pressed="false">收藏<span id="savedCount"></span></button>
       </nav>
       <div class="navtools">
-        <button type="button" id="health" class="tool" aria-label="查看信源状态" title="信源状态"><span data-icon="radio"></span><i id="healthMark"></i></button>
+        <button type="button" id="health" class="tool" aria-label="查看收录范围与补查建议" title="收录范围与补查建议"><span data-icon="radio"></span><i id="healthMark"></i></button>
         <button type="button" id="settings" class="tool" aria-label="阅读设置、翻译和备份" title="阅读设置、翻译和备份"><span data-icon="gear"></span></button>
       </div>
       <a class="aboutReturn" id="aboutReturn" href="#feed" hidden>返回时间线 <span aria-hidden="true">↗</span></a>
@@ -33,6 +34,7 @@
   <main class="frame" id="readerHome">
     <h1 class="srOnly">药剂学文献追踪</h1>
     <div id="notice" hidden></div>
+    <div id="manualStatus" role="status" aria-live="polite" hidden></div>
     <div class="workspace">
 
       <section class="reading" aria-label="论文时间线">
@@ -43,6 +45,11 @@
             <input type="search" name="q" id="search" maxlength="320" autocomplete="off" placeholder="搜索中英文标题、作者、期刊、DOI…" aria-label="检索论文、摘要、作者、期刊或报道">
             
           </div>
+          <div class="basisSwitch" role="group" aria-label="时间线排序依据">
+            <button type="button" data-basis="date" aria-pressed="true">按发表日</button>
+            <button type="button" data-basis="firstSeen" aria-pressed="false">按收录日</button>
+          </div>
+          <button type="button" id="dateJump" class="plainBtn" aria-haspopup="dialog"><span data-icon="calendar"></span>日历</button>
           <button type="button" id="timeInfo" class="plainBtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 8.5v5.3m0-8v1.25" stroke-linecap="round"/></svg>时间说明</button>
           <button type="button" id="filters" class="boxbtn" aria-label="筛选论文"><span data-icon="filter"></span><span>筛选</span><b id="filterCount" hidden></b></button>
         </div>
@@ -57,14 +64,14 @@
         </div>
         <div id="result" class="srOnly" aria-live="polite" aria-atomic="true"></div>
         <div id="applied" hidden></div>
-        <p id="modeHelp" hidden>按本站首次发现的时间倒序，可能包含此前已发表的补录论文。</p>
+        <p id="modeHelp" hidden>按首次收录时间倒序，包含早前发表、最近才收录的论文。</p>
         <div id="week" hidden></div>
         <div id="feed" tabindex="-1"><noscript>打开 JavaScript 后即可在本地读取论文索引。</noscript></div>
         <button type="button" class="boxbtn more" id="more" hidden></button>
         <p id="end" hidden>已到本次筛选的最后一篇</p>
       </section>
     </div>
-    <footer><span>安布雷拉 · 论文索引</span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">数据范围与局限</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
+    <footer><span>安布雷拉 · 论文索引</span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录范围与补查建议</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
   </main>
   <main class="frame aboutPage" id="about" aria-labelledby="aboutTitle" hidden>
     <section class="aboutIntro">

@@ -17,6 +17,7 @@ python -m playwright install chromium
 python tests/fresh_browser_smoke.py
 python tests/reading_review_guards.py
 python tests/month_review.py
+python tests/manual_update.py
 python tests/timeline_guards.py
 python tests/about_smoke.py
 python tests/time_note_smoke.py

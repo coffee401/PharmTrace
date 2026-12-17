@@ -44,6 +44,10 @@ def stamps(b):
   with page(b,articles,w=320,reduce=True,tz=tz) as p:
    assert ui.dates(p)==['2025-01-03','2025-01-01','2024-02-29','2023-12-22']
    before=markers(p); order=ui.seq(p)
+   for selector,expected in [('pubDate','在线发表 2025-01-03'),('inDate','本站收录 2025-02-12 01:35')]:
+    stamp=row(p,0).locator('.metadata .'+selector)
+    assert stamp.is_visible() and expected in stamp.inner_text()
+   assert row(p,3).locator('.metadata .inDate').inner_text()=='本站收录 2025-02-12'
    assert set(before)==set('01256'),before
    for n,val in [('0','23:05'),('1','01-04 11:45'),('2','01-04 00:00'),('5','12-31 19:10'),('6','03-01 04:06')]:
     assert val in before[n],before
@@ -54,7 +58,7 @@ def stamps(b):
    for view in ['weekly','monthly','daily']:
     p.click('#'+view);assert ui.seq(p)==[i for i in order if view=='daily' or i not in (4,6)],(view,ui.seq(p),order)
    mode(p,'firstSeen')
-   assert ui.dates(p)==['2025-02-12'] and markers(p)=={'0':'本站收录 01:35'},(ui.dates(p),markers(p))
+   assert ui.dates(p)==['2025-02-12'] and markers(p)=={'0':'本站收录 2025-02-12 01:35'},(ui.dates(p),markers(p))
    assert '2023-12-22' in row(p,4).locator('.metadata').inner_text()
    mode(p,'date');assert ui.seq(p)==order and markers(p)==before
    ui.no_motion(p)

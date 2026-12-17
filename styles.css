@@ -725,3 +725,137 @@ body[data-page=about] .navtools,body[data-page=about] .views,body[data-page=abou
 .metricHealth h3{margin-top:0}
 .metricRollup{display:flex;flex-wrap:wrap;gap:4px 15px;list-style:none;padding:0;margin:10px 0}
 .metricRollup li{font-variant-numeric:tabular-nums}
+
+/* Choosing an axis changes the grouping, never the dates a reader can see. */
+#readerHome .toolbar{grid-template-columns:var(--rail) minmax(0,1fr) auto auto auto}
+.basisSwitch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:7px;background:var(--dim);margin-right:16px}
+.basisSwitch button{min-height:29px;padding:0 11px;white-space:nowrap;color:var(--hint);font-size:13px;border-radius:5px}
+.basisSwitch button[aria-pressed=true]{color:var(--olive);font-weight:600;background:var(--paper);box-shadow:0 1px 3px #181d1714}
+.basisSwitch button:hover{color:var(--accent)}
+#readerHome #timeInfo{grid-column:4}
+#readerHome #filters{grid-column:5}
+.paperDates{display:inline-flex;align-items:baseline;gap:2px 14px;flex-wrap:wrap;color:var(--hint);font-size:12px;font-variant-numeric:tabular-nums}
+.paperDates time,.metadata .jif,.metadata .summaryMark{white-space:nowrap}
+.paperDates .inDate time{color:var(--indexBlue)}
+.paperDates .pubDate .clockSource{margin-left:4px}
+.paper .record .paperDates{display:flex;gap:2px 14px;font-size:14px}
+.record .paperDates time{font-size:inherit;white-space:normal}
+@media(max-width:930px){
+ #readerHome .toolbar{grid-template-columns:auto minmax(0,1fr) auto auto auto;column-gap:12px}
+ .basisSwitch{margin-right:0}
+ .basisSwitch button{padding:0 8px}
+ #readerHome #timeInfo{margin:0}
+}
+@media(max-width:760px){
+ #readerHome .toolbar{grid-template-columns:auto minmax(0,1fr) auto;gap:7px 12px;padding:8px 0}
+ #readerHome #filters{grid-column:3;grid-row:1}
+ .basisSwitch{grid-row:2;grid-column:1/3;justify-self:start}
+ .basisSwitch button{padding-inline:12px;min-height:30px}
+ #readerHome #timeInfo{grid-row:2;grid-column:2/4;min-height:34px;justify-self:end}
+ .paper .metadata .paperDates{margin-right:-100px;flex:0 0 calc(100% + 100px);margin-top:5px;gap:2px 12px}
+ .paper .metadata .journal{line-height:1.55}
+}
+@media(max-width:425px){
+ #readerHome .toolbar{column-gap:7px}
+ .paper .metadata .paperDates{gap:1px 10px}
+}
+
+/* Index coverage follows the timeline's editorial type and hairlines. */
+#modal.widePanel{width:min(580px,94vw)}
+#modalBody:has(.scopeReview){padding-top:13px}
+.scopeStamp,.dbLine>div,.dbLinks,.scopeNumbers{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.scopeStamp{font-variant-numeric:tabular-nums;justify-content:space-between;color:var(--hint);font-size:12px}
+.scopeNumbers{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:13px 0 9px;background:var(--signalGreenWash);border-radius:7px}
+.scopeNumbers button{display:block;text-align:left;position:relative;color:var(--signalGreen);font-size:12px;line-height:1.4;padding:10px 16px}
+.scopeNumbers button+button{border-left:1px solid var(--hair)}
+.scopeNumbers button>span{display:block;font-weight:500}
+.scopeNumbers b{font:600 27px/1.28 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.scopeNumbers svg{position:absolute;right:13px;top:calc(50% - 8px);height:16px;width:16px}
+.scopeNumbers button:not(:disabled):hover{background:var(--wash)}
+#modalBody .scopeReview p{line-height:1.65;margin:6px 0 10px}
+#modalBody .scopeReview .scopeHint{color:var(--sub)}
+#modalBody .scopeReview .lateIndex,.scopeReview .healthLabel:not([data-state=ok]){color:var(--signalOchre)}
+#modalBody .scopeReview h3{margin:17px 0 0;font-size:16px}
+.dbLine{border-top:1px solid var(--hair);padding-top:10px}
+.dbLine>div{gap:3px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.dbLine strong{font-size:15px}
+.dbLine .healthLabel{margin-left:auto;font-weight:500;font-size:13px}
+#modalBody .dbLine p{margin-top:2px}
+.supplement{padding:13px 0 14px;border-top:1px solid var(--hair)}
+#modalBody .supplement label{margin:0 0 6px;color:var(--ink);font-weight:600}
+.supplement input{border-radius:5px;border:1px solid var(--hair);padding:7px 10px;background:var(--bg);width:100%;color:var(--ink);font-size:14px}
+.dbLinks{gap:6px 20px;font-size:14px;margin:7px 0 0}
+.scopeReview a,.checkResult a{color:var(--indexBlue)}
+.scopeReview a:hover,.checkResult a:hover{text-decoration:underline;text-underline-offset:3px}
+.scopeReview>details{border-top:1px solid var(--hair)}
+.scopeReview>details>summary{padding:11px 0;cursor:pointer;line-height:1.6;color:var(--sub)}
+.scopeReview>details[open]>summary{padding-bottom:3px;font-weight:600;color:var(--ink)}
+.scopeReview summary:hover{color:var(--accent)}
+@media(max-width:570px){
+ #modal.widePanel #modalBody{padding:13px 15px}
+ .widePanel .dialogHead{padding:10px 12px 8px 15px}
+ .widePanel .dialogHead h2{font-size:19px}
+ .scopeNumbers button{padding:10px}
+ .scopeNumbers svg{right:6px}
+ .dbLine>div{gap:3px 6px}
+ .supplement input{font-size:16px}
+ .scopeReview .directoryRows{grid-template-columns:1fr}
+}
+#notice .feedState{display:inline-flex;align-items:center;gap:4px}
+.feedState .i{height:13px;width:13px}
+
+#notice #manualUpdate{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;min-height:30px;border:1px solid var(--hair);border-radius:6px;background:var(--paper);font-weight:500;text-decoration:none;white-space:nowrap}
+#manualUpdate .i{width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#notice #manualUpdate:hover{border-color:var(--strong);background:var(--wash)}
+#manualUpdate[disabled]{opacity:.8;cursor:wait}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) #manualUpdate[aria-busy=true] svg{animation:paperCheck 1.1s linear infinite}
+}
+@keyframes paperCheck{to{transform:rotate(360deg)}}
+#manualStatus{display:flex;align-items:baseline;gap:4px 18px;flex-wrap:wrap;color:var(--hint);font-size:13px;line-height:1.6;padding:9px 0}
+#manualStatus button{color:var(--indexBlue);min-height:26px}
+#manualStatus button:hover{text-decoration:underline;text-underline-offset:3px}
+#manualStatus [data-action=quickView]{font-weight:600;color:var(--signalGreen)}
+#notice a{color:var(--indexBlue);white-space:nowrap}
+@media(max-width:570px){
+ #notice .indexInfo{display:grid;width:100%;grid-template-columns:auto 1fr auto;gap:3px 12px}
+ #notice #manualUpdate{grid-column:3;grid-row:1/3;justify-self:end}
+ #notice .indexInfo time{grid-column:1/3}
+ #notice .feedState{min-height:22px}
+ #notice .indexInfo button{justify-self:start}
+ #manualStatus{font-size:12px;gap:0 12px}
+}
+@media(max-width:365px){
+ #notice .indexInfo{gap:3px 6px}
+ #notice #manualUpdate{padding:2px 6px}
+}
+
+#dateJump{gap:4px;font-size:13px;min-height:34px;white-space:nowrap;color:var(--sub);margin-right:12px}
+#dateJump .i{width:15px;height:15px}
+#dateJump:hover{color:var(--accent)}
+@media(min-width:761px){
+ #readerHome .toolbar{grid-template-columns:var(--rail) minmax(0,1fr) auto auto auto auto}
+ #readerHome #timeInfo{grid-column:5}
+ #readerHome #filters{grid-column:6}
+}
+@media(max-width:760px){
+ #readerHome #dateJump{grid-row:2;grid-column:2/4;justify-self:end;margin-right:72px;z-index:1}
+ #readerHome .basisSwitch{justify-self:start;grid-column:1/3}
+}
+@media(max-width:365px){
+ #readerHome .basisSwitch button{padding:0 6px;font-size:12px}
+ #readerHome #dateJump{margin-right:60px}
+ #dateJump span{display:none}
+}
+.calAxis{display:flex;align-items:center;gap:16px;font-size:13px;margin:0 0 14px}
+.calAxis button{min-height:32px;color:var(--hint)}
+.calAxis [aria-pressed=true]{color:var(--accent);border-bottom:2px solid var(--accent);font-weight:600}
+.calAxis button:last-child{margin-left:auto;color:var(--signalGreen)}
+#modalBody .calGrid .publishedOnly:not([aria-pressed=true]){color:var(--signalGreen);background:var(--signalGreenWash);font-weight:600}
+#modalBody .calGrid button:not(:disabled):hover{outline:1px solid var(--strong)}
+#modalBody .calReason{font-size:13px;margin:12px 0}
+.calhint input{font:14px var(--sans);color:var(--ink);background:var(--bg);min-width:0;width:144px;min-height:34px;padding:4px;border:1px solid var(--hair);border-radius:5px}
+.calhint button{white-space:nowrap}
+.calhint button:last-child{margin-left:auto}
+#applied .lookupDay{padding:5px 11px;color:var(--signalGreen);background:var(--signalGreenWash);border-radius:5px;font-size:13px}
+#applied .dayFeedback{font-size:13px;color:var(--hint)}

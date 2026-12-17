@@ -47,7 +47,7 @@ def init(b, papers=edges, w=1350, reduce=True, tz='Asia/Shanghai'):
             return r.fulfill(path=R / path)
         if path == 'data/feed.js':
             return r.fulfill(content_type='application/javascript', body='window.UMBRELLA_FEED=' + json.dumps(dict(feed, papers=papers)) + ';')
-        if path in ['index.html', 'styles.css', 'app.js']:
+        if path in ['index.html', 'styles.css', 'app.js', 'refresh.js']:
             return r.fulfill(path=R / path)
         return r.abort()
     ctx.route('**/*', rt)
@@ -198,7 +198,7 @@ def common(p):
     p.click('#calMobile')
     assert not p.locator('[data-date="2025-02-29"]').count()
     assert p.locator('#calendar [data-date]').count() == 28
-    assert p.is_disabled('#calendar [data-date="2025-02-27"]')
+    assert p.is_enabled('#calendar [data-date="2025-02-27"]')
     p.click('#calendar [data-date="2025-02-01"]')
     p.click('#weekly')
     assert dates(p) == ['2025-02-01'], dates(p)
@@ -212,8 +212,9 @@ def cal(p):
         if p.is_disabled(prev):
             break
         key(p, prev)
-    assert p.is_disabled(prev)
-    assert foc(p) == 'next', foc(p)
+    assert p.is_enabled(prev) and p.is_enabled(nextcal)
+    assert '2024 年 7 月' in txt(p, '#calendar h2')
+    assert foc(p) == 'prev', foc(p)
 
 
 @case('calendar_next_focus')
@@ -222,8 +223,9 @@ def cal2(p):
     p.click('#calMobile')
     key(p, prev)
     key(p, nextcal)
-    assert p.is_disabled(nextcal)
-    assert foc(p) == 'prev', foc(p)
+    assert '2025 年 3 月' in txt(p, '#calendar h2')
+    p.click('[data-action=calToday]')
+    assert p.is_disabled(nextcal) and p.is_enabled(prev)
 
 
 @case('first_seen')
@@ -284,8 +286,8 @@ def empty(p):
     p.click('#filters')
     assert p.is_disabled('#export')
     p.click('#calMobile')
-    assert not p.locator('[data-date]:enabled').count()
-    assert p.is_disabled(prev) and p.is_disabled(nextcal)
+    assert p.locator('[data-date]:enabled').count()
+    assert p.is_enabled(prev)
     p.click('#modal [data-action=close]')
     p.click('.empty [data-action=reset]')
     assert count(p) == 1 and p.get_attribute('#monthly', 'aria-pressed') == 'true'
