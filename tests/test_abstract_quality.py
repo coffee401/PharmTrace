@@ -50,6 +50,8 @@ class AbstractQuality(TestCase):
         src = "The oral microbiome and innate immune system"
         self.assertTrue(assess(src, "口服微生物和内生免疫系统"))
         self.assertFalse(assess(src, "口腔菌群和固有免疫系统"))
+        self.assertTrue(assess("The oral microbiome", "口腔微生物组型机车"))
+        self.assertTrue(assess("Delivery of medicines", "毒品交付"))
         tokens, words = protect(src, abstract=True)
         self.assertEqual(restore(tokens, words), "The 口腔微生物组 and 先天免疫系统")
 

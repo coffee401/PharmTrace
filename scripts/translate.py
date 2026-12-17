@@ -76,6 +76,8 @@ def protect(text, scientific=True, *, abstract=False):
 def restore(result, words):
     for token, word in words.items():
         pattern = r"(?<![A-Za-z0-9])X\s*" + token[1:] + r"(?!\d)"
+        if re.search(pattern + r"\s*(?:型机车|型飞机|号列车)", result, re.I):
+            raise ValueError("Unexpected term expansion")
         result, count = re.subn(pattern, lambda _: word, result, flags=re.I)
         if count != 1:
             raise ValueError("Key medical term lost or duplicated")
