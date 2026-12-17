@@ -107,6 +107,17 @@ def paged(b):
   width(p)
 def sample(b):
  with page(b,None,w=320,reduce=True) as p:
+  if p.evaluate("window.UMBRELLA_FEED.mode==='daily'"):
+   p.locator('[data-action=latest]').click()
+   newest=p.evaluate("window.UMBRELLA_FEED.papers.map(r=>r.firstSeen).sort().pop()")
+   assert ui.dates(p)==[newest]
+   times=p.locator('.timelineTime').evaluate_all("ts=>ts.map(t=>Date.parse(t.dateTime))")
+   assert times==sorted(times,reverse=True)
+   p.fill('#search','unlikely-987654-noresult & test')
+   assert p.locator('.outside a').count()==2
+   assert 'unlikely-987654-noresult%20%26%20test' in p.locator('.outside a').first.get_attribute('href')
+   width(p)
+ with page(b,None,w=320,reduce=True) as p:
   width(p)
   for d in ui.dates(p):
    t=day(p,d);t.click();assert_open(p,d,False);t.click();assert_open(p,d,True)

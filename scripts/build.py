@@ -1,5 +1,5 @@
 """Package a whitelisted static directory and optional standalone HTML snapshot."""
-import argparse, base64, re, shutil
+import argparse, base64, hashlib, re, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +29,19 @@ def build(single=False):
     found = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
     if found != set(FILES):
         raise ValueError("Unexpected file in site/; use an empty generated directory")
+    # Pages caches individual files. A fresh HTML response must load the matching
+    # daily index, stylesheet and script even if older versions are cached.
+    page = dest / "index.html"
+    markup = page.read_text(encoding="utf-8")
+    for name in FILES:
+        if name in ("index.html", ABOUT_IMAGE):
+            continue
+        ref = f'"./{name}"'
+        if markup.count(ref) != 1:
+            raise ValueError("Missing or duplicated asset reference: " + name)
+        revision = hashlib.sha256((dest / name).read_bytes()).hexdigest()[:16]
+        markup = markup.replace(ref, f'"./{name}?v={revision}"')
+    page.write_text(markup, encoding="utf-8", newline="\n")
     print("Static output:", dest, flush=True)
     if not single:
         return

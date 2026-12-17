@@ -174,9 +174,18 @@ $('#toolsHome').append($('#calendar'));
 $('#sample').hidden=feed.mode!=='seed';
 const bad=feed.sources.some(s=>['error','partial'].includes(s.status));
 $('#healthMark').toggleAttribute('data-bad',bad);
+const lastIngestDay=papers.reduce((last,p)=>p.firstSeen>last?p.firstSeen:last,'');
+const lastIngestCount=papers.filter(p=>p.firstSeen===lastIngestDay).length;
 function banner(){
  const notices=[];
- if(bad)notices.push('部分信源更新不完整。<button data-action="sources">查看详情</button>');
+ if(feed.mode==='daily'&&papers.length&&Number.isFinite(Date.parse(feed.generatedAt))){
+  const generated=formatTime(feed.generatedAt);
+  const recent=lastIngestDay&&lastIngestCount?
+   `<button type="button" data-action="latest" title="查看该日首次收录的论文，按北京时间倒序">${h(lastIngestDay===today?'今日':lastIngestDay.slice(5).replace('-','.'))} 新收录 ${lastIngestCount} 篇</button>`:'';
+  notices.push(`<span class="indexInfo"><span>已收录 ${papers.length} 篇</span>${recent}<time title="索引生成时间（北京时间）">${generated.slice(5)} 更新</time></span>`);
+  if(location.protocol!=='file:'&&Date.now()-Date.parse(feed.generatedAt)>48*3600000)notices.push('索引已超过 48 小时未更新。');
+ }
+ if(bad||notices.length)notices.push(`<button type="button" class="feedState" data-action="sources">${bad?'部分信源更新不完整 · 查看详情':'查看信源'}</button>`);
  if(memoryOnly)notices.push('浏览器存储不可用，本次收藏和设置仅在当前页面有效。请在阅读设置里导出备份。');
  $('#notice').innerHTML=notices.join(' ');$('#notice').hidden=!notices.length;
 }
@@ -621,7 +630,11 @@ function filters(){
 function empty(){
  if(!papers.length)return `<div class="empty">${ico('radio')}<h3>暂无可展示的论文</h3><p>${window.UMBRELLA_FEED?'请查看最近一次索引的更新状态。':'请确保 data/feed.js 与网页一起解压或部署。'}</p><button class="boxbtn" data-action="sources">信源状态</button></div>`;
  const noSaved=view==='saved'&&!papers.some(p=>saved.has(p.id));
- return `<div class="empty">${ico(noSaved?'bookmark':'search')}<h3>${noSaved?'没有可显示的收藏':'未找到匹配论文'}</h3><p>${noSaved?'在时间线里点击书签，可把本期索引中的论文留在这里。':'可以减少筛选条件或改用更短的关键词。'}</p><button class="boxbtn" ${noSaved?'data-view="all"':'data-action="reset"'}>${noSaved?'返回时间线':'清除筛选'}</button></div>`;
+ const query=[f.search,f.keyword].filter(Boolean).join(' ').trim();
+ const external=view==='all'&&query?`<div class="outside"><p>站内搜索只查已收录的论文。点击后会将检索词发送到所选数据库。</p>
+  ${links('查 PubMed ↗','https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(query),'ext')}
+  ${links('查 Crossref ↗','https://search.crossref.org/?q='+encodeURIComponent(query),'ext')}</div>`:'';
+ return `<div class="empty">${ico(noSaved?'bookmark':'search')}<h3>${noSaved?'没有可显示的收藏':'未找到匹配论文'}</h3><p>${noSaved?'在时间线里点击书签，可把本期索引中的论文留在这里。':'可以减少筛选条件或改用更短的关键词。'}</p><button class="boxbtn" ${noSaved?'data-view="all"':'data-action="reset"'}>${noSaved?'返回时间线':'清除筛选'}</button>${external}</div>`;
 }
 // The search corpus is local. Rebuild only a paper whose translation was filled in.
 let searchCache=new WeakMap();
@@ -643,7 +656,9 @@ function filterPapers(){
   (!f.topics.length||p.topics.some(t=>f.topics.includes(t)))&&
   (!f.discovery.length||(p.discovery||[]).some(n=>f.discovery.includes(n)))&&
   terms.every(t=>corpus(p).includes(t))
- ).sort((a,b)=>date(b).localeCompare(date(a))||reportCount(b)-reportCount(a));
+ ).sort((a,b)=>date(b).localeCompare(date(a))||
+  (mode==='firstSeen'&&((Date.parse(b.firstSeenAt)||0)-(Date.parse(a.firstSeenAt)||0)))||
+  reportCount(b)-reportCount(a));
 }
 function paintControls(){
  weekSummary();
@@ -1288,6 +1303,12 @@ function saveCitationImage(heading,sub,meta,when,url){
 const actions={
  share:sharePaper,
  close:closePanel,reset,top:()=>window.scrollTo({top:0,behavior:reduced()?'instant':'smooth'}),
+ latest:()=>{
+  if(!lastIngestDay)return;
+  f=clean();search.value='';view='all';mode='firstSeen';
+  setGranularity('daily',lastIngestDay);f.date=lastIngestDay;
+  foldedDays.delete(lastIngestDay);refresh(true);
+ },
  sources,undo:()=>{if(undo){undo();tell('已撤销')}},
  earlier:(_i,b)=>movePeriod(1,b),
  later:(_i,b)=>movePeriod(-1,b),

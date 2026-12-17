@@ -60,7 +60,15 @@ p,h1,h2,h3,h4,ul{margin:0}
 #settings svg{transition:transform .55s var(--ease)}
 #progress{position:absolute;bottom:-1px;left:0;transform:scaleX(0);transform-origin:left;width:100%;height:1px;background:var(--dot)}
 #notice{font-size:13px;line-height:1.65;padding:10px 0;color:var(--warn);border-bottom:1px solid var(--hair)}
-#notice button{text-decoration:underline;text-underline-offset:3px;margin-left:1em}
+#notice:not([hidden]),.indexInfo{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap}
+#notice:not([hidden]){justify-content:space-between}
+.indexInfo{font-variant-numeric:tabular-nums;color:var(--hint)}
+#notice button{min-height:26px;text-underline-offset:3px}
+#notice .indexInfo button{color:var(--olive);font-weight:600}
+#notice button:hover,.outside a:hover{text-decoration:underline}
+.outside{margin-top:24px}
+.outside a{display:inline-block;color:var(--accent);font-size:14px;margin:0 10px}
+@media(max-width:560px){#notice:not([hidden]),.indexInfo{gap:2px 12px;font-size:12px}.indexInfo time{display:inline-block}}
 .calendar{font-variant-numeric:tabular-nums}
 .monthBar,.asideTitle,.dialogHead,.dayHead{display:flex;align-items:center;gap:9px}
 .monthBar{min-height:31px;margin-bottom:11px;gap:3px}
