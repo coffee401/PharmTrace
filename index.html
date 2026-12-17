@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="安布雷拉：按日追踪药剂学与交叉领域新发表论文，聚合原文、收录与相关报道。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="author" content="Coffee401">
+  <title>安布雷拉 · 药剂学文献追踪</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./data/feed.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a href="#feed" class="skip">跳到论文</a>
+  <header class="mast">
+    <div class="frame mastin">
+      <button type="button" class="brand" id="wordmark" aria-label="安布雷拉，重播标题动效" title="重播标题动效">
+        <span class="nameText" aria-hidden="true"><span class="nameGlyph">安</span><span class="nameGlyph">布</span><span class="nameGlyph">雷</span><span class="nameGlyph">拉</span><span class="nameRule"></span></span>
+      </button><span class="brandMeta"><span class="lat">药剂学文献追踪</span><small id="sample" hidden>样本</small></span>
+      <nav class="views" aria-label="浏览">
+        <button type="button" data-view="all" aria-pressed="true">时间线</button>
+        <button type="button" data-view="saved" aria-pressed="false">收藏<span id="savedCount"></span></button>
+      </nav>
+      <div class="navtools">
+        <button type="button" id="health" class="tool" aria-label="查看信源状态" title="信源状态"><span data-icon="radio"></span><i id="healthMark"></i></button>
+        <button type="button" id="settings" class="tool" aria-label="阅读设置、翻译和备份" title="阅读设置、翻译和备份"><span data-icon="gear"></span></button>
+      </div>
+      <a class="aboutReturn" id="aboutReturn" href="#feed" hidden>返回时间线 <span aria-hidden="true">↗</span></a>
+      <div id="progress" aria-hidden="true"></div>
+    </div>
+  </header>
+  <main class="frame" id="readerHome">
+    <h1 class="srOnly">药剂学文献追踪</h1>
+    <div id="notice" hidden></div>
+    <div class="workspace">
+
+      <section class="reading" aria-label="论文时间线">
+        <div class="toolbar">
+          <div class="range" aria-label="回顾范围"><button type="button" id="daily" aria-pressed="true">按日</button><button type="button" id="weekly" aria-pressed="false">按周</button><button type="button" id="monthly" aria-pressed="false">按月</button></div>
+          <div class="searchbox">
+            <span data-icon="search"></span>
+            <input type="search" name="q" id="search" maxlength="320" autocomplete="off" placeholder="搜索中英文标题、作者、期刊、DOI…" aria-label="检索论文、摘要、作者、期刊或报道">
+            
+          </div>
+          <button type="button" id="timeInfo" class="plainBtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 8.5v5.3m0-8v1.25" stroke-linecap="round"/></svg>时间说明</button>
+          <button type="button" id="filters" class="boxbtn" aria-label="筛选论文"><span data-icon="filter"></span><span>筛选</span><b id="filterCount" hidden></b></button>
+        </div>
+        <div id="toolsHome" hidden>
+          <div class="modes" aria-label="日期依据">
+            <button type="button" data-mode="date" aria-pressed="true">按发表日</button>
+            <button type="button" data-mode="firstSeen" aria-pressed="false">按收录日</button>
+          </div>
+          <button type="button" id="calMobile" class="boxbtn" aria-label="日期导航"><span data-icon="calendar"></span>日期</button>
+          <button type="button" id="zh" class="switch" role="switch" aria-checked="true" aria-label="自动翻译"><span data-icon="lang"></span>自动翻译<i></i></button>
+          <button type="button" class="plainBtn" id="export" title="导出筛选结果，可导入 Zotero"><span data-icon="save"></span>导出 RIS</button>
+        </div>
+        <div id="result" class="srOnly" aria-live="polite" aria-atomic="true"></div>
+        <div id="applied" hidden></div>
+        <p id="modeHelp" hidden>按本站首次发现的时间倒序，可能包含此前已发表的补录论文。</p>
+        <div id="week" hidden></div>
+        <div id="feed" tabindex="-1"><noscript>打开 JavaScript 后即可在本地读取论文索引。</noscript></div>
+        <button type="button" class="boxbtn more" id="more" hidden></button>
+        <p id="end" hidden>已到本次筛选的最后一篇</p>
+      </section>
+    </div>
+    <footer><span>安布雷拉 · 论文索引</span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">数据范围与局限</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
+  </main>
+  <main class="frame aboutPage" id="about" aria-labelledby="aboutTitle" hidden>
+    <section class="aboutIntro">
+      <div class="aboutLead">
+        <p class="aboutKicker">项目手记 <span>01 / ABOUT</span></p>
+        <h1 id="aboutTitle" tabindex="-1">给科研阅读<br>留一条时间线。</h1>
+        <p>安布雷拉是一个自用的药剂学文献索引。想看的不是散落在不同地方的链接，而是今天有哪些新论文、每篇说了什么，以及从哪里核对原文。</p>
+      </div>
+      <div class="aboutSignature">
+        <span class="signatureLabel"><span>作者签名</span><span>MADE BY</span></span>
+        <p class="signatureWord" aria-label="Coffee401" role="img"><span aria-hidden="true">Coffee</span><span class="signatureDigits" aria-hidden="true">401</span></p>
+        <div class="signatureRule" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="signatureCaption">安布雷拉 · 个人科研阅读项目</p>
+      </div>
+      <figure class="aboutPlate">
+        <img src="./assets/about-timeline.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
+        <figcaption><span><b>图 01</b>　散页归线</span><span>原创插图 · 为安布雷拉生成</span></figcaption>
+      </figure>
+
+    </section>
+    <ol class="aboutNotes" aria-label="项目说明">
+      <li><span class="noteNumber" aria-hidden="true">01</span><h2>同一篇，只出现一次</h2><p>用 PubMed、Crossref 和人工补录整理文献，尽量通过 DOI 或 PMID 合并同一篇。出版方原文、数据库收录和媒体报道分别标注。</p></li>
+      <li><span class="noteNumber" aria-hidden="true">02</span><h2>先看日期，再回顾</h2><p>默认按发表日期排，支持按日、周、月回顾，也可切换为本站收录日期。只有出版社公开了可信时分才标记上线时刻，不拿报道时间代替。</p></li>
+      <li><span class="noteNumber" aria-hidden="true">03</span><h2>摘要和导读分开</h2><p>作者摘要只在许可允许时展示，译文、原摘要和导读分别标注。没有展示权限时保留来源入口。这是阅读索引，不代表收齐全部新论文。</p></li>
+    </ol>
+    <section class="aboutTime" id="about-time" aria-labelledby="aboutTimeTitle">
+      <p class="aboutKicker">时间口径 <span>02 / DATES</span></p>
+      <h2 id="aboutTimeTitle" tabindex="-1">怎么看日期与收录范围？</h2>
+      <p class="timeSpan" id="aboutTimeCount"></p>
+      <dl class="timePolicy">
+        <div><dt>日期与时分</dt><dd>默认按论文发表日期归档。出版社明确披露首发时刻和时区时才显示“上线”时分，统一换算为北京时间。本站首次收录时间是另一条轴；数据库的建档日期、媒体报道日期和本站更新批次都不等于论文发表时间。</dd></div>
+        <div><dt>自动回查与迟收</dt><dd>常规更新默认回查近 4 天的发表记录（含当天）。手动触发更新可设为 1 至 31 天。数据库晚一些才收录的文章，另回查距今至多 90 天的发表日期；有来源上限与延时，不保证查全。</dd></div>
+        <div><dt>早期资料与日期精度</dt><dd>有可靠来源和完整年月日的早期论文可以单独补入。导入支持 1500 年及以后的有效日期；只有年份或月份时，不用 1 月 1 日或每月 1 日补齐。支持早期日期不等于已经回填旧论文，当前更新也不会从早年起自动抓取。</dd></div>
+      </dl>
+    </section>
+
+    <footer class="aboutFoot"><span>安布雷拉 · Coffee401</span><a href="#feed" class="backToReading">返回时间线 <span aria-hidden="true">↗</span></a></footer>
+  </main>
+
+  <dialog id="modal" aria-labelledby="modalTitle"><div class="panel">
+    <div class="dialogHead"><h2 id="modalTitle"></h2><button type="button" class="tool" data-action="close" aria-label="关闭" autofocus><span data-icon="x"></span></button></div>
+    <div id="modalBody"></div>
+  </div></dialog>
+  <div class="calendar" id="calendar"></div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <button id="top" type="button" data-action="top" aria-label="回到顶部" hidden><span data-icon="top"></span></button>
+  <input type="file" id="restore" accept="application/json,.json" hidden>
+</body>
+</html>
+

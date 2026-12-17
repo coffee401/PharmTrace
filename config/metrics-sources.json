@@ -1,0 +1,45 @@
+{
+  "policy": "Only approved per-journal public routes, explicit one-year JIF and journal identity; no metrics from public access rules alone.",
+  "allowed": [
+    {
+      "journal": "Pharmaceutics",
+      "issn": "1999-4923",
+      "aliases": [],
+      "provider": "mdpi-imprint",
+      "address": "https://www.mdpi.com/journal/pharmaceutics/imprint",
+      "accessBasis": "https://www.mdpi.com/about/termsofuse/"
+    },
+    {
+      "journal": "Pharmacy",
+      "issn": "2226-4787",
+      "aliases": [],
+      "provider": "mdpi-imprint",
+      "address": "https://www.mdpi.com/journal/pharmacy/imprint",
+      "accessBasis": "https://www.mdpi.com/about/termsofuse/"
+    },
+    {
+      "journal": "Pharmaceuticals",
+      "issn": "1424-8247",
+      "aliases": [],
+      "provider": "mdpi-imprint",
+      "address": "https://www.mdpi.com/journal/pharmaceuticals/imprint",
+      "accessBasis": "https://www.mdpi.com/about/termsofuse/"
+    },
+    {
+      "journal": "Gels",
+      "issn": "2310-2861",
+      "aliases": [],
+      "provider": "mdpi-imprint",
+      "address": "https://www.mdpi.com/journal/gels/imprint",
+      "accessBasis": "https://www.mdpi.com/about/termsofuse/"
+    },
+    {
+      "journal": "Nanomaterials",
+      "issn": "2079-4991",
+      "aliases": [],
+      "provider": "mdpi-imprint",
+      "address": "https://www.mdpi.com/journal/nanomaterials/imprint",
+      "accessBasis": "https://www.mdpi.com/about/termsofuse/"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-16",
+  "asOfZone": "Asia/Shanghai",
+  "purpose": "候选发现与审核，不作为采集开关。未接通不等于不存在报道。",
+  "sources": [
+    {
+      "id": "pubmed",
+      "name": "PubMed / NCBI",
+      "kind": "题录数据库",
+      "mode": "production-auto",
+      "stage": "论文发现，非报道",
+      "home": "https://pubmed.ncbi.nlm.nih.gov/",
+      "policy": "https://www.ncbi.nlm.nih.gov/books/NBK25497/",
+      "risk": "主题覆盖以生命医学为主，收录可晚于首发；不得将数据库页面计作报道"
+    },
+    {
+      "id": "crossref",
+      "name": "Crossref",
+      "kind": "DOI元数据",
+      "mode": "production-auto",
+      "stage": "论文发现与 DOI 对账，非报道",
+      "home": "https://api.crossref.org/",
+      "policy": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "risk": "存储题录不等于许可再发布摘要；正式版与 TDM 许可分别核验"
+    },
+    {
+      "id": "publisher-online",
+      "name": "出版社 Online First / ToC",
+      "kind": "期刊原文",
+      "mode": "manual",
+      "stage": "核实在线日、题目与版本，非报道",
+      "home": "https://www.nature.com/ncomms/",
+      "risk": "早期稿、正式版、勘误各异；编辑专题另立记录，不把摘录和目录当新闻"
+    },
+    {
+      "id": "publisher-press",
+      "name": "出版社编辑新闻／新闻稿",
+      "kind": "出版社报道",
+      "mode": "manual",
+      "stage": "仅接公开具体文章地址；标注出版社",
+      "home": "https://www.nature.com/news",
+      "policy": "https://support.springernature.com/en/support/solutions/articles/6000210843-embargoed-information-sign-for-the-press",
+      "risk": "媒体禁发稿、注册服务及付费新闻不接；出版社新闻室、原文页与自动推文不得重复计作独立报道"
+    },
+    {
+      "id": "university-cn",
+      "name": "高校／科研院所成果动态",
+      "kind": "研究机构原创或转载",
+      "mode": "manual",
+      "stage": "来源明确者优先；对照 DOI、作者、机构",
+      "home": "https://www.cas.cn/syky/",
+      "risk": "同一研究所向大学、院系、总院和公众号提供的同稿只记一个稿件组；没有验明统一 RSS 的站不抓"
+    },
+    {
+      "id": "sciencenet",
+      "name": "中国科学报／科学网",
+      "kind": "科研媒体",
+      "mode": "manual",
+      "stage": "人工核验正文署名和论文链接；如站点受限查看标注来源的公开转载",
+      "home": "https://news.sciencenet.cn/",
+      "risk": "同稿可能同时出现在科学报、院校和中科院页；只计原始编辑来源一条；不转载正文和配图"
+    },
+    {
+      "id": "ebiotrade",
+      "name": "生物通",
+      "kind": "科研媒体／资料速览",
+      "mode": "manual",
+      "stage": "区分作者采写、转载、摘要转述；后两者不算独立报道",
+      "home": "https://www.ebiotrade.com/",
+      "risk": "已见仅将出版方摘要转述的页面，不视作原创采写，不复用其内容"
+    },
+    {
+      "id": "mit-news",
+      "name": "MIT News",
+      "kind": "科研机构新闻 RSS",
+      "mode": "verified-rss-candidate",
+      "stage": "公开 RSS 可发现候选；尚未接生产、需要 DOI 人工核验",
+      "home": "https://news.mit.edu/rss",
+      "policy": "https://news.mit.edu/terms-of-use",
+      "probe": {
+        "httpStatus": 200,
+        "contentType": "application/rss+xml",
+        "linkedItemsPerFeed": 50,
+        "checkedOn": "2026-12-16"
+      },
+      "feeds": [
+        "https://news.mit.edu/topic/mitdrug-delivery-rss.xml",
+        "https://news.mit.edu/topic/mitdrug-development-rss.xml",
+        "https://news.mit.edu/topic/mitnanotech-rss.xml"
+      ],
+      "risk": "仅 MIT、topic 更新节奏不同、机构报道通常依赖原团队。只取标题、链接与日期，不复制正文图像；多入口同 URL 只读一次"
+    },
+    {
+      "id": "eurekalert",
+      "name": "EurekAlert!",
+      "kind": "科研通稿分发平台",
+      "mode": "manual",
+      "stage": "仅查看已发布的公开通稿；原机构作发布方，平台只作宿主",
+      "home": "https://www.eurekalert.org/",
+      "policy": "https://www.eurekalert.org/terms",
+      "risk": "未核到长期可用的公开拉取 RSS/API，密码和禁发时段不接入；同一机构稿跨平台不增计数"
+    },
+    {
+      "id": "wechat",
+      "name": "微信公众号",
+      "kind": "账号内容平台",
+      "mode": "manual",
+      "stage": "人工提交公开单篇链接、DOI、账号、原发/转载与核验入口",
+      "home": "https://mp.weixin.qq.com/",
+      "risk": "平台不是作者。个人看一看、群发库、封闭搜索、扫码登录、验证不接入；学校列出原帖仅证明链接关联"
+    },
+    {
+      "id": "xmol",
+      "name": "X-MOL",
+      "kind": "科研平台",
+      "mode": "manual",
+      "stage": "人工核对资讯页；作者主页或机构转载可作链接关系／传播证据",
+      "home": "https://www.x-mol.com/",
+      "risk": "论文索引不算报道；未核到可用于此站的官方长期 RSS/API；不绕访问控制"
+    },
+    {
+      "id": "inaccessible",
+      "name": "未授权接口、私域和付费剪报",
+      "kind": "缺口",
+      "mode": "excluded",
+      "stage": "不尝试自动访问；按平台正规方式由权利人提供链接",
+      "risk": "包括群内容、删文、付费数据库、embargo、未公开源"
+    }
+  ]
+}

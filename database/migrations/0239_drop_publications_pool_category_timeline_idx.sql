@@ -1,1 +1,0 @@
-DROP INDEX CONCURRENTLY IF EXISTS publications_pool_category_timeline_idx;

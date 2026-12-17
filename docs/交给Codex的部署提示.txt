@@ -1,0 +1,7 @@
+请用我提供的「安布雷拉」源码 ZIP 帮我部署 GitHub Pages。目标仓库：[完整的 OWNER/REPO]；默认分支 main。仓库：[使用指定的空仓库／先确认是否新建]；仓库可见性：[Public / Private]；网站范围：[允许公开／必须私密]。
+
+先解压检查 README、.github/workflows/umbrella.yml、data/feed.js、assets/about-timeline.webp，核对目标归属、网站实际可见性、分支保护与权限。先把拟执行的动作和发布范围报给我，未经确认不要新建、推送、发布、改可见性或放宽安全规则。若无法保证我要求的私密性，暂停。用我现有的 GitHub 授权，必要时让我亲自登录，不索要或保存明文密钥；不覆盖已有内容，不强推。
+
+获得确认后，把源文件按原路径上传到 main（不传 ZIP），将 Settings → Pages 的 Source 设为 GitHub Actions；在 main 手动运行「Umbrella · 文献更新与发布」，days 用 4，不勾选「只核查期刊 JIF」。核对 build、archive、deploy 与站内信源状态。如果我批准验收 JIF，另手动运行并勾选该项；不因核查失败覆盖已知指标，也不用非官方镜像。最后给我 Pages URL、首次运行链接、实际发布范围和是否完成刷新；若只有部分来源成功，说清楚。
+
+随包索引来自真实公开来源，不得补填演示论文、虚拟日期或未核实报道。页面与工作流即使可打开，也不要把部分成功表述为查全。

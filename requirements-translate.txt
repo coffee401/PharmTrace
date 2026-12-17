@@ -1,0 +1,5 @@
+# Optional for local testing; the scheduled workflow installs these automatically.
+ctranslate2==4.6.0
+sentencepiece==0.2.1
+numpy==1.26.4
+PyYAML==6.0.2

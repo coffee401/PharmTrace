@@ -1,45 +1,87 @@
-# PharmTrace · 药剂学文献追踪
+# 安布雷拉 · 药剂学文献追踪
 
-为日常查新、课题调研和组会阅读准备的个人文献工作台。默认查近 30 天的药剂学文献，支持查看原始摘要、保存检索、记录已读、记笔记、导出 RIS / BibTeX。无需账号、数据库或模型密钥即可在本机使用。
+[打开网站](https://coffee401.github.io/PharmTrace/) · [查看定时更新和部署记录](https://github.com/coffee401/PharmTrace/actions/workflows/umbrella.yml)
 
-## 开始使用
+站内搜索覆盖当前已收录的文章。点击信源状态查看更新时刻、来源限额和翻译覆盖。点击筛选可切换到按收录日浏览。网站每天北京时间 08:23 计划更新论文，每月 8 日 09:41 计划核查允许自动访问的期刊影响因子。GitHub 可能延后运行。
 
-需要 Node.js 24.22.1 或同系列更新版本。Windows 可双击根目录的 **打开药剂学文献追踪.cmd**。第一次使用会安装锁定的依赖并构建前端。手动运行步骤如下。
+本仓库已由原 PharmTrace 切换为安布雷拉独立静态版本，保留旧版 Git 历史。浏览器保存的旧版笔记、收藏不会自动迁移。GitHub Pages 的同一域名共享浏览器存储，请勿粘贴敏感内容或含凭据的链接。
+
+**离线使用**　下载源码后运行 `python scripts/build.py --single`，然后双击生成的 `安布雷拉-Coffee401版-真实抓取-离线预览.html`。离线文件不自动更新。也可直接打开项目根目录的 `index.html`，保留同目录的资源文件。
+
+**真实抓取版**：取消独立图标和动态标签页图标。打开站点时「安布雷拉」播放一次；点站名可重播，不会重置当前阅读位置或筛选。跟随系统减少动态效果设置，也可在「阅读设置」手动关闭。
+
+## 关于与署名
+
+站点署名为 **Coffee401**。从页脚进入「关于」，作者信息与项目用途会单独显示；可通过「返回时间线」或浏览器后退回到之前的阅读视图。独立 HTML 和 GitHub Pages 子路径都使用同一个关于页与本地插画，不加载第三方资源。插画以 WebP 随源码交付，单文件预览内嵌同一份。页中不放个人经历或联系方式。
+
+## 用 1 分钟核对功能
+
+1. **校对一篇。** 在 [本次运行验收](docs/RUN.md) 找本轮核过的 DOI，搜索后只出现一张论文卡；点标题可看到摘要或明确的原文入口，论文卡右上角的「分享」可复制链接或卡片文字。系统支持时也可调起分享面板，由你自己决定发给谁。
+2. **时间说明。** 日期视图旁打开说明，查看当前索引跨度，区别发表日、首次收录日和已核时分。跨度不表示历史查全；只有年或月的资料不硬填 1 日。
+3. **原文和中文。** 中文优先时，允许公开翻译且已有译文的作者摘要默认显示标注「中文摘要（未核机译）」的译文，可一键核对原文。缺译、禁译或已发现错译的摘要不展示机译。没有可转载摘要就给原文入口；阅读设置可全局切回原文。
+4. **回顾一周或一个月。** 自然周从周一到周日；自然月按月历排列。按收录日可找原先发表、这次才入库的记录。主题与期刊可搜索、多选，同时可指定收录路径、只看有报道、未读或开放全文。
+5. **保存。** 点书签收藏，筛选页可把当前结果导出为 RIS。已读与收藏的本机备份不含 PDF 或你自行粘贴的摘要。
+
+本版从 **0 篇** 启动，未预先加入手工论文、导读或报道。随包的页是这次真实获取后的静态快照，不会自行联网刷新。实际条数、检索窗口、双源去重和机器翻译状态见 [本次运行验收](docs/RUN.md)。缺 JIF 留空；没有报道的状态也不表示没有其他渠道报道。
+
+## 在其他 GitHub 仓库部署副本
+
+[独立中文部署说明（含未来可复制给 Codex 的提示）](docs/DEPLOY.md) · [只复制提示文字](docs/交给Codex的部署提示.txt)
+
+**不要直接上传 ZIP。** 新建空仓库，默认分支用 `main`。下列步骤由仓库所有人操作。GitHub Pages 通常对外公开，私有仓库也不一定意味着站点私密；先确认计划、可见范围与 Actions 额度。不要把私有文稿、受限 PDF、令牌、个人微信或个人阅读备份放进仓库。
+
+1. 解压，把**目录里的文件与文件夹**上传到仓库根目录，保证 `index.html` 和 `.github/workflows/umbrella.yml` 直接在对应位置，不能再多套一层项目目录。用 GitHub Desktop 或 Git 上传可避免漏掉隐藏目录。若浏览器漏传 `.github`，用 GitHub 的 **Add file → Create new file**，名称输入 `.github/workflows/umbrella.yml`，粘贴包内同名文件全文。切勿改成 `.txt`。生成的 `site/` 和预览 HTML 均非运行所必需。
+2. 仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。确保 Actions 已开启，仓库策略允许工作流使用指定的 GitHub 官方 Actions，并允许归档任务写入 `main` 上的 `data/feed.js`。若分支保护禁止机器人提交，请使用支持该策略的独立站点仓库；不要为此关闭组织的保护规则。
+3. 打开 **Actions → Umbrella · 文献更新与发布 → Run workflow**，选 `main`，首次用默认 4 天。代码 push 只发布当前数据，不触发外部检索；**手动运行或定时运行才会刷新**。若上传时 Pages 尚未配置，先按上一步配置，再运行。
+4. 等待 build、archive、deploy 结束。点 deploy 的环境 URL 或 **Settings → Pages → Visit site**。打开「信源与覆盖范围」核对生成时间、各来源、完整度及上次成功时间。异常时会保留已有论文；部分成功不等于全部检索成功。
+5. 自动刷新计划为 **每天 00:23 UTC，即北京时间 08:23**。GitHub 可能排队，且任务耗时取决于 API 与翻译量，不承诺准点。长期无活动的公开仓库可能被暂停定时任务；可在 Actions 中重新启用并手动补跑。临时加大回看窗口可在手动运行时选择 1 至 31 天，但高流量时仍受来源上限约束。
+
+[GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [定时事件与限制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [工作流配置](.github/workflows/umbrella.yml)
+
+## 摘要、导读和筛选不是一回事
+
+标题现在点开卡片详情，不会先跳到外站；详情里仍有明确的原文按钮。 作者摘要、译文和导读分开标识；当次可在站内阅读的摘要数，以 [本次运行验收](docs/RUN.md) 为准。没有可转载摘要仍可循出处；网站不擅自翻译或传播限原文及无权再发的正文。见 [摘要权限、本机保存与兼容说明](docs/ABSTRACTS.md)。
+
+- 「研究方向」与「学术期刊」会分别显示当前索引所包含的论文数与监测目录。目录中的「0」表示当前索引未发现匹配记录，**不等于没有发表**。80 本监测刊不是目录全集；论文按主题查询仍可能来自目录外。任意检索词只筛已有索引，不会改后台订阅。想增加后台术语或期刊，修改 [config/topics.json](config/topics.json) 的词组或规范 ISSN／别名，查正反例后执行 GitHub 手动更新。
+- 「发现方式」分为 PubMed、Crossref、人工补录；论文出处看期刊和原文，相关报道另筛，并保留其媒体出处。三者不是同一个“信源”。
+
+## 自动更新与机译
+
+- **自动检索**：[PubMed](https://pubmed.ncbi.nlm.nih.gov/) 主题和核心刊、[Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 出版方交存记录。期刊名单含 15 本核心、65 本交叉，另做不限期刊的 PubMed 主题检索。12 方向、210 条短语可以按需编辑。默认回查 4 天并补录 90 天内迟收稿；PubMed 单次上限 2,400 条，Crossref 每组每个窗口至多 600 条，触顶与超时会在信源面板提示。回放结果见[验收说明](docs/QA.md)，不是全网覆盖保证。
+- **JIF 年度核查**：对允许自动读取的期刊按月尝试更新明确年度的 JIF；遇到失败保留旧值。其它期刊仍按官网逐条人工核验。可手动单独核查，不抓论文。详见 [影响因子范围与实测](docs/JIF.md)。
+- **中文报道**：目前是核实后人工登记，不是对所有公众号和 X-MOL 自动爬取。补入 [config/reports.json](config/reports.json) 后，下一次手动或定时采集自动按 DOI 归到论文下。已核稿件保留原发／转载等标签，同稿保留入口但不当多家独立采写。12 类来源的人工、自动、仅候选等状态见 [报道覆盖与核验](docs/REPORTING.md)。
+- **后台尝试英译中**：在采集的 GitHub 运行机上下载经 SHA-256 校验的约 71 MB 英中模型，离线推理，不调用收费 API。优先处理新标题，然后处理可展示的英语摘要。内置可编辑[领域词表](config/glossary.json)。翻译按论文标识、原文与模型／词表版本缓存。阅读界面默认只显示核对过的中文题名（规范 DOI／PMID 和原题同时匹配）及可展示的作者原摘要。新稿的机译只在主动打开「阅读设置 → 显示未核机译」后带提示显示，不随分享变成论文题名。已知错译仍屏蔽；自动阅读线索另有待核标签。译文、原文和阅读偏好不改变公共索引。
+- **摘要可读性**：当天收录时若来源返回摘要，记录读者可打开的来源页；只有明确允许再发布和翻译的摘要才能收录全文。人工导读必须可回到依据，自动采集不凭题目生成研究结论。国内报道链接仍独立展示。
+- **新文自动阅读线索**：GitHub 的手动或定时更新会对确认可再发布和改写的英文摘要做本地规则分析，指出研究对象、读数和证据边界，并链接摘要与句序。自动线索标注待人工复核，不替代摘要译文；未核许可、语言或线索不足就不给。已有人工中文导读优先。此功能无需 API 或额外模型，也不把题名、用户信息或摘要交给第三方。运行方式见 [自动阅读线索](docs/AUTO-READING.md)。
+- **用户主动选用的云端增强**（可略过）：如果仓库所有人接受将待译公开标题及授权摘要发送给 DeepL，并确认其套餐与费用，可同时设置 Actions **Variable** `TRANSLATION_PROVIDER=deepl` 和 **Secret** `DEEPL_AUTH_KEY`。两者缺一仍为离线模式。每轮尝试至多 15,000 个原文字符，超额或 API 失败转本地模型；已有缓存不会被强制重译。切勿将密钥写进脚本或前端。该选项仅做了模拟验证，没有实际调用付费服务。[认证](https://developers.deepl.com/docs/getting-started/auth) · [翻译接口](https://developers.deepl.com/api-reference/translate)
+- **隐私**：浏览器本地保存收藏、已读与偏好；不收集阅读行为。禁止存储时退回当前页面内存。不同浏览器、设备、域名或离线文件不自动同步，迁移前先备份。若配置 Actions Secret `CONTACT_EMAIL`，此联系方式仅作为 API 请求参数向 NCBI 与 Crossref 标识调用方，不写入页面；默认不提供。外部跳转或主动使用外部翻译时，第三方将按所选操作收到对应地址或文本。
+
+## 维护入口
+
+| 想调整的内容 | 文件 |
+| --- | --- |
+| 选刊、主题词与英中术语 | [topics.json](config/topics.json) · [glossary.json](config/glossary.json) |
+| 自己要补录的论文、导读和报道（本版为空） | [curated.json](config/curated.json) · [extra.json](config/extra.json) · [recent.json](config/recent.json) · [reports.json](config/reports.json) |
+| 有年份、ISSN 和公开出处的期刊指标 | [metrics.json](config/metrics.json) |
+| 布局、交互、站名动效 | [index.html](index.html) · [styles.css](styles.css) · [app.js](app.js) |
+| 刷新 / 合并 / 翻译 / 构建 / 校验 | [scripts/](scripts/) · [tests/](tests/) |
+| 设计规划、数据流程、验证和限制 | [设计与维护](docs/DESIGN.md) · [来源核对](docs/SOURCES.md) · [报道覆盖](docs/REPORTING.md) · [验收说明](docs/QA.md) |
+
+### 本地刷新（可选，使用 Python 3.12）
+
+不必为了体验页面执行这些命令。需要运行采集时建议先在独立虚拟环境安装翻译依赖。Windows 上如 `python` 不可用可用 `py -3.12`。
 
 ```sh
-npm ci --no-fund --no-audit
-npm run build:papers
-npm start
+python -m pip install --only-binary=:all: -r requirements-translate.txt
+python -m unittest discover -s tests -v
+python scripts/update.py --days 4
+python scripts/check.py
+python scripts/build.py --single
 ```
 
-进入 [本机工作台](http://127.0.0.1:4317/)。仅监听本机。保持地址和浏览器配置一致，才能继续使用原来的文库。手动启动时按 Ctrl+C 关闭，用脚本启动时关闭最小化的服务窗口。更新代码后重新执行构建命令并重启。
+`--skip-translation` 可只更新元数据。**本版未投放任何精选样本，不要在正式索引上运行 `--seed`**。要安全演练，可把项目解压到独立工作目录，再使用 `python scripts/update.py --days 1 --limit 12 --output verify.js`，不要覆盖自己的正式索引。如需恢复，使用 Git 中上一个有效版本的 `data/feed.js` 后重新执行校验。
 
-## 每天的阅读流程
+### 归属与许可
 
-1. **文献发现**。按最新发表浏览，以 12 种药剂学期刊和跨刊题名词为起点，按照制剂与处方、药物递送、生物药剂学、辅料与材料、工艺与质量、稳定性与表征筛选。只看未读会在已加载的结果中隐藏已读项。标题和“展开摘要”都能直接阅读，打开原文会标记已读。
-2. **查全课题**。从默认状态输入 `脂质体 AND "oral delivery"` 即可搜索全部学科和年份。可用布尔表达式、短语、作者、期刊、编号、日期、文章类型与开放获取条件。特定方向词支持中英文同义词。按 `/` 聚焦。题录补查可切到 Crossref。参见[检索指南](docs/search-guide.md)。
-3. **我的追踪**。点击“追踪检索”，将关键词和筛选条件命名保存。下次点“查看最新”会重查，按已加载记录的 DOI 或 PMID 与上次记录比较。看完点击“记录本次查看”。“新发现”可能含延迟入库的论文。若原来只加载了第一页，后续页里未记录的论文也算新发现。没有定时邮件或后台推送。
-4. **文献简报**。选今天、近 7 天或近 30 天，按首个匹配方向归类。同一 DOI 或 PMID 去重后，可复制 Markdown 书目。仅整理已加载的条目，覆盖量随“加载更多文献”更新。
-5. **我的文库**。点击书签或写笔记加入。可检索笔记、筛选未读、勾选后导出 RIS 给 Zotero，或 BibTeX 给 LaTeX。未勾选时导出当前显示的记录。“备份全部”保存个人文库、笔记、追踪与已读状态，换浏览器前请备份。导入同一条笔记以本机为准。
+此项目为独立编写的静态实现，参考 [AIHOT](https://github.com/KKKKhazix/AIHOT) 的聚合与回看思路，不是其官方分支。第三方论文、新闻、译文及模型权属各异，见 [来源核对](docs/SOURCES.md) 与 [第三方说明](NOTICE.md)。
 
-## 时间线与中英对照
-
-发现页按天折叠。选择“收录时间”切换至 PubMed 的 [EDAT](https://pubmed.ncbi.nlm.nih.gov/help/#edat)，连同保存的课题条件按收录日期查询。时分来自 PubMed 原始记录，未注明时区，批量收录可能同一时刻。日期跳转、前后一天以及按组已读都基于当前模式。此模式不提供被引排序或开放许可筛选。EDAT 在个别历史文献中可能回填为发表日。
-
-点击“中英对照”，首次同意后仅将所选论文公开标题与摘要发给 Google 翻译。服务连通性和可用性取决于网络，译文仅供初读。英文原文、数字与术语可直接核对。翻译不会发送笔记或已读记录。
-
-## 收录与证据
-
-- Europe PMC 的 MED 数据与 NCBI PubMed 直连共享大量记录。首个请求失败或超过约 5.5 秒时，对两者语义兼容的查询并行尝试 PubMed。翻页、开放许可筛选和被引排序不会自动换库。页面显示实际来源。
-- Crossref 补查 DOI 期刊题录。库间的发表日口径、摘要、作者与引用数可能不同。按月或年提供的记录保留原有精度。正式引用前核对出版商原文。查不到时先移除时间与主题条件，再使用英文同义词和跨库复查。
-- 普通关键词检索仍排除若干非论文类型，见检索指南。专题与期刊表只用于发现和缩小范围。无商业数据库或中文全文数据库授权。做系统综述时应另行核对其他数据库及检索方案。
-- 收藏、笔记、阅读状态、追踪和最近的检索结果保存在浏览器。本机服务可缓存无个性化信息的首页查询，数据不提交。检索条件经本机服务发送到对应外部数据库。不要输入敏感研究资料。[隐私草案](site/pages/privacy.md)与[使用规则草案](site/pages/terms.md)留待站主公开部署前确认。
-
-## 开发与原框架
-
-基于 [KKKKhazix/AIHOT](https://github.com/KKKKhazix/AIHOT/tree/3d7826e9e0074bd574c1aac039ae8b58791f50c0) 的独立定制。保留 [MIT 许可](LICENSE) 和 [NOTICE](NOTICE)，使用独立的站名与标识。设计说明见[工作台设计](docs/pharmtrace.md)。
-
-- `modules/papers/` 包含阅读、检索、追踪和书目逻辑，通过 `site/modules/` 注册。轻量入口为 `apps/api/src/papers-local.ts`，完整框架中的同一页面位于 `/papers`。
-- `packages/backend/src/publication/` 提供公开读取层。`packages/contracts/src/papers.ts` 定义论文契约、期刊和方向。`industry/` 包含后台使用的来源、分类、提示词与准入规则。
-- 原站完整模式另需 PostgreSQL，参阅[部署文档](docs/deploy.md)、[架构](docs/architecture.md)、[定制](docs/customize.md)。保留后台精选、订阅与刊物功能。示例模型评分门槛保留原数值，需使用站主标注的样本[校准](docs/selection.md)。本机检索路径不会启动采集、模型、推送或发送凭据。
-- 验证可运行 `npm run typecheck`、`npm run test:papers`、`npm run build -w @aihot/web`、`npm run test:web`。完整后端测试需为 `DATABASE_URL` 指定以 `_test` 或 `_ci` 结尾的专用临时库，再执行 `npm test`。完整服务启动后执行 `node scripts/smoke.ts --base http://127.0.0.1:3000`。

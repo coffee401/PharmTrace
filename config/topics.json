@@ -1,0 +1,1122 @@
+{
+  "topics": [
+    {
+      "name": "药物递送",
+      "terms": [
+        "drug delivery",
+        "drug carrier",
+        "delivery vehicle",
+        "delivery platform",
+        "targeted delivery",
+        "drug transport",
+        "drug targeting",
+        "prodrug",
+        "antibody drug conjugate",
+        "drug conjugate",
+        "drug loaded",
+        "drug encapsulation",
+        "intracellular delivery",
+        "brain delivery",
+        "drug release",
+        "drug eluting",
+        "targeted drug",
+        "antibody conjugate"
+      ]
+    },
+    {
+      "name": "制剂工程",
+      "terms": [
+        "pharmaceutical formulation",
+        "drug formulation",
+        "dosage form",
+        "tablet formulation",
+        "direct compression",
+        "tablet coating",
+        "pharmaceutical manufacturing",
+        "hot melt extrusion",
+        "amorphous solid dispersion",
+        "pharmaceutical cocrystal",
+        "drug solubility",
+        "pharmaceutical freeze drying",
+        "pharmaceutical stability",
+        "oral formulation",
+        "injectable formulation",
+        "self emulsifying",
+        "pharmaceutical 3D printing",
+        "orodispersible",
+        "solid dosage",
+        "pharmaceutics"
+      ]
+    },
+    {
+      "name": "纳米药物",
+      "terms": [
+        "nanomedicine",
+        "nanocarrier",
+        "liposome",
+        "liposomal",
+        "lipid nanoparticle",
+        "solid lipid nanoparticle",
+        "nanostructured lipid carrier",
+        "polymeric micelle",
+        "polymeric nanoparticle",
+        "drug nanocrystal",
+        "drug nanocarrier",
+        "nanosuspension",
+        "nanotherapeutic",
+        "nanodrug",
+        "nanoformulation",
+        "nanoemulsion",
+        "nanovesicle",
+        "theranostic nanoparticle",
+        "nanoparticle delivery",
+        "nanoparticulate delivery",
+        "nanomedicinal",
+        "lipid based nanoparticle"
+      ]
+    },
+    {
+      "name": "核酸与生物药",
+      "terms": [
+        "mRNA delivery",
+        "siRNA delivery",
+        "RNA delivery",
+        "nucleic acid delivery",
+        "gene delivery",
+        "protein delivery",
+        "peptide delivery",
+        "gene carrier",
+        "mRNA vaccine",
+        "lipid nanoparticle",
+        "ionizable lipid",
+        "ionisable lipid",
+        "exosome delivery",
+        "vaccine delivery",
+        "biologic formulation",
+        "antibody formulation",
+        "protein formulation",
+        "oligonucleotide delivery"
+      ]
+    },
+    {
+      "name": "缓控释与长效制剂",
+      "terms": [
+        "controlled release",
+        "extended release",
+        "sustained release",
+        "delayed release",
+        "modified release",
+        "prolonged release",
+        "long acting injectable",
+        "long acting injection",
+        "injectable depot",
+        "depot formulation",
+        "depot injection",
+        "in situ forming implant",
+        "stimuli responsive drug delivery",
+        "drug releasing",
+        "long acting formulation",
+        "enteric coated",
+        "sustained drug release",
+        "controlled drug release",
+        "subcutaneous implant",
+        "long acting implant",
+        "injectable implant"
+      ]
+    },
+    {
+      "name": "经皮与黏膜给药",
+      "terms": [
+        "transdermal",
+        "microneedle",
+        "intranasal delivery",
+        "nasal delivery",
+        "pulmonary delivery",
+        "buccal delivery",
+        "ocular delivery",
+        "mucosal delivery",
+        "inhaled formulation",
+        "dry powder inhaler",
+        "dry powder inhalation",
+        "topical delivery",
+        "topical formulation",
+        "transdermal patch",
+        "mucoadhesive",
+        "nose to brain",
+        "inhalable",
+        "inhalation delivery",
+        "eye drop",
+        "transfersome",
+        "transfersomal",
+        "ethosome",
+        "dissolving microneedle"
+      ]
+    },
+    {
+      "name": "生物药剂学",
+      "terms": [
+        "biopharmaceutics",
+        "biopharmaceutical classification system",
+        "biowaiver",
+        "bioequivalence",
+        "oral bioavailability",
+        "relative bioavailability",
+        "drug permeability",
+        "drug absorption",
+        "dissolution testing",
+        "dissolution profile",
+        "in vitro in vivo correlation",
+        "intestinal permeability",
+        "in vitro dissolution",
+        "gastrointestinal absorption",
+        "biorelevant dissolution",
+        "pharmaceutical dissolution"
+      ]
+    },
+    {
+      "name": "药代动力学",
+      "terms": [
+        "physiologically based pharmacokinetic",
+        "physiologically based pharmacokinetics",
+        "physiologically based biopharmaceutics",
+        "population pharmacokinetics",
+        "comparative pharmacokinetics",
+        "pharmacokinetic evaluation",
+        "pharmacokinetic modeling",
+        "pharmacokinetic modelling",
+        "pharmacokinetic profile",
+        "drug distribution",
+        "PBPK",
+        "PBBM"
+      ]
+    },
+    {
+      "name": "药用材料",
+      "terms": [
+        "pharmaceutical excipient",
+        "excipient",
+        "pharmaceutical polymer",
+        "pharmaceutical hydrogel",
+        "injectable hydrogel",
+        "drug loaded hydrogel",
+        "drug loaded scaffold",
+        "drug loaded micelle",
+        "lipid excipient",
+        "mucoadhesive polymer",
+        "nanogel",
+        "polymer drug conjugate",
+        "pharmaceutical ink",
+        "drug encapsulating"
+      ]
+    },
+    {
+      "name": "X-PDT",
+      "terms": [
+        "X-PDT",
+        "XPDT",
+        "X ray induced photodynamic",
+        "X ray activated photodynamic",
+        "X ray mediated photodynamic",
+        "X ray triggered photodynamic",
+        "X ray excited photodynamic",
+        "X ray photodynamic",
+        "radiodynamic therapy",
+        "radiodynamic cancer therapy",
+        "scintillator mediated photodynamic",
+        "radiation induced photodynamic",
+        "X ray photosensitizer",
+        "X ray driven photodynamic",
+        "X ray activated PDT",
+        "X ray induced PDT",
+        "X ray stimulated photodynamic"
+      ]
+    },
+    {
+      "name": "室温磷光",
+      "terms": [
+        "room temperature phosphorescence",
+        "room temperature phosphorescent",
+        "organic phosphorescence",
+        "organic phosphorescent",
+        "ultralong phosphorescence",
+        "ultralong phosphorescent",
+        "organic afterglow",
+        "phosphorescent nanoparticle",
+        "persistent room temperature phosphorescence",
+        "organic room temperature phosphorescence",
+        "room temperature phosphorescent scintillation",
+        "triplet state energy transfer",
+        "persistent luminescence"
+      ]
+    },
+    {
+      "name": "闪烁体",
+      "terms": [
+        "scintillator",
+        "nanoscintillator",
+        "nanoscintillation",
+        "scintillating nanoparticle",
+        "X ray scintillation",
+        "X ray scintillating",
+        "organic scintillation",
+        "phosphorescent scintillation",
+        "radioluminescence",
+        "radioluminescent",
+        "X ray excited luminescence",
+        "X ray activated luminescence",
+        "X ray afterglow",
+        "organic fluorescence scintillation",
+        "scintillation imaging",
+        "scintillation material"
+      ]
+    }
+  ],
+  "journals": [
+    {
+      "name": "International Journal of Pharmaceutics",
+      "issn": "0378-5173",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "7804127",
+      "abbr": "Int J Pharm",
+      "aliases": [
+        "1873-3476"
+      ]
+    },
+    {
+      "name": "International Journal of Pharmaceutics: X",
+      "issn": "2590-1567",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "101753452",
+      "abbr": "Int J Pharm X",
+      "aliases": []
+    },
+    {
+      "name": "Journal of Controlled Release",
+      "issn": "0168-3659",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "8607908",
+      "abbr": "J Control Release",
+      "aliases": [
+        "1873-4995"
+      ]
+    },
+    {
+      "name": "Advanced Drug Delivery Reviews",
+      "issn": "0169-409X",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "8710523",
+      "abbr": "Adv Drug Deliv Rev",
+      "aliases": [
+        "1872-8294"
+      ]
+    },
+    {
+      "name": "Molecular Pharmaceutics",
+      "issn": "1543-8384",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "101197791",
+      "abbr": "Mol Pharm",
+      "aliases": [
+        "1543-8392"
+      ]
+    },
+    {
+      "name": "European Journal of Pharmaceutics and Biopharmaceutics",
+      "issn": "0939-6411",
+      "topic": "生物药剂学",
+      "core": true,
+      "nlmId": "9109778",
+      "abbr": "Eur J Pharm Biopharm",
+      "aliases": [
+        "1873-3441"
+      ]
+    },
+    {
+      "name": "Pharmaceutics",
+      "issn": "1999-4923",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "101534003",
+      "abbr": "Pharmaceutics",
+      "aliases": []
+    },
+    {
+      "name": "Asian Journal of Pharmaceutical Sciences",
+      "issn": "1818-0876",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "101535338",
+      "abbr": "Asian J Pharm Sci",
+      "aliases": [
+        "2221-285X"
+      ]
+    },
+    {
+      "name": "AAPS PharmSciTech",
+      "issn": "1530-9932",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "100960111",
+      "abbr": "AAPS PharmSciTech",
+      "aliases": []
+    },
+    {
+      "name": "Drug Delivery",
+      "issn": "1071-7544",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "9417471",
+      "abbr": "Drug Deliv",
+      "aliases": [
+        "1521-0464"
+      ]
+    },
+    {
+      "name": "Drug Delivery and Translational Research",
+      "issn": "2190-393X",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "101540061",
+      "abbr": "Drug Deliv Transl Res",
+      "aliases": [
+        "2190-3948"
+      ]
+    },
+    {
+      "name": "Journal of Drug Delivery Science and Technology",
+      "issn": "1773-2247",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "101214432",
+      "abbr": "J Drug Deliv Sci Technol",
+      "aliases": [
+        "2588-8943"
+      ]
+    },
+    {
+      "name": "Journal of Drug Targeting",
+      "issn": "1061-186X",
+      "topic": "药物递送",
+      "core": true,
+      "nlmId": "9312476",
+      "abbr": "J Drug Target",
+      "aliases": [
+        "1029-2330"
+      ]
+    },
+    {
+      "name": "Pharmaceutical Development and Technology",
+      "issn": "1083-7450",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "9610932",
+      "abbr": "Pharm Dev Technol",
+      "aliases": [
+        "1097-9867"
+      ]
+    },
+    {
+      "name": "Drug Development and Industrial Pharmacy",
+      "issn": "0363-9045",
+      "topic": "制剂工程",
+      "core": true,
+      "nlmId": "7802620",
+      "abbr": "Drug Dev Ind Pharm",
+      "aliases": [
+        "1520-5762"
+      ]
+    },
+    {
+      "name": "Pharmaceutical Research",
+      "issn": "0724-8741",
+      "topic": "制剂工程",
+      "core": false,
+      "nlmId": "8406521",
+      "abbr": "Pharm Res",
+      "aliases": [
+        "1573-904X"
+      ]
+    },
+    {
+      "name": "Journal of Pharmaceutical Sciences",
+      "issn": "0022-3549",
+      "topic": "制剂工程",
+      "core": false,
+      "nlmId": "2985195R",
+      "abbr": "J Pharm Sci",
+      "aliases": [
+        "1520-6017"
+      ]
+    },
+    {
+      "name": "European Journal of Pharmaceutical Sciences",
+      "issn": "0928-0987",
+      "topic": "生物药剂学",
+      "core": false,
+      "nlmId": "9317982",
+      "abbr": "Eur J Pharm Sci",
+      "aliases": [
+        "1879-0720"
+      ]
+    },
+    {
+      "name": "The AAPS Journal",
+      "issn": "1550-7416",
+      "topic": "生物药剂学",
+      "core": false,
+      "nlmId": "101223209",
+      "abbr": "AAPS J",
+      "aliases": []
+    },
+    {
+      "name": "RSC Pharmaceutics",
+      "issn": "2976-8713",
+      "topic": "制剂工程",
+      "core": false,
+      "nlmId": "9918803387106676",
+      "abbr": "RSC Pharm",
+      "aliases": []
+    },
+    {
+      "name": "Journal of Pharmaceutical Investigation",
+      "issn": "2093-5552",
+      "topic": "制剂工程",
+      "core": false,
+      "nlmId": "101546743",
+      "abbr": "J Pharm Investig",
+      "aliases": [
+        "2093-6214"
+      ]
+    },
+    {
+      "name": "Journal of Liposome Research",
+      "issn": "0898-2104",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "9001952",
+      "abbr": "J Liposome Res",
+      "aliases": [
+        "1532-2394"
+      ]
+    },
+    {
+      "name": "Acta Pharmaceutica Sinica B",
+      "issn": "2211-3835",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101600560",
+      "abbr": "Acta Pharm Sin B",
+      "aliases": [
+        "2211-3843"
+      ]
+    },
+    {
+      "name": "Journal of Pharmaceutical Analysis",
+      "issn": "2095-1779",
+      "topic": "生物药剂学",
+      "core": false,
+      "nlmId": "101579451",
+      "abbr": "J Pharm Anal",
+      "aliases": [
+        "2214-0883"
+      ]
+    },
+    {
+      "name": "Yao Xue Xue Bao",
+      "issn": "0513-4870",
+      "topic": "制剂工程",
+      "core": false,
+      "nlmId": "21710340R",
+      "abbr": "Yao Xue Xue Bao",
+      "aliases": []
+    },
+    {
+      "name": "Zhongguo Yao Xue Za Zhi",
+      "issn": "1001-2494",
+      "topic": "制剂工程",
+      "core": false,
+      "nlmId": "9424779",
+      "abbr": "Zhongguo Yao Xue Za Zhi",
+      "aliases": []
+    },
+    {
+      "name": "Acta Pharmacologica Sinica",
+      "issn": "1671-4083",
+      "topic": "生物药剂学",
+      "core": false,
+      "nlmId": "100956087",
+      "abbr": "Acta Pharmacol Sin",
+      "aliases": [
+        "1745-7254"
+      ]
+    },
+    {
+      "name": "Biopharmaceutics & Drug Disposition",
+      "issn": "0142-2782",
+      "topic": "生物药剂学",
+      "core": false,
+      "nlmId": "7911226",
+      "abbr": "Biopharm Drug Dispos",
+      "aliases": [
+        "1099-081X"
+      ]
+    },
+    {
+      "name": "Clinical Pharmacokinetics",
+      "issn": "0312-5963",
+      "topic": "药代动力学",
+      "core": false,
+      "nlmId": "7606849",
+      "abbr": "Clin Pharmacokinet",
+      "aliases": [
+        "1179-1926"
+      ]
+    },
+    {
+      "name": "Journal of Pharmacokinetics and Pharmacodynamics",
+      "issn": "1567-567X",
+      "topic": "药代动力学",
+      "core": false,
+      "nlmId": "101096520",
+      "abbr": "J Pharmacokinet Pharmacodyn",
+      "aliases": [
+        "1573-8744"
+      ]
+    },
+    {
+      "name": "Clinical Pharmacology & Therapeutics",
+      "issn": "0009-9236",
+      "topic": "药代动力学",
+      "core": false,
+      "nlmId": "0372741",
+      "abbr": "Clin Pharmacol Ther",
+      "aliases": [
+        "1532-6535"
+      ]
+    },
+    {
+      "name": "Pharmacological Research",
+      "issn": "1043-6618",
+      "topic": "药代动力学",
+      "core": false,
+      "nlmId": "8907422",
+      "abbr": "Pharmacol Res",
+      "aliases": [
+        "1096-1186"
+      ]
+    },
+    {
+      "name": "Biomaterials",
+      "issn": "0142-9612",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "8100316",
+      "abbr": "Biomaterials",
+      "aliases": [
+        "1878-5905"
+      ]
+    },
+    {
+      "name": "Acta Biomaterialia",
+      "issn": "1742-7061",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101233144",
+      "abbr": "Acta Biomater",
+      "aliases": [
+        "1878-7568"
+      ]
+    },
+    {
+      "name": "Biomaterials Science",
+      "issn": "2047-4830",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101593571",
+      "abbr": "Biomater Sci",
+      "aliases": [
+        "2047-4849"
+      ]
+    },
+    {
+      "name": "Bioactive Materials",
+      "issn": "2452-199X",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101685294",
+      "abbr": "Bioact Mater",
+      "aliases": []
+    },
+    {
+      "name": "Materials Today Bio",
+      "issn": "2590-0064",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101757228",
+      "abbr": "Mater Today Bio",
+      "aliases": []
+    },
+    {
+      "name": "Biomaterials Advances",
+      "issn": "2772-9516",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "9918383886206676",
+      "abbr": "Biomater Adv",
+      "aliases": [
+        "2772-9508"
+      ]
+    },
+    {
+      "name": "Advanced Healthcare Materials",
+      "issn": "2192-2640",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101581613",
+      "abbr": "Adv Healthc Mater",
+      "aliases": [
+        "2192-2659"
+      ]
+    },
+    {
+      "name": "Advanced Therapeutics",
+      "issn": "2365-2411",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101701231",
+      "abbr": "Pharm Technol Hosp Pharm",
+      "aliases": [
+        "2365-242X"
+      ]
+    },
+    {
+      "name": "Theranostics",
+      "issn": "1838-7640",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101552395",
+      "abbr": "Theranostics",
+      "aliases": []
+    },
+    {
+      "name": "International Journal of Nanomedicine",
+      "issn": "1176-9114",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101263847",
+      "abbr": "Int J Nanomedicine",
+      "aliases": [
+        "1178-2013"
+      ]
+    },
+    {
+      "name": "Nanomedicine: Nanotechnology, Biology and Medicine",
+      "issn": "1549-9634",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101233142",
+      "abbr": "Nanomedicine",
+      "aliases": [
+        "1549-9642"
+      ]
+    },
+    {
+      "name": "Journal of Nanobiotechnology",
+      "issn": "1477-3155",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101152208",
+      "abbr": "J Nanobiotechnology",
+      "aliases": []
+    },
+    {
+      "name": "ACS Nano",
+      "issn": "1936-0851",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101313589",
+      "abbr": "ACS Nano",
+      "aliases": [
+        "1936-086X"
+      ]
+    },
+    {
+      "name": "Nano Letters",
+      "issn": "1530-6984",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101088070",
+      "abbr": "Nano Lett",
+      "aliases": [
+        "1530-6992"
+      ]
+    },
+    {
+      "name": "Nano Today",
+      "issn": "1748-0132",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101297352",
+      "abbr": "Nano Today",
+      "aliases": [
+        "1878-044X"
+      ]
+    },
+    {
+      "name": "Nanoscale",
+      "issn": "2040-3364",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101525249",
+      "abbr": "Nanoscale",
+      "aliases": [
+        "2040-3372"
+      ]
+    },
+    {
+      "name": "Small",
+      "issn": "1613-6810",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101235338",
+      "abbr": "Small",
+      "aliases": [
+        "1613-6829"
+      ]
+    },
+    {
+      "name": "Molecular Therapy",
+      "issn": "1525-0016",
+      "topic": "核酸与生物药",
+      "core": false,
+      "nlmId": "100890581",
+      "abbr": "Mol Ther",
+      "aliases": [
+        "1525-0024"
+      ]
+    },
+    {
+      "name": "Molecular Therapy - Nucleic Acids",
+      "issn": "2162-2531",
+      "topic": "核酸与生物药",
+      "core": false,
+      "nlmId": "101581621",
+      "abbr": "Mol Ther Nucleic Acids",
+      "aliases": []
+    },
+    {
+      "name": "Signal Transduction and Targeted Therapy",
+      "issn": "2095-9907",
+      "topic": "核酸与生物药",
+      "core": false,
+      "nlmId": "101676423",
+      "abbr": "Signal Transduct Target Ther",
+      "aliases": [
+        "2059-3635"
+      ]
+    },
+    {
+      "name": "Bioconjugate Chemistry",
+      "issn": "1043-1802",
+      "topic": "核酸与生物药",
+      "core": false,
+      "nlmId": "9010319",
+      "abbr": "Bioconjug Chem",
+      "aliases": [
+        "1520-4812"
+      ]
+    },
+    {
+      "name": "Journal of Materials Chemistry B",
+      "issn": "2050-750X",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101598493",
+      "abbr": "J Mater Chem B",
+      "aliases": [
+        "2050-7518"
+      ]
+    },
+    {
+      "name": "Advanced Materials",
+      "issn": "0935-9648",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "9885358",
+      "abbr": "Adv Mater",
+      "aliases": [
+        "1521-4095"
+      ]
+    },
+    {
+      "name": "Advanced Functional Materials",
+      "issn": "1616-301X",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101190390",
+      "abbr": "Adv Funct Mater",
+      "aliases": [
+        "1616-3028"
+      ]
+    },
+    {
+      "name": "Advanced Science",
+      "issn": "2198-3844",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101664569",
+      "abbr": "Adv Sci (Weinh)",
+      "aliases": []
+    },
+    {
+      "name": "ACS Applied Materials & Interfaces",
+      "issn": "1944-8244",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101504991",
+      "abbr": "ACS Appl Mater Interfaces",
+      "aliases": [
+        "1944-8252"
+      ]
+    },
+    {
+      "name": "ACS Biomaterials Science & Engineering",
+      "issn": "2373-9878",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101654670",
+      "abbr": "ACS Biomater Sci Eng",
+      "aliases": []
+    },
+    {
+      "name": "Chemical Engineering Journal",
+      "issn": "1385-8947",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "9892118",
+      "abbr": "Chem Eng J",
+      "aliases": [
+        "1873-3212"
+      ]
+    },
+    {
+      "name": "Journal of the American Chemical Society",
+      "issn": "0002-7863",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "7503056",
+      "abbr": "J Am Chem Soc",
+      "aliases": [
+        "1520-5126"
+      ]
+    },
+    {
+      "name": "Angewandte Chemie International Edition",
+      "issn": "1433-7851",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "0370543",
+      "abbr": "Angew Chem Int Ed Engl",
+      "aliases": [
+        "1521-3773"
+      ]
+    },
+    {
+      "name": "ACS Central Science",
+      "issn": "2374-7943",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101660035",
+      "abbr": "ACS Cent Sci",
+      "aliases": [
+        "2374-7951"
+      ]
+    },
+    {
+      "name": "Chemical Science",
+      "issn": "2041-6520",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101545951",
+      "abbr": "Chem Sci",
+      "aliases": [
+        "2041-6539"
+      ]
+    },
+    {
+      "name": "Chinese Chemical Letters",
+      "issn": "1001-8417",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101271576",
+      "abbr": "Chin Chem Lett",
+      "aliases": [
+        "1878-5964"
+      ]
+    },
+    {
+      "name": "Nature",
+      "issn": "0028-0836",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "0410462",
+      "abbr": "Nature",
+      "aliases": [
+        "1476-4687"
+      ]
+    },
+    {
+      "name": "Science",
+      "issn": "0036-8075",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "0404511",
+      "abbr": "Science",
+      "aliases": [
+        "1095-9203"
+      ]
+    },
+    {
+      "name": "Cell",
+      "issn": "0092-8674",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "0413066",
+      "abbr": "Cell",
+      "aliases": [
+        "1097-4172"
+      ]
+    },
+    {
+      "name": "Nature Communications",
+      "issn": "2041-1723",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101528555",
+      "abbr": "Nat Commun",
+      "aliases": []
+    },
+    {
+      "name": "Science Advances",
+      "issn": "2375-2548",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101653440",
+      "abbr": "Sci Adv",
+      "aliases": []
+    },
+    {
+      "name": "National Science Review",
+      "issn": "2095-5138",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101633095",
+      "abbr": "Natl Sci Rev",
+      "aliases": [
+        "2053-714X"
+      ]
+    },
+    {
+      "name": "Science Bulletin",
+      "issn": "2095-9273",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101655530",
+      "abbr": "Sci Bull (Beijing)",
+      "aliases": [
+        "2095-9281"
+      ]
+    },
+    {
+      "name": "Nature Biomedical Engineering",
+      "issn": "2157-846X",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101696896",
+      "abbr": "Nat Biomed Eng",
+      "aliases": []
+    },
+    {
+      "name": "Nature Nanotechnology",
+      "issn": "1748-3387",
+      "topic": "纳米药物",
+      "core": false,
+      "nlmId": "101283273",
+      "abbr": "Nat Nanotechnol",
+      "aliases": [
+        "1748-3395"
+      ]
+    },
+    {
+      "name": "Nature Materials",
+      "issn": "1476-1122",
+      "topic": "药用材料",
+      "core": false,
+      "nlmId": "101155473",
+      "abbr": "Nat Mater",
+      "aliases": [
+        "1476-4660"
+      ]
+    },
+    {
+      "name": "Nature Photonics",
+      "issn": "1749-4885",
+      "topic": "闪烁体",
+      "core": false,
+      "nlmId": "101283276",
+      "abbr": "Nat Photonics",
+      "aliases": [
+        "1749-4893"
+      ]
+    },
+    {
+      "name": "Nature Biotechnology",
+      "issn": "1087-0156",
+      "topic": "核酸与生物药",
+      "core": false,
+      "nlmId": "9604648",
+      "abbr": "Nat Biotechnol",
+      "aliases": [
+        "1546-1696"
+      ]
+    },
+    {
+      "name": "Nature Chemical Biology",
+      "issn": "1552-4450",
+      "topic": "核酸与生物药",
+      "core": false,
+      "nlmId": "101231976",
+      "abbr": "Nat Chem Biol",
+      "aliases": [
+        "1552-4469"
+      ]
+    },
+    {
+      "name": "Nature Medicine",
+      "issn": "1078-8956",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "9502015",
+      "abbr": "Nat Med",
+      "aliases": [
+        "1546-170X"
+      ]
+    },
+    {
+      "name": "Science Translational Medicine",
+      "issn": "1946-6234",
+      "topic": "药物递送",
+      "core": false,
+      "nlmId": "101505086",
+      "abbr": "Sci Transl Med",
+      "aliases": [
+        "1946-6242"
+      ]
+    }
+  ]
+}
