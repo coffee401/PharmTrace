@@ -1412,7 +1412,9 @@ function visibleRows(){
   .filter(x=>!x.el.closest('.dayBody[inert]')&&x.rect.bottom>=top+22&&x.rect.top<=innerHeight);
 }
 function activeDate(){
- const first=visibleRows()[0];
+ const visible=visibleRows(),top=viewportTop();
+ // If only the end of the previous paper is visible, anchor the first complete card.
+ const first=visible.find(x=>x.rect.top>=top-2&&x.rect.top<=top+Math.min(145,innerHeight*.22))||visible[0];
  return first?date(papers[Number(first.id)]):'';
 }
 function captureViewport(preserve){
