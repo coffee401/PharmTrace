@@ -322,7 +322,7 @@ function banner(){
  }
  if(location.protocol==='file:'&&feed.mode==='daily')notices.push(links('离线快照 · 打开在线版 ↗',siteURL,'ext'));
  if(bad||notices.length){
-  notices.push(`<button type="button" class="feedState" data-action="sources">${bad?'<i class="partialDot"></i>部分完成 · ':''}收录与更新 ${ico('next')}</button><button type="button" id="newSnapshot" data-action="loadIndex" hidden>新索引已发布 · 载入</button>`);
+  notices.push(`<button type="button" class="feedState" data-action="sources">${bad?'<i class="partialDot" title="部分来源未取完"></i><span class="srOnly">部分来源未取完，</span>':''}收录与更新 ${ico('next')}</button><button type="button" id="newSnapshot" data-action="loadIndex" hidden>新索引已发布 · 载入</button>`);
  }
  if(memoryOnly)notices.push('浏览器存储不可用，本次收藏和设置仅在当前页面有效。请在阅读设置里导出备份。');
  $('#notice').innerHTML=notices.join(' ');$('#notice').hidden=!notices.length;
@@ -716,7 +716,7 @@ function settings(){
  <section><strong>本机记录</strong><p>${memoryOnly?'当前浏览器无法保存，请在关闭前导出。':'收藏、已读和偏好仅存于本浏览器，不会在不同设备间自动同步。'}备份保留所有论文标识，即使原论文已不在当前索引中；导入会合并已读和收藏，不会清空现有记录。</p>
  <p>已收藏 ${saved.size} 篇 · 已读 ${read.size} 篇</p>
  <div class="btns"><button class="boxbtn" data-action="import">合并备份</button><button class="boxbtn primary" data-action="backup">导出记录</button></div></section>
- <button class="plainBtn" data-action="sources">收录与更新 ↗</button><h3>快捷键</h3><p><kbd>/</kbd> 搜索　<kbd>J</kbd> 下一篇　<kbd>K</kbd> 上一篇</p><p><kbd>S</kbd> 收藏　<kbd>R</kbd> 已读　<kbd>Enter</kbd> 摘要与来源</p>`);
+ <h3>快捷键</h3><p><kbd>/</kbd> 搜索　<kbd>J</kbd> 下一篇　<kbd>K</kbd> 上一篇</p><p><kbd>S</kbd> 收藏　<kbd>R</kbd> 已读　<kbd>Enter</kbd> 摘要与来源</p>`);
  $('#choiceRow').prepend($('#zh'));
 }
 function facetsFromFeed(){
@@ -978,7 +978,7 @@ function paintControls(){
   }
  }
  $('#applied').innerHTML=bits;$('#applied').hidden=!bits;
- $('#export').disabled=!rows.length;
+ $('#exportVisible').disabled=$('#export').disabled=!rows.length;
 }
 function reduced(){
  return prefs.still||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1692,6 +1692,7 @@ function showDay(axis,day){
  foldedDays.delete(day);refresh(true);
 }
 const actions={
+ exportNow:()=>ris(),
  checkIndex:()=>checkIndex(true),
  loadIndex:()=>{const url=new URL(location.href);url.searchParams.set('v',Date.now());location.replace(url)},
  scopeSearch:()=>{
@@ -2085,7 +2086,10 @@ for(const field of [$('#yearFrom'),$('#yearTo')]){
  field.max=today.slice(0,4);
  field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startSearch()}});
 }
-search.addEventListener('focus',()=>$('#queryOptions').hidden=false);
+search.addEventListener('focus',()=>{$('#queryOptions').hidden=false;if(window.scrollY>80)window.scrollTo(0,0)});
+document.addEventListener('focusin',e=>{
+ if(!online&&!f.search&&!e.target.closest('.searchbox,#queryOptions'))$('#queryOptions').hidden=true;
+});
 search.addEventListener('input',()=>{
  endSearch();f.search=search.value.trim();$('#queryOptions').hidden=!f.search;refresh(true)
 });
@@ -2096,7 +2100,7 @@ search.addEventListener('keydown',e=>{
 });
 $('#globalSubmit').onclick=startSearch;
 $('#netNext').onclick=()=>moreSearch(!online?.providers.some(x=>!x.done&&!x.failure));
-function placeholder(){search.placeholder=window.innerWidth<=365?'搜索':window.innerWidth<570?'搜索文献':'搜索标题、作者、期刊、DOI'}
+function placeholder(){search.placeholder=window.innerWidth<=365?'关键词、作者或 DOI':window.innerWidth<570?'关键词、作者、期刊或 DOI':'搜索中英文关键词、作者、期刊或 DOI'}
 placeholder();window.addEventListener('resize',placeholder);
 document.addEventListener('keydown',e=>{
  if(document.body.dataset.page==='about'||modal.open||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches('input,textarea,select,[contenteditable]'))return;
