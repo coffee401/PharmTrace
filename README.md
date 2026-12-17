@@ -37,7 +37,7 @@
 1. 解压，把**目录里的文件与文件夹**上传到仓库根目录，保证 `index.html` 和 `.github/workflows/umbrella.yml` 直接在对应位置，不能再多套一层项目目录。用 GitHub Desktop 或 Git 上传可避免漏掉隐藏目录。若浏览器漏传 `.github`，用 GitHub 的 **Add file → Create new file**，名称输入 `.github/workflows/umbrella.yml`，粘贴包内同名文件全文。切勿改成 `.txt`。生成的 `site/` 和预览 HTML 均非运行所必需。
 2. 仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**。确保 Actions 已开启，仓库策略允许工作流使用指定的 GitHub 官方 Actions，并允许归档任务写入 `main` 上的 `data/feed.js`。若分支保护禁止机器人提交，请使用支持该策略的独立站点仓库；不要为此关闭组织的保护规则。
 3. 打开 **Actions → Umbrella · 文献更新与发布 → Run workflow**，选 `main`，首次用默认 4 天。代码 push 只发布当前数据，不触发外部检索；**手动运行或定时运行才会刷新**。若上传时 Pages 尚未配置，先按上一步配置，再运行。
-4. 等待 build、archive、deploy 结束。点 deploy 的环境 URL 或 **Settings → Pages → Visit site**。打开「信源与覆盖范围」核对生成时间、各来源、完整度及上次成功时间。异常时会保留已有论文；部分成功不等于全部检索成功。
+4. 等待 build、archive、deploy 结束。点 deploy 的环境 URL 或 **Settings → Pages → Visit site**。打开「收录与更新」核对生成时间、各来源、完整度及上次成功时间。异常时会保留已有论文；部分成功不等于全部检索成功。
 5. 自动刷新计划为 **每天 00:23 UTC，即北京时间 08:23**。GitHub 可能排队，且任务耗时取决于 API 与翻译量，不承诺准点。长期无活动的公开仓库可能被暂停定时任务；可在 Actions 中重新启用并手动补跑。临时加大回看窗口可在手动运行时选择 1 至 31 天，但高流量时仍受来源上限约束。
 
 [GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [定时事件与限制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [工作流配置](.github/workflows/umbrella.yml)
@@ -46,15 +46,13 @@
 
 标题现在点开卡片详情，不会先跳到外站；详情里仍有明确的原文按钮。 作者摘要、译文和导读分开标识；当次可在站内阅读的摘要数，以 [本次运行验收](docs/RUN.md) 为准。没有可转载摘要仍可循出处；网站不擅自翻译或传播限原文及无权再发的正文。见 [摘要权限、本机保存与兼容说明](docs/ABSTRACTS.md)。
 
-- 「研究方向」与「学术期刊」会分别显示当前索引所包含的论文数与监测目录。目录中的「0」表示当前索引未发现匹配记录，**不等于没有发表**。80 本监测刊不是目录全集；论文按主题查询仍可能来自目录外。任意检索词只筛已有索引，不会改后台订阅。想增加后台术语或期刊，修改 [config/topics.json](config/topics.json) 的词组或规范 ISSN／别名，查正反例后执行 GitHub 手动更新。
+- 「研究方向」与「学术期刊」会分别显示当前索引所包含的论文数与监测目录。目录中的「0」表示当前索引未发现匹配记录，**不等于没有发表**。80 本监测刊不是目录全集；论文按主题查询仍可能来自目录外。检索和筛选不会更改后台订阅。想增加后台术语或期刊，修改 [config/topics.json](config/topics.json) 的词组或规范 ISSN／别名，查正反例后执行 GitHub 手动更新。
 - 「发现方式」分为 PubMed、Crossref、人工补录；论文出处看期刊和原文，相关报道另筛，并保留其媒体出处。三者不是同一个“信源”。
 
 ## 自动更新与机译
 
 - **自动检索**：[PubMed](https://pubmed.ncbi.nlm.nih.gov/) 主题和核心刊、[Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) 出版方交存记录。期刊名单含 15 本核心、65 本交叉，另做不限期刊的 PubMed 主题检索。12 方向、210 条短语可以按需编辑。默认回查 4 天并补录 90 天内迟收稿；PubMed 单次上限 2,400 条，Crossref 每组每个窗口至多 600 条，触顶与超时会在信源面板提示。回放结果见[验收说明](docs/QA.md)，不是全网覆盖保证。
 - **JIF 年度核查**：对允许自动读取的期刊按月尝试更新明确年度的 JIF；遇到失败保留旧值。其它期刊仍按官网逐条人工核验。可手动单独核查，不抓论文。详见 [影响因子范围与实测](docs/JIF.md)。
-- **中文报道**：目前是核实后人工登记，不是对所有公众号和 X-MOL 自动爬取。补入 [config/reports.json](config/reports.json) 后，下一次手动或定时采集自动按 DOI 归到论文下。已核稿件保留原发／转载等标签，同稿保留入口但不当多家独立采写。12 类来源的人工、自动、仅候选等状态见 [报道覆盖与核验](docs/REPORTING.md)。
-- **后台尝试英译中**：在采集的 GitHub 运行机上下载经 SHA-256 校验的约 71 MB 英中模型，离线推理，不调用收费 API。优先处理新标题，然后处理可展示的英语摘要。内置可编辑[领域词表](config/glossary.json)。翻译按论文标识、原文与模型／词表版本缓存。阅读界面默认只显示核对过的中文题名（规范 DOI／PMID 和原题同时匹配）及可展示的作者原摘要。新稿的机译只在主动打开「阅读设置 → 显示未核机译」后带提示显示，不随分享变成论文题名。已知错译仍屏蔽；自动阅读线索另有待核标签。译文、原文和阅读偏好不改变公共索引。
 - **摘要可读性**：当天收录时若来源返回摘要，记录读者可打开的来源页；只有明确允许再发布和翻译的摘要才能收录全文。人工导读必须可回到依据，自动采集不凭题目生成研究结论。国内报道链接仍独立展示。
 - **新文自动阅读线索**：GitHub 的手动或定时更新会对确认可再发布和改写的英文摘要做本地规则分析，指出研究对象、读数和证据边界，并链接摘要与句序。自动线索标注待人工复核，不替代摘要译文；未核许可、语言或线索不足就不给。已有人工中文导读优先。此功能无需 API 或额外模型，也不把题名、用户信息或摘要交给第三方。运行方式见 [自动阅读线索](docs/AUTO-READING.md)。
 - **用户主动选用的云端增强**（可略过）：如果仓库所有人接受将待译公开标题及授权摘要发送给 DeepL，并确认其套餐与费用，可同时设置 Actions **Variable** `TRANSLATION_PROVIDER=deepl` 和 **Secret** `DEEPL_AUTH_KEY`。两者缺一仍为离线模式。每轮尝试至多 15,000 个原文字符，超额或 API 失败转本地模型；已有缓存不会被强制重译。切勿将密钥写进脚本或前端。该选项仅做了模拟验证，没有实际调用付费服务。[认证](https://developers.deepl.com/docs/getting-started/auth) · [翻译接口](https://developers.deepl.com/api-reference/translate)
@@ -89,3 +87,10 @@ python scripts/build.py --single
 
 此项目为独立编写的静态实现，参考 [AIHOT](https://github.com/KKKKhazix/AIHOT) 的聚合与回看思路，不是其官方分支。第三方论文、新闻、译文及模型权属各异，见 [来源核对](docs/SOURCES.md) 与 [第三方说明](NOTICE.md)。
 
+## 阅读与更新
+
+- 顶部可切换双语、中文和原文。逐篇重译的中文题名标为 AI 译题，须同时匹配论文标识和原题。普通机译经过术语、数字、剂量单位和缩写等规则检查。这些规则不能确保语义准确。检查未通过时保留原题，后台下次更新时重试。译题不作为引用标题。
+- 周、月回顾根据当前筛选结果重新计算。单篇论文可命中多个主题，只有核心刊来源、未命中专题词的记录单列。词组按包含该词组的题名数统计，可点击筛选。联网检索时只统计已加载并合并的记录。
+- 站内键入不发送检索词。回车或点击联网搜索后查询 PubMed 和 Crossref，按发表时间排列。手动查新和按天补查保留在本机。全站索引数、当日首次收录数、当日已发表且已收录数均以索引时间为准。在线版打开收录面板时检查发布版本，页面前台开启时每五分钟检查一次。发现新版本后可选择载入。
+- 每次全站检索按多个查询窗口分页抓取，在时间与数量预算内轮转。默认 PubMed 最多处理 9,600 个去重编号，Crossref 每组每个日期窗口最多 2,400 条。遇到上限、超时或缺少记录时报告部分完成，保留已获取记录。
+- 每次全站检索同时读取 MIT News、Michigan News、The Harvard Gazette 和 EMBL News 的公开订阅。仅保留与论文 DOI 或 PMID 精确对应的新闻标题、日期、链接等元数据。自动关联不计作独立采写或人工核实。来源失败时保留历史有效链接。单次运行 `python scripts/enrich.py --news --titles` 可单独更新报道和重试题名翻译，不会刷新论文检索时间。

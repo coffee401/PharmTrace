@@ -74,8 +74,8 @@
       "id": "mit-news",
       "name": "MIT News",
       "kind": "科研机构新闻 RSS",
-      "mode": "verified-rss-candidate",
-      "stage": "公开 RSS 可发现候选；尚未接生产、需要 DOI 人工核验",
+      "mode": "production-auto",
+      "stage": "公开新闻订阅按 DOI 或 PMID 自动匹配，独立展示关联链接",
       "home": "https://news.mit.edu/rss",
       "policy": "https://news.mit.edu/terms-of-use",
       "probe": {

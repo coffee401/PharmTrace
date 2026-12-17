@@ -889,3 +889,117 @@ body[data-page=about] .navtools,body[data-page=about] .views,body[data-page=abou
  .networkSummary{gap:4px 8px}
  .networkSummary .provider{margin:0}
 }
+
+/* Evidence, bilingual titles and per-period exploration. */
+.paper .originalLine,.paper .heldReason{font:14px/1.55 var(--sans);color:var(--sub);margin:7px 0 0;overflow-wrap:anywhere}
+.paper .originalLine{font-family:var(--serif);font-weight:400;font-size:16px}
+.paper .heldReason{font-size:12px;color:var(--hint)}
+.periodCounts,.periodInsights summary,#indexFreshness,.liveBox>div:first-child,.scopeSearch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.periodCounts{font-size:13px;color:var(--sub);line-height:1.65}
+.periodCounts strong,.liveBox strong{font-weight:600;color:var(--ink)}
+.periodCounts button,.periodInsights summary,.scopeReview button:not(.scopeNumbers button),#newSnapshot{color:var(--signalGreen)}
+.periodInsights{margin-top:4px}
+.periodInsights summary{font-size:13px;cursor:pointer;min-height:31px;width:fit-content;gap:6px}
+.periodInsights summary::after{content:'＋';font-size:15px}
+.periodInsights[open] summary::after{content:'−'}
+#week .periodInsights p{font-size:12px;margin:3px 0 10px;line-height:1.7}
+.periodInsights h3{font:600 14px/1.8 var(--sans);margin:14px 0 3px}
+.periodGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:0 25px}
+#week .periodGrid button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:7px 3px;border-bottom:1px solid var(--hair);gap:10px;font-size:13px;min-width:0;line-height:1.55}
+.periodGrid span,.autoNews .reportTitle{overflow-wrap:anywhere}
+.periodGrid button[aria-pressed=true]{color:var(--signalGreen);background:var(--signalGreenWash)}
+#week .periodGrid button b{font-size:12px;font-variant-numeric:tabular-nums}
+.periodGrid.phrases button span{font-family:var(--serif);font-size:15px}
+.scopeStamp strong{color:var(--ink);font-size:15px;font-weight:600}
+#modalBody .scopeSmall,#modalBody .stampLine,#indexFreshness,#modalBody .liveBox p,.liveBox small{font-size:12px;color:var(--hint)}
+#indexFreshness,.liveBox>div:first-child{justify-content:space-between}
+.liveBox{border-block:1px solid var(--hair);padding:12px 0 6px;margin-top:12px;font-size:13px}
+#modalBody .liveBox p{margin:3px 0 5px}
+#modalBody .liveBox p:empty{display:none}
+#modalBody .dbLine p{color:var(--hint);font-size:13px}
+.scopeSearch{flex-wrap:nowrap;gap:8px;margin:6px 0}
+.scopeSearch #supplementQuery{width:auto;min-width:0;margin:0;flex:1}
+.scopeSearch button{border:1px solid var(--hair);background:var(--paper);padding:7px 12px;border-radius:5px;font-size:13px}
+.scopeReview .supplement details{font-size:12px;margin-top:7px}
+.scopeReview .supplement summary{cursor:pointer}
+.scopeReview .autoNews{margin:5px 0 8px;list-style:none;padding:0}
+.scopeReview .scopeLink{font-size:13px;margin:0 0 13px}
+@media(max-width:760px){
+ .paper .originalLine{font-size:15px}
+ .periodGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+ #week .periodGrid button{padding:8px 0;font-size:12px}
+ .scopeSearch button{padding-inline:9px}
+}
+
+/* Keep daily reading controls within the existing two-column rail. */
+#titleDisplay{background:transparent;color:var(--sub);font:13px var(--sans);border:0;border-left:1px solid var(--hair);padding:2px 0 2px 12px;cursor:pointer;max-width:92px}
+#titleDisplay option{background:var(--paper);color:var(--ink)}
+#readerHome .paper h3{margin:6px 0 0;letter-spacing:.005em;line-height:1.48;text-wrap:pretty}
+#readerHome .paper h3:has(.titleFallback){display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#readerHome .paper .titleOpen{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
+#readerHome .paper .titleFallback{flex:none;color:var(--hint);background:none;font:12px/1.65 var(--sans);margin:4px 0 0;padding:0}
+#readerHome .paper .originalLine{color:var(--hint);font-size:15px;line-height:1.42;margin-top:6px}
+#readerHome .paper .heldReason{font-size:12px;margin-top:4px}
+#readerHome .paper .metadata{line-height:1.55}
+#readerHome .paper .journal{font-weight:500;color:var(--signalGreen)}
+#readerHome .paper .paperDates{color:var(--hint)}
+#readerHome .paper .paperDates time{font-variant-numeric:tabular-nums}
+#readerHome .paper{padding-top:15px;padding-bottom:16px}
+#readerHome .paper .corner{top:9px}
+#readerHome .paper h3[lang=en]{font-size:21px;line-height:1.38}
+#notice .feedState{font-size:13px;color:var(--hint)}
+#notice .feedState .partialDot{display:inline-block;width:6px;height:6px;background:var(--signalOchre);border-radius:50%;margin-right:4px}
+#manualStatus{padding-block:5px}
+#manualStatus button{white-space:nowrap}
+#week .monthBar{margin-bottom:6px}
+#week{padding-bottom:10px}
+#readerHome .searchbox:focus-within{box-shadow:0 1px var(--signalGreen)}
+#readerHome #globalSubmit{color:var(--signalGreen)}
+@media(min-width:761px) and (max-width:980px){
+ #readerHome .toolbar{grid-template-columns:auto minmax(0,1fr) auto auto auto auto}
+ #readerHome #timeInfo{font-size:0;gap:0}
+ #readerHome #timeInfo svg{width:16px;display:block}
+ #readerHome .toolbar .range{gap:10px}
+}
+@media(max-width:760px){
+ #readerHome .paper{padding:13px 13px 15px}
+ #readerHome .paper h3{font-size:17px;line-height:1.55}
+ #readerHome .paper h3[lang=en]{font-size:19px}
+ #readerHome .paper .titleFallback{font-size:11px;margin-top:3px}
+ #readerHome .paper .originalLine{font-size:14px;line-height:1.46}
+ #titleDisplay{font-size:12px;padding-left:5px;max-width:80px}
+ .mastin .views{gap:12px;margin-right:10px}
+ .mastin .navtools{gap:6px}
+}
+@media(max-width:470px){
+ #titleDisplay{max-width:59px;padding-left:3px}
+ .mastin .navtools{gap:0}
+ .mastin .views{gap:10px;margin-right:7px}
+ .mastin .views #savedCount{display:none}
+ #readerHome .paper .metadata .paperDates{gap:2px 9px}
+}
+
+@media(max-width:610px){
+ #readerHome .toolbar{grid-template-columns:auto minmax(0,1fr) 29px 29px;gap:5px 7px;padding-block:6px}
+ #readerHome .toolbar .range{grid-column:1;grid-row:1;--gap:10px;gap:10px}
+ #readerHome .toolbar .basisSwitch{grid-column:2/4;grid-row:1;justify-self:end}
+ #readerHome .toolbar .basisSwitch button{padding:0 8px;min-height:28px;font-size:12px}
+ #readerHome .toolbar #filters{grid-column:4;grid-row:1;justify-content:center;min-width:28px;width:28px}
+ #readerHome .toolbar #filters span+span{display:none}
+ #readerHome .toolbar .searchbox{grid-column:1/3;grid-row:2;border-top:0;padding-top:0;gap:6px}
+ #readerHome .toolbar #dateJump,#readerHome .toolbar #timeInfo{min-width:29px;margin:0;font-size:0;gap:0;grid-row:2;justify-self:center;justify-content:center}
+ #readerHome .toolbar #dateJump{grid-column:3}
+ #readerHome .toolbar #timeInfo{grid-column:4}
+ #readerHome .toolbar #dateJump span{display:inline-flex}
+ #readerHome .toolbar #timeInfo svg,#readerHome .toolbar #dateJump svg{width:16px;height:16px;display:block}
+ #notice:not([hidden]){position:relative;padding-block:8px;gap:0 7px}
+ #notice .indexInfo{width:100%;display:grid;gap:2px 6px;grid-template-columns:auto 1fr auto}
+ #notice .indexInfo time{grid-area:2/1/3/3}
+ #notice #manualUpdate{grid-column:3;grid-row:1}
+ #notice .feedState{font-size:12px;min-height:24px;margin-left:auto}
+ #notice .indexInfo~.feedState{margin-top:-25px}
+ #notice:has(a) .feedState{margin-top:0}
+ #readerHome .paper h3:has(.titleFallback){gap:7px}
+ #readerHome .paper .titleFallback{max-width:2.1em;white-space:normal;text-align:center;line-height:1.32}
+ #readerHome .paper .titleOpen{flex:1}
+}

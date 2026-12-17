@@ -4,6 +4,11 @@ from pathlib import Path
 import os, re, time, zipfile
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .title_quality import IDENTIFIER, QUANTITY, STOP, assess
+else:
+    from title_quality import IDENTIFIER, QUANTITY, STOP, assess
+
 MODEL = "translate-en_zh-1_9"
 DIGEST = "433e7c4f034d87fbe2353161e05f18646d7999452f801a4e1f0378522b9850ab"
 CACHE = Path(os.environ.get("UMBRELLA_MODEL_CACHE", Path.home() / ".cache" / "umbrella"))
@@ -39,16 +44,23 @@ TERM = re.compile(r"(?<![a-z0-9])(?:" + "|".join(
 MODEL_KEY = MODEL + "/" + hashlib.sha256(json.dumps(GLOSSARY, sort_keys=True).encode()).hexdigest()[:12]
 
 
-def protect(text):
+LEGACY_KEY = MODEL + "/96ec11270262"
+TOKENS = re.compile("(?i:" + TERM.pattern + ")|" +
+                    "(?P<literal>" + IDENTIFIER + "|" + QUANTITY + ")")
+
+
+def protect(text, scientific=True):
     """Replace terms with unique tokens, not target-language fragments in the English sentence."""
     words = {}
     def replace(m):
+        if m.lastgroup == "literal" and m.group() in STOP:
+            return m.group()
         tag = "X" + str(len(words)+101)
-        words[tag] = GLOSSARY[PHRASES[int(m.lastgroup[1:])]]
+        words[tag] = (m.group() if m.lastgroup == "literal" else GLOSSARY[PHRASES[int(m.lastgroup[1:])]])
         return tag
     if re.search(r"\bX\d{3,}\b", text, re.I):
         return text, words
-    return TERM.sub(replace, text), words
+    return (TOKENS if scientific else TERM).sub(replace, text), words
 
 
 def restore(result, words):
@@ -69,8 +81,8 @@ class Provider:
         self.key = os.environ.get("DEEPL_AUTH_KEY", "") if os.environ.get("TRANSLATION_PROVIDER")=="deepl" else ""
         self.remaining = 15000
 
-    def __call__(self, text):
-        if self.key and self.remaining >= len(text):
+    def __call__(self, text, *, title=False, retry=False):
+        if not retry and self.key and self.remaining >= len(text):
             try:
                 server = "api-free" if self.key.endswith(":fx") else "api"
                 payload = json.dumps({"text":[text], "source_lang":"EN", "target_lang":"ZH-HANS"}).encode()
@@ -92,7 +104,7 @@ class Provider:
         if self.local is None:
             self.local = False
             self.local = Engine()
-        return self.local(text)
+        return self.local(text, title=title, retry=retry)
 
 
 
@@ -105,13 +117,16 @@ class Engine:
                                             inter_threads=1, intra_threads=2)
         self.codec = sentencepiece.SentencePieceProcessor(model_file=str(path / "sentencepiece.model"))
 
-    def __call__(self, text):
-        text, words = protect(text)
+    def __call__(self, text, *, title=False, retry=False):
+        text, words = protect(text, scientific=title)
+        if retry:
+            # Natural title/subtitle boundaries can help a local model retain long qualifiers.
+            text = re.sub(r":\s+(?=[A-Za-z])", ". ", text)
         pieces = []
-        for sentence in re.split(r"(?<=[.?!])\s+(?=[A-Z0-9(])", text):
+        for sentence in re.split(r"(?<=[.?!])\s+(?=[A-Za-z0-9(])" if retry else r"(?<=[.?!])\s+(?=[A-Z0-9(])", text):
             ids = self.codec.encode(sentence.strip(), out_type=str)
             pieces.extend(ids[i:i+180] for i in range(0, len(ids), 180))
-        out = self.model.translate_batch(pieces, beam_size=2, max_batch_size=8,
+        out = self.model.translate_batch(pieces, beam_size=4 if retry else 2, max_batch_size=8,
                                          max_decoding_length=360, replace_unknowns=True)
         result = []
         for piece, r in zip(pieces, out):
@@ -126,8 +141,8 @@ class Engine:
         return translated
 
 
-def fingerprint(row, field):
-    source = "|".join((row.get("doi") or row["id"], MODEL_KEY, field, row[field]))
+def fingerprint(row, field, model_key=MODEL_KEY):
+    source = "|".join((row.get("doi") or row["id"], model_key, field, row[field]))
     return hashlib.sha256(source.encode()).hexdigest()
 
 
@@ -151,10 +166,21 @@ def translate(rows, budget=540, factory=Provider):
             key = field + "Zh"
             marker = key + "Hash"
             if row.get(key):
-                if not row.get(marker) or row[marker] == fingerprint(row, field):
+                if not row.get(marker):  # Editorial override, never infer it from machine output.
                     continue
-                row.pop(key, None)
+                valid = row[marker] in (fingerprint(row, field), fingerprint(row, field, LEGACY_KEY))
+                issue = assess(row[field], row[key]) if field == "title" else ""
+                if valid and not issue:
+                    if field == "title":
+                        row.pop("titleZhIssue", None)
+                    continue
+                if "firstSeen" in row:  # Complete feed rows require the empty translation fields.
+                    row[key] = ""
+                else:
+                    row.pop(key, None)
                 row.pop(marker, None)
+                if issue:
+                    row["titleZhIssue"] = issue
             pending.append((row, field, key, marker))
     if not pending:
         return "ok", 0, "译文已缓存，暂无待翻译词条"
@@ -167,7 +193,27 @@ def translate(rows, budget=540, factory=Provider):
             except Exception as e:
                 return "error", done, f"离线模型未加载（{type(e).__name__}），{len(pending)} 项保留原文待重试"
         try:
-            row[key] = engine(row[field])
+            if field == "title":
+                for retry in (False, True):
+                    try:
+                        result = (engine(row[field], title=True, retry=retry)
+                                  if isinstance(engine, (Provider, Engine)) else engine(row[field]))
+                        issue = assess(row[field], result)
+                    except ValueError:
+                        issue = "译文不完整或术语还原失败"
+                    if not issue:
+                        break
+                    if time.monotonic() - started >= budget:
+                        break
+                if issue:
+                    row["titleZhIssue"] = issue
+                    if isinstance(engine, Provider) and engine.local is False:
+                        break
+                    continue
+                row.pop("titleZhIssue", None)
+            else:
+                result = engine(row[field])
+            row[key] = result
             row[marker] = fingerprint(row, field)
             done += 1
         except Exception:

@@ -339,7 +339,7 @@ def utc_stamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def run(path, seed=False, days=4, skip_translation=False, limit=2400, translators_budget=540):
+def run(path, seed=False, days=4, skip_translation=False, limit=9600, translators_budget=540, with_news=False):
     before = {} if seed else read_feed(path)
     previous = {s["name"]: s for s in before.get("sources", [])}
     cat = Catalog()
@@ -388,7 +388,7 @@ def run(path, seed=False, days=4, skip_translation=False, limit=2400, translator
     # Primary publication date drives the timeline; first import never impersonates publication.
     start = str(DAY-timedelta(days=days-1))
     cutoff = str(DAY-timedelta(days=max(90, days)))
-    for name, adapter, ceiling in [("PubMed", pubmed, limit), ("Crossref", crossref, min(600, limit))]:
+    for name, adapter, ceiling in [("PubMed", pubmed, limit), ("Crossref", crossref, min(2400, limit))]:
         if seed:
             hits = sum(any(s["name"] == name for s in r["sources"]) for r in cat.records.values())
             state(name, "idle", hits, "精选记录中的来源；样本不发起实时抓取")
@@ -454,6 +454,12 @@ def run(path, seed=False, days=4, skip_translation=False, limit=2400, translator
     if not seed and isinstance(before.get("metricRefresh"),dict):
         # A literature refresh must not reset the most recent tracker's JIF check.
         feed["metricRefresh"]=before["metricRefresh"]
+    import enrich
+    enrich.title_status(feed)
+    if with_news and not seed:
+        enrich.collect_news(feed, before)
+    elif before.get('autoCoverage'):
+        feed['autoCoverage'] = before['autoCoverage']
     write_feed(feed, path)
     print("Snapshot:", len(papers), "papers,", coverage, "reports.", flush=True)
     return feed
@@ -463,12 +469,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", action="store_true", help="Sample build; resets the output to curated entries only")
     parser.add_argument("--days", type=int, default=4, choices=range(1, 32), metavar="1..31")
-    parser.add_argument("--limit", type=int, default=2400, help="Source cap, not the count shown in the UI")
+    parser.add_argument("--limit", type=int, default=9600, help="Source cap, not the count shown in the UI")
     parser.add_argument("--output", type=Path, default=DATA)
     parser.add_argument("--skip-translation", action="store_true")
     parser.add_argument("--translation-seconds", type=int, default=540)
     a = parser.parse_args()
     if a.limit < 1:
         parser.error("limit must be positive")
-    run(a.output, a.seed, a.days, a.skip_translation, a.limit, a.translation_seconds)
+    run(a.output, a.seed, a.days, a.skip_translation, a.limit, a.translation_seconds, with_news=not a.seed)
 

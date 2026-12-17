@@ -277,11 +277,11 @@ def chunks(items, length):
 
 def pubmed(start, limit, report):
     base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
-    def search(clauses):
+    def search(clauses, offset, size):
         dates = f'{start.replace("-", "/")}:{TODAY.replace("-", "/")}'
         term = "(" + " OR ".join(clauses) + f") AND ({dates}[epdat] OR {dates}[crdt])"
         data = json.loads(fetch(base + "esearch.fcgi", dict(db="pubmed", term=term, retmode="json",
-                                                              retmax=min(limit, 9999), tool="umbrella")))
+                                                              retstart=offset, retmax=size, tool="umbrella")))
         result = data["esearchresult"]
         if "ERROR" in result or result.get("errorlist", {}).get("fieldsnotfound"):
             raise ValueError("invalid PubMed query")
@@ -291,9 +291,7 @@ def pubmed(start, limit, report):
         # confusing zero hits with network failure.
         if result.get("errorlist", {}).get("phrasesnotfound") or result.get("warninglist", {}).get("quotedphrasesnotfound"):
             print("PubMed: some exact phrases are not indexed; retaining valid matches.")
-        if int(result["count"]) > len(result["idlist"]):
-            report.add("检索触及上限")
-        return result["idlist"]
+        return int(result["count"]), result["idlist"]
     # Separate queries to avoid oversized URLs. Interleave rare topics with large core lists.
     groups = list(chunks([f'"{issn}"[Journal]' for j in JOURNALS if j["core"]
                           for issn in [j["issn"], *j.get("aliases", [])]], 24))
@@ -305,18 +303,43 @@ def pubmed(start, limit, report):
                 terms.append(f'"{term}s"[Title/Abstract]')
         groups.extend(chunks(terms, 22))
     from itertools import zip_longest
-    results = []
-    for group in groups:
-        if time.monotonic() > END - 100:
-            report.add("检索时间预算已用完")
+    # One changing query or a failed later page must not erase earlier results.
+    # Take one page per group per round before spending the remaining ID budget.
+    results = [[] for _ in groups]
+    active = list(range(len(groups)))
+    max_offset = min(limit, 9999)
+    unique = set()
+    while active:
+        pending = []
+        for i in active:
+            if time.monotonic() > END - 100:
+                report.add("检索时间预算已用完")
+                pending.clear()
+                break
+            offset = len(results[i])
+            try:
+                count, page = search(groups[i], offset, min(1000, max_offset-offset))
+                if not isinstance(page, list) or not all(isinstance(n, str) and n.isdigit() for n in page):
+                    raise ValueError("invalid PMID list")
+                if not page and count > offset:
+                    report.add("检索触及上限" if count > max_offset else "部分检索页未返回编号")
+                    continue
+                if set(page).intersection(results[i]) or len(set(page)) != len(page):
+                    report.add("检索分页有重叠，结果可能不完整")
+                results[i].extend(page)
+                unique.update(page)
+                if len(results[i]) < count:
+                    if len(results[i]) >= max_offset:
+                        report.add("检索触及上限")
+                    else:
+                        pending.append(i)
+            except Exception as e:
+                report.add(f"检索失败 {type(e).__name__}")
+        if pending and len(unique) >= limit:
+            report.add("达到单次文献上限")
             break
-        try:
-            results.append(search(group))
-        except Exception as e:
-            report.add(f"检索失败 {type(e).__name__}")
-            if not results:
-                raise
-    ids = list(dict.fromkeys(n for pack in zip_longest(*results) for n in pack if n and n.isdigit()))
+        active = pending
+    ids = list(dict.fromkeys(n for pack in zip_longest(*results) for n in pack if n))
     if len(ids) > limit:
         report.add("达到单次文献上限")
     for group in chunks(ids[:limit], 120):
@@ -342,38 +365,61 @@ def pubmed(start, limit, report):
 
 
 def crossref(start, limit, report):
+    from collections import deque
     base = "https://api.crossref.org/works"
-    # Fetch primary ISSNs; Crossref matches both electronic and print ISSNs deposited by publishers.
+    # A journal may have separate electronic and print ISSNs. The two date
+    # windows overlap too. Only count a DOI once, after it passed our filters.
     journals = [j["issn"] for j in JOURNALS] + [alias for j in JOURNALS for alias in j.get("aliases", [])]
-    for group in chunks(journals, 20):
+    queue = deque()
+    for group in chunks(list(dict.fromkeys(journals)), 20):
         journal_filters = ",".join(f"issn:{code}" for code in group)
         for dt in ("online-pub-date", "index-date"):
             query = journal_filters + f",type:journal-article,from-{dt}:{start},until-{dt}:{TODAY}"
             if dt == "index-date":
                 query += f",from-pub-date:{DAY-timedelta(days=90)}"
-            total = 0
-            while total < limit:
-                size = min(200, limit-total)
-                try:
-                    d = json.loads(fetch(base, dict(filter=query, offset=total, rows=size, sort="published", order="desc")))["message"]
-                    items = d["items"]
-                    for m in items:
-                        try:
-                            result = crossref_row(m)
-                        except (TypeError, ValueError, IndexError, KeyError):
-                            report.add("部分元数据格式异常")
-                            continue
-                        if result:
-                            yield result
-                    total += len(items)
-                    if len(items) < size or total >= int(d.get("total-results", 0)):
-                        break
-                    if total >= limit:
-                        report.add("部分期刊批次触及上限")
-                        break
-                except Exception as e:
-                    report.add(f"期刊批次缺失 {type(e).__name__}")
-                    if total == 0 and group[0] == journals[0] and dt == "online-pub-date":
-                        raise
+            queue.append((query, 0))
+    seen = set()
+    ceiling = min(limit, 10000)
+    # Keep the first three pages per window together. Queue any overflow for
+    # another round, so large journals can't monopolize the source time budget.
+    while queue:
+        query, offset = queue.popleft()
+        for _ in range(3):
+            if time.monotonic() >= END:
+                report.add("下载时间预算已用完")
+                if not seen:
+                    raise TimeoutError("Crossref source time budget reached")
+                return
+            size = min(200, ceiling-offset)
+            try:
+                page = json.loads(fetch(base, dict(filter=query, offset=offset, rows=size,
+                                                   sort="published", order="desc")))["message"]
+                items, count = page["items"], int(page["total-results"])
+                if not items:
+                    if offset < count:
+                        report.add("部分期刊批次未返回后续记录")
                     break
-
+                for m in items:
+                    try:
+                        if doi_id(m.get("DOI")) in seen:
+                            continue
+                        result = crossref_row(m)
+                    except (TypeError, ValueError, IndexError, KeyError, AttributeError):
+                        report.add("部分元数据格式异常")
+                        continue
+                    if result:
+                        seen.add(result["doi"])
+                        yield result
+                # Some providers return a short nonempty page. Advance by the
+                # number received, not the requested size or the accepted count.
+                offset += len(items)
+                if offset >= count:
+                    break
+                if offset >= ceiling:
+                    report.add("部分期刊批次触及上限")
+                    break
+            except Exception as e:
+                report.add(f"期刊批次缺失 {type(e).__name__}")
+                break
+        else:
+            queue.append((query, offset))

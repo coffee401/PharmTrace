@@ -26,7 +26,12 @@
         <button type="button" data-view="saved" aria-pressed="false">收藏<span id="savedCount"></span></button>
       </nav>
       <div class="navtools">
-        <button type="button" id="health" class="tool" aria-label="查看收录范围与补查建议" title="收录范围与补查建议"><span data-icon="radio"></span><i id="healthMark"></i></button>
+        <select id="titleDisplay" aria-label="题名显示语言" title="选择题名显示语言">
+          <option value="both">双语</option>
+          <option value="zh">中文</option>
+          <option value="en">原文</option>
+        </select>
+        <button type="button" id="health" class="tool" aria-label="查看收录与更新" title="收录与更新"><span data-icon="radio"></span><i id="healthMark"></i></button>
         <button type="button" id="settings" class="tool" aria-label="阅读设置、翻译和备份" title="阅读设置、翻译和备份"><span data-icon="gear"></span></button>
       </div>
       <a class="aboutReturn" id="aboutReturn" href="#feed" hidden>返回时间线 <span aria-hidden="true">↗</span></a>
@@ -52,8 +57,8 @@
             <button type="button" data-basis="date" aria-pressed="true">按发表日</button>
             <button type="button" data-basis="firstSeen" aria-pressed="false">按收录日</button>
           </div>
-          <button type="button" id="dateJump" class="plainBtn" aria-haspopup="dialog"><span data-icon="calendar"></span>日历</button>
-          <button type="button" id="timeInfo" class="plainBtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 8.5v5.3m0-8v1.25" stroke-linecap="round"/></svg>时间说明</button>
+          <button type="button" id="dateJump" aria-label="日期导航" title="日历" class="plainBtn" aria-haspopup="dialog"><span data-icon="calendar"></span>日历</button>
+          <button type="button" id="timeInfo" aria-label="时间说明" title="时间说明" class="plainBtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 8.5v5.3m0-8v1.25" stroke-linecap="round"/></svg>时间说明</button>
           <button type="button" id="filters" class="boxbtn" aria-label="筛选论文"><span data-icon="filter"></span><span>筛选</span><b id="filterCount" hidden></b></button>
         </div>
         <div id="toolsHome" hidden>
@@ -84,7 +89,7 @@
         <p id="end" hidden>已到本次筛选的最后一篇</p>
       </section>
     </div>
-    <footer><span>安布雷拉 · 论文索引</span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录范围与补查建议</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
+    <footer><span>安布雷拉 · 论文索引</span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录与更新</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
   </main>
   <main class="frame aboutPage" id="about" aria-labelledby="aboutTitle" hidden>
     <section class="aboutIntro">
