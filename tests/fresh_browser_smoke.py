@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright,expect
 if len(sys.argv) not in (1,3):raise SystemExit(__doc__)
 ROOT=(Path(sys.argv[1]) if len(sys.argv)==3 else Path(__file__).resolve().parents[1]).resolve()
 STANDALONE=(Path(sys.argv[2]) if len(sys.argv)==3 else ROOT/"安布雷拉-Coffee401版-真实抓取-离线预览.html").resolve()
-MAIN=('index.html','app.js','refresh.js','styles.css','data/feed.js','assets/about-timeline.webp')
+MAIN=('index.html','app.js','refresh.js','search-pubmed.js','search-crossref.js','styles.css','data/feed.js','assets/about-timeline.webp')
 HOST='umbrella.qa'
 FEED=ROOT/'data/feed.js'
 RAW=FEED.read_text(encoding="utf-8")

@@ -859,3 +859,33 @@ body[data-page=about] .navtools,body[data-page=about] .views,body[data-page=abou
 .calhint button:last-child{margin-left:auto}
 #applied .lookupDay{padding:5px 11px;color:var(--signalGreen);background:var(--signalGreenWash);border-radius:5px;font-size:13px}
 #applied .dayFeedback{font-size:13px;color:var(--hint)}
+
+/* Literature search shares the timeline's typography and reading width. */
+#readerHome .searchbox{padding-right:0;gap:8px}
+#globalSubmit,#queryOptions button,#queryStatus button{white-space:nowrap;color:var(--pine,#236659);font-size:13px;min-height:32px}
+#globalSubmit{padding:0 10px;border:1px solid var(--hair);border-radius:5px;background:var(--paper)}
+#globalSubmit:hover,#queryOptions button:hover,#queryStatus button:hover{background:var(--light)}
+#queryOptions,.networkSummary{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+#queryOptions,#queryStatus{padding:9px 0;border-bottom:1px solid var(--hair);font-size:13px;color:var(--hint);line-height:1.65}
+#queryOptions input{font:inherit;color:var(--ink);width:72px;min-width:0;border:1px solid var(--hair);border-radius:4px;background:var(--paper);padding:4px 6px}
+#netHint{margin-left:auto;font-size:12px}
+.networkSummary strong{color:var(--ink);font-weight:600}
+.networkSummary .provider{margin-left:6px}
+.networkSummary .failed,#queryStatus .netRetry{color:var(--accent)}
+.networkSummary button{margin-left:auto}
+.netDesc{font-size:12px;overflow-wrap:anywhere}
+#netNext{margin:16px auto 32px;color:var(--pine,#236659);justify-content:center}
+#queryOptions[hidden],#queryStatus[hidden],#netNext[hidden]{display:none}
+@media(max-width:950px){
+ #readerHome .searchbox{gap:5px;width:100%}
+ #globalSubmit{padding:0 6px}
+}
+@media(max-width:610px){
+ #readerHome .toolbar .searchbox{grid-column:1/-1;grid-row:3;min-height:38px;border-top:1px solid var(--hair);padding-top:4px;gap:8px}
+ #readerHome .toolbar .range{grid-row:1;grid-column:1/3;justify-self:start}
+ #queryOptions{gap:5px 6px}
+ #queryOptions input{width:62px;padding:3px;font-size:14px}
+ #netHint{margin-left:0}
+ .networkSummary{gap:4px 8px}
+ .networkSummary .provider{margin:0}
+}

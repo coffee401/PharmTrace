@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ABOUT_IMAGE = "assets/about-timeline.webp"
-FILES = ("index.html", "app.js", "refresh.js", "styles.css", "data/feed.js", ABOUT_IMAGE)
+FILES = ("index.html", "app.js", "refresh.js", "search-pubmed.js", "search-crossref.js", "styles.css", "data/feed.js", ABOUT_IMAGE)
 SNAPSHOT = ROOT / "安布雷拉-Coffee401版-真实抓取-离线预览.html"
 
 
@@ -53,7 +53,7 @@ def build(single=False):
     image_data = base64.b64encode(illustration).decode("ascii")
     html = html.replace(media_ref, 'src="data:image/webp;base64,' + image_data + '"')
     injected = ""
-    for name in ("data/feed.js", "refresh.js", "app.js"):
+    for name in ("data/feed.js", "refresh.js", "search-pubmed.js", "search-crossref.js", "app.js"):
         script = (ROOT / name).read_text(encoding="utf-8")
         script = re.sub(r"</script", r"<\\/script", script, flags=re.I)
         tag = f'<script src="./{name}" defer></script>'

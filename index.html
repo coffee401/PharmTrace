@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./data/feed.js" defer></script>
   <script src="./refresh.js" defer></script>
+  <script src="./search-pubmed.js" defer></script>
+  <script src="./search-crossref.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -42,7 +44,8 @@
           <div class="range" aria-label="回顾范围"><button type="button" id="daily" aria-pressed="true">按日</button><button type="button" id="weekly" aria-pressed="false">按周</button><button type="button" id="monthly" aria-pressed="false">按月</button></div>
           <div class="searchbox">
             <span data-icon="search"></span>
-            <input type="search" name="q" id="search" maxlength="320" autocomplete="off" placeholder="搜索中英文标题、作者、期刊、DOI…" aria-label="检索论文、摘要、作者、期刊或报道">
+            <input type="search" name="q" id="search" enterkeyhint="search" aria-describedby="netHint" maxlength="320" autocomplete="off" placeholder="搜索中英文标题、作者、期刊、DOI…" aria-label="检索论文、摘要、作者、期刊或报道">
+            <button type="button" id="globalSubmit" aria-busy="false">联网搜索</button>
             
           </div>
           <div class="basisSwitch" role="group" aria-label="时间线排序依据">
@@ -62,12 +65,22 @@
           <button type="button" id="zh" class="switch" role="switch" aria-checked="true" aria-label="自动翻译"><span data-icon="lang"></span>自动翻译<i></i></button>
           <button type="button" class="plainBtn" id="export" title="导出筛选结果，可导入 Zotero"><span data-icon="save"></span>导出 RIS</button>
         </div>
+        <div id="queryOptions" hidden>
+          <span>发表年份</span>
+          <label><input id="yearFrom" type="number" min="1500" placeholder="不限" aria-label="起始年份"></label>
+          <span>至</span>
+          <label><input id="yearTo" type="number" min="1500" placeholder="今年" aria-label="结束年份"></label>
+          <button type="button" data-action="network">按年份检索</button>
+          <span id="netHint">输入时筛选本站，按回车将检索词发送至 PubMed 和 Crossref。</span>
+        </div>
+        <div id="queryStatus" role="status" aria-live="polite" hidden></div>
         <div id="result" class="srOnly" aria-live="polite" aria-atomic="true"></div>
         <div id="applied" hidden></div>
         <p id="modeHelp" hidden>按首次收录时间倒序，包含早前发表、最近才收录的论文。</p>
         <div id="week" hidden></div>
         <div id="feed" tabindex="-1"><noscript>打开 JavaScript 后即可在本地读取论文索引。</noscript></div>
         <button type="button" class="boxbtn more" id="more" hidden></button>
+        <button type="button" class="boxbtn more" id="netNext" hidden>继续检索更多论文 ↓</button>
         <p id="end" hidden>已到本次筛选的最后一篇</p>
       </section>
     </div>
