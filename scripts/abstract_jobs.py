@@ -4,7 +4,7 @@ import re
 import time
 
 import translate
-from abstract_quality import assess, translate_sections
+from abstract_quality import assess, clean_draft, translate_sections
 from update import DATA, DERIVATIVE_LICENSES, read_feed, utc_stamp, write_feed
 
 
@@ -23,6 +23,7 @@ def fill(rows, seconds, factory=translate.Provider):
         if not eligible(row):
             continue
         if row.get("abstractZh") and row.get("abstractZhHash"):
+            row["abstractZh"] = clean_draft(row["abstract"], row["abstractZh"])
             problem = assess(row["abstract"], row["abstractZh"])
             if row["abstractZhHash"] not in (translate.fingerprint(row, "abstract"),
                                               translate.fingerprint(row, "abstract", translate.LEGACY_KEY)):
@@ -47,6 +48,7 @@ def fill(rows, seconds, factory=translate.Provider):
             src = row["abstract"]
             result = (translate_sections(engine, src) if row.get("abstractZhIssue")
                       else engine(src, title=True))
+            result = clean_draft(src, result)
             issue = assess(src, result)
         except Exception:
             if engine is None or getattr(engine, "local", None) is False:

@@ -663,6 +663,7 @@ function sources(){
  const checked=processed.filter(p=>p.reviewTitle).length;
  const machine=processed.filter(p=>!p.assisted&&!p.reviewTitle&&p.unreadTitle).length;
  const nChinese=processed.filter(p=>p.reviewAbstract||p.unreadAbstract).length;
+ const pendingChinese=processed.filter(p=>canReadAbstractZh(p)&&!p.abstractZh&&!originalLookup(p)&&!chinese(p.abstract)&&(!p.language||['eng','en'].includes(p.language))).length;
  const keyword=[f.search,f.keyword].filter(Boolean).join(' ');
  const offline=location.protocol==='file:';
  const stale=day&&Date.now()-Date.parse(feed.generatedAt)>48*3600000;
@@ -689,7 +690,7 @@ function sources(){
  <p>${feed.titleAudit?.checkedAt?h(formatTime(feed.titleAudit.checkedAt))+' 北京时间完成自动检查。':''}当前索引有 ${checked} 条校订题名、${edited} 条 AI 译题、${machine} 条普通机译可供阅读。另有 ${held} 条因检查未通过暂时保留英文。</p>
  <p>自动检查能发现部分术语、缩写、数值与单位错误，无法保证语义准确。选择双语模式可对照原题。</p>
  <p>索引已保存 ${index.filter(hasAuthorAbstract).length} 篇作者摘要，其中 ${nChinese} 篇提供中文。其余论文展开时会尝试读取单篇原摘要，即时读取不计入上述数量。</p>
- <p>每天北京时间 08:23 随论文更新翻译，18:37 继续补译。${feed.abstractTranslation?.checkedAt?'最近一次检查于 '+h(formatTime(feed.abstractTranslation.checkedAt))+'，新增译文 '+h(feed.abstractTranslation.added)+' 篇，另有 '+h(feed.abstractTranslation.pending)+' 篇待补译或重试。':''}</p>
+ <p>每天北京时间 08:23 随论文更新翻译，18:37 继续补译。${feed.abstractTranslation?.checkedAt?'最近一次检查于 '+h(formatTime(feed.abstractTranslation.checkedAt))+'，新增译文 '+h(feed.abstractTranslation.added)+' 篇，另有 '+pendingChinese+' 篇待补译或重试。':''}</p>
  <p>${feed.abstractRefresh?.checkedAt?'上次补充摘要的时间为 '+h(formatTime(feed.abstractRefresh.checkedAt))+'（北京时间），新增 '+h(feed.abstractRefresh.added)+' 篇。':''}</p></details>
  <details><summary>每日摘要自动补充</summary>
  <p>每天检索新论文后，系统按 DOI 和 PMID 为新旧论文查找摘要，再生成中文译文。未完成的记录自动排队重试。当前有 ${index.filter(p=>!hasAuthorAbstract(p)).length} 篇尚无站内摘要，其中可能包括没有作者摘要的文章。展开时会再尝试在线读取。</p>

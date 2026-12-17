@@ -38,6 +38,13 @@ class AbstractQuality(TestCase):
         ]:
             self.assertFalse(assess(source, candidate))
 
+    def test_draft_heading_and_terminology(self):
+        from abstract_quality import clean_draft
+        self.assertEqual(clean_draft("Abstract: The study.", "抽象本研究。"), "本研究。")
+        self.assertEqual(clean_draft("Concept", "抽象概念"), "抽象概念")
+        self.assertEqual(clean_draft("Mitochondrial fusion", "线粒体聚变"), "线粒体融合")
+        self.assertTrue(assess("A reagent", "聚乙烯(PEI)"))
+
     def test_sections_or_error(self):
         parts = {"The trial began.": "试验开始。", "Uptake increased.": "摄取增加。"}
         source = "Methods: The trial began.\n\nResults: Uptake increased."

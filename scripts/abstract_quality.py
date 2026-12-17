@@ -18,7 +18,7 @@ COMPARISONS = {
 SIGN = re.compile("(" + "|".join(sorted(COMPARISONS, key=len, reverse=True)) + r")(?=\s*[-+.]?\d)", re.I)
 DOSE = re.compile(r"(" + NUMBER + r")\s*([μmnpk]?g|[μmnp]?mol|[μmnp]?M|[μmn]?L|IU|Gy|kDa|nm|mm|cm|μm|°C|min|h|s|d)(\s*/\s*(?:kg|mL|L|h|g|m2))?(?![a-zA-Z])")
 CODES = re.compile(r"(?<![A-Za-z0-9])(?:mRNA|siRNA|miRNA|DNA|RNA|PLGA|PEG|Cmax|AUC|IC50|EC50|Tmax|LD50|HPLC|H2O2|ATP|CYP\d[A-Z]\d+|CD\d{1,3}\+?|TNF-α|IL-\d+)(?![A-Za-z0-9])")
-BAD = re.compile(r"ABSTRAT|系统管理|经皮管理|口服管理|静脉管理|阴道治疗夫妇|药物交付|药物运送系统|万科霉素|新安非他明|纳诺齐梅|抗药阻力|微滑动|等离子体浓度|等离子体半衰期|药物车辆|同样的车辆|药物动力学的车辆")
+BAD = re.compile(r"^抽象|ABSTRAT|外线线粒体膜|线粒体聚变|聚乙烯[（(]PEI[）)]|自由的gingival|药物快递|药物交货|药物分娩|药物送货|药物传送带|系统管理|经皮管理|口服管理|静脉管理|阴道治疗夫妇|药物交付|药物运送系统|万科霉素|新安非他明|纳诺齐梅|抗药阻力|微滑动|等离子体浓度|等离子体半衰期|药物车辆|同样的车辆|药物动力学的车辆")
 HEADINGS = {
     "abstract": "", "background": "背景", "objective": "目的", "objectives": "目的",
     "background/objectives": "背景与目的", "methods": "方法", "materials and methods": "材料与方法",
@@ -63,6 +63,24 @@ def _doses(value):
                           (r"days?|天(?!然)", "d"), (r"seconds?|secs?|秒", "s")):
         value = re.sub(r"(?<=\d)\s*(?:" + words + r")(?![A-Za-z])", symbol, value, flags=re.I)
     return Counter((_canonical(v), u, re.sub(r"\s", "", per)) for v, u, per in DOSE.findall(value))
+
+
+def clean_draft(english, draft):
+    """Normalize an abstract label only when it was a heading in the source."""
+    if re.match(r"^\s*abstract(?:\s+|:\s*)", english, re.I):
+        draft = re.sub(r"^\s*(?:抽象|摘要|abstract)(?:[:：\s]*)", "", draft, flags=re.I)
+    # Apply narrow bilingual fixes only with evidence in the source.
+    for original, error, correct in (
+        ("mitochondrial fusion", "线粒体聚变", "线粒体融合"),
+        ("outer mitochondrial membrane", "外线线粒体膜", "线粒体外膜"),
+        ("graphene oxide", "氧化石墨(", "氧化石墨烯("),
+        ("polyethylenimine", "聚乙烯(PEI)", "聚乙烯亚胺(PEI)"),
+        ("polyethyleneimine", "聚乙烯(PEI)", "聚乙烯亚胺(PEI)"),
+        ("free gingival graft", "自由的gingival graft", "游离龈移植物"),
+    ):
+        if original in english.lower():
+            draft = draft.replace(error, correct)
+    return draft.strip()
 
 
 def assess(english, zh):

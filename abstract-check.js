@@ -27,7 +27,7 @@
       if(!/^(?:AND|OR|NOT|IN|TO|OF|ON|BY|AS|AT|AN|IS|THE|WITH|BACKGROUND|METHODS|RESULTS|CONCLUSIONS?|OBJECTIVES?|PURPOSE|ABSTRACT|AIM)$/.test(stem)
          && !new RegExp('\\b'+stem+'s?\\b').test(cn))return '关键缩写可能遗漏或改变';
     }
-    if(/(?:药物快递|药物交货|药物分娩|药物送货|药物传送带|毒品递送)/.test(cn))return '专业术语可能误译';
+    if(/(?:^抽象|外线线粒体膜|线粒体聚变|聚乙烯[（(]PEI[）)]|自由的gingival|药物快递|药物交货|药物分娩|药物送货|药物传送带|毒品递送)/.test(cn))return '专业术语可能误译';
     if((/\bliposomes?\b/i.test(en)&&/脂肪瘤/.test(cn))||
        (/\bvehicles?\b/i.test(en)&&/车辆|交通工具/.test(cn))||
        (/\bcarriers?\b/i.test(en)&&/航空母舰|承运人/.test(cn))||
