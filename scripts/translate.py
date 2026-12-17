@@ -49,18 +49,28 @@ TOKENS = re.compile("(?i:" + TERM.pattern + ")|" +
                     "(?P<literal>" + IDENTIFIER + "|" + QUANTITY + ")")
 
 
-def protect(text, scientific=True):
+if __package__:
+    from .abstract_quality import ABSTRACT_PATTERN, term_options
+else:
+    from abstract_quality import ABSTRACT_PATTERN, term_options
+ABSTRACT_TOKENS = re.compile("(?i:" + ABSTRACT_PATTERN + ")|" + TOKENS.pattern)
+
+
+def protect(text, scientific=True, *, abstract=False):
     """Replace terms with unique tokens, not target-language fragments in the English sentence."""
     words = {}
     def replace(m):
         if m.lastgroup == "literal" and m.group() in STOP:
             return m.group()
         tag = "X" + str(len(words)+101)
+        if m.lastgroup == "special":
+            words[tag] = term_options(m)[0]
+            return tag
         words[tag] = (m.group() if m.lastgroup == "literal" else GLOSSARY[PHRASES[int(m.lastgroup[1:])]])
         return tag
     if re.search(r"\bX\d{3,}\b", text, re.I):
         return text, words
-    return (TOKENS if scientific else TERM).sub(replace, text), words
+    return (ABSTRACT_TOKENS if abstract else TOKENS if scientific else TERM).sub(replace, text), words
 
 
 def restore(result, words):
@@ -104,6 +114,7 @@ class Provider:
         if self.local is None:
             self.local = False
             self.local = Engine()
+            self.local.abstract = getattr(self, "abstract", False)
         return self.local(text, title=title, retry=retry)
 
 
@@ -118,7 +129,7 @@ class Engine:
         self.codec = sentencepiece.SentencePieceProcessor(model_file=str(path / "sentencepiece.model"))
 
     def __call__(self, text, *, title=False, retry=False):
-        text, words = protect(text, scientific=title)
+        text, words = protect(text, scientific=title, abstract=getattr(self, "abstract", False))
         if retry:
             # Natural title/subtitle boundaries can help a local model retain long qualifiers.
             text = re.sub(r":\s+(?=[A-Za-z])", ". ", text)

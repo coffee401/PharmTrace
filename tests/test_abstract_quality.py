@@ -45,6 +45,14 @@ class AbstractQuality(TestCase):
         self.assertEqual(clean_draft("Mitochondrial fusion", "线粒体聚变"), "线粒体融合")
         self.assertTrue(assess("A reagent", "聚乙烯(PEI)"))
 
+    def test_context_terms_in_abstracts(self):
+        from translate import protect, restore
+        src = "The oral microbiome and innate immune system"
+        self.assertTrue(assess(src, "口服微生物和内生免疫系统"))
+        self.assertFalse(assess(src, "口腔菌群和固有免疫系统"))
+        tokens, words = protect(src, abstract=True)
+        self.assertEqual(restore(tokens, words), "The 口腔微生物组 and 先天免疫系统")
+
     def test_sections_or_error(self):
         parts = {"The trial began.": "试验开始。", "Uptake increased.": "摄取增加。"}
         source = "Methods: The trial began.\n\nResults: Uptake increased."

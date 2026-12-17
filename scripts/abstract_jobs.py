@@ -45,6 +45,8 @@ def fill(rows, seconds, factory=translate.Provider):
         try:
             if engine is None:
                 engine = factory()
+                if isinstance(engine, (translate.Provider, translate.Engine)):
+                    engine.abstract = True
             src = row["abstract"]
             result = (translate_sections(engine, src) if row.get("abstractZhIssue")
                       else engine(src, title=True))

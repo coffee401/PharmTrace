@@ -1,6 +1,8 @@
 """Fast local screening of machine-translated abstracts. Passing is not verification."""
 from collections import Counter
 import inspect
+import json
+from pathlib import Path
 import re
 import unicodedata
 
@@ -65,6 +67,19 @@ def _doses(value):
     return Counter((_canonical(v), u, re.sub(r"\s", "", per)) for v, u, per in DOSE.findall(value))
 
 
+# Abstract-specific vocabulary is independent of the title cache.
+ABSTRACT_TERMS = json.loads((Path(__file__).resolve().parents[1] / "config/abstract-terms.json").read_text(encoding="utf-8"))
+ABSTRACT_PATTERN = r"(?<![A-Za-z])(?P<special>" + "|".join(
+    re.escape(key) + ("" if key.endswith("s") else "s?") for key in sorted(ABSTRACT_TERMS, key=len, reverse=True)
+) + r")(?![A-Za-z])"
+ABSTRACT_WORDS = re.compile(ABSTRACT_PATTERN, re.I)
+
+
+def term_options(match):
+    key = match.group().lower()
+    return ABSTRACT_TERMS[key if key in ABSTRACT_TERMS else key[:-1]].split("|")
+
+
 def clean_draft(english, draft):
     """Normalize an abstract label only when it was a heading in the source."""
     if re.match(r"^\s*abstract(?:\s+|:\s*)", english, re.I):
@@ -102,6 +117,9 @@ def assess(english, zh):
         return "剂量或单位不一致"
     if set(CODES.findall(src)) - set(CODES.findall(dst)):
         return "关键缩写或化学式缺失"
+    for word in ABSTRACT_WORDS.finditer(src):
+        if not any(option in dst.lower() for option in term_options(word)):
+            return "专业术语缺失或误译：" + word.group()
     if BAD.search(dst):
         return "疑似药剂学术语误译"
     if re.search(r"\b(?:no(?: statistically)? significant|not (?:statistically )?significant|non[- ]significant)\b", src, re.I):

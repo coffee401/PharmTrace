@@ -1,6 +1,64 @@
 // Conservative screening for local draft translations. This is not a scientific review.
 (() => {
   'use strict';
+  const terms={
+  "oral microbiome": "口腔微生物组|口腔菌群|口腔微生物群",
+  "oral microbiota": "口腔菌群|口腔微生物群",
+  "oral cavity": "口腔",
+  "oral mucosa": "口腔黏膜|口腔粘膜",
+  "periodontal": "牙周",
+  "caries": "龋",
+  "mucosal": "黏膜|粘膜",
+  "antibiotics": "抗生素|抗菌药",
+  "probiotics": "益生菌",
+  "prebiotics": "益生元",
+  "postbiotics": "后生元",
+  "synbiotics": "合生元",
+  "innate immune system": "先天免疫系统|固有免疫系统|天然免疫系统",
+  "innate immunity": "固有免疫|先天免疫|天然免疫",
+  "adaptive immunity": "适应性免疫|获得性免疫",
+  "mechanical cues": "力学信号|机械信号|力学刺激",
+  "mitochondrial fusion": "线粒体融合",
+  "outer mitochondrial membrane": "线粒体外膜",
+  "graphene oxide": "氧化石墨烯",
+  "polyethylenimine": "聚乙烯亚胺",
+  "polyethyleneimine": "聚乙烯亚胺",
+  "plasma concentration": "血浆浓度|血药浓度",
+  "phase separation": "相分离",
+  "renal clearance": "肾清除",
+  "half-life": "半衰期",
+  "systematic review": "系统评价|系统综述|系统性综述",
+  "meta-analysis": "荟萃分析|meta分析|meta-分析",
+  "randomized controlled trial": "随机对照试验|随机对照研究|随机对照临床试验",
+  "adverse events": "不良事件|不良反应",
+  "adverse reactions": "不良反应",
+  "placebo": "安慰剂",
+  "double-blind": "双盲",
+  "in vitro": "体外",
+  "in vivo": "体内|活体",
+  "bioavailability": "生物利用度|生物可利用度",
+  "bioequivalence": "生物等效",
+  "drug delivery": "药物递送|给药|药物传递|药物输送|载药",
+  "drug release": "药物释放|释药",
+  "pharmacokinetics": "药代动力学|药动学|药物动力学|药物代谢动力学",
+  "pharmacodynamics": "药效学|药效动力学",
+  "excipient": "辅料|赋形剂",
+  "oral administration": "口服|经口",
+  "intravenous": "静脉",
+  "intranasal": "鼻内|经鼻|鼻腔",
+  "subcutaneous": "皮下",
+  "blood-brain barrier": "血脑屏障|血-脑屏障",
+  "liposome": "脂质体",
+  "microneedle": "微针",
+  "encapsulation efficiency": "包封率|包封效率|封装效率",
+  "drug loading": "载药|药物负载",
+  "dissolution rate": "溶出速率|溶出率|溶解速率|溶出速度",
+  "stratum corneum": "角质层",
+  "permeability": "通透性|渗透性|渗透率|透过性",
+  "cytotoxicity": "细胞毒",
+  "cell viability": "细胞活力|细胞存活|细胞活性",
+  "hydrogel": "水凝胶"
+};
   const norm=s=>s.normalize('NFKC').replace(/−/g,'-').replace(/μ/g,'µ').replace(/(\d),(?=\d{3}\b)/g,'$1');
   const same=(a,b)=>a.sort().join('|')===b.sort().join('|');
   const numbers=s=>(s.replace(/(\d)\s*[-–—]\s*(?=\d)/g,'$1 ').match(/(?:[<>≤≥]=?\s*)?-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?\s*%?/g)||[])
@@ -16,6 +74,9 @@
   window.validateAbstractTranslation=(english,zh)=>{
     if(typeof english!=='string'||typeof zh!=='string'||!english.trim()||!zh.trim())return '摘要或译文为空';
     const en=norm(english.trim()),cn=norm(zh.trim());
+    for(const [term,values] of Object.entries(terms)){
+      if(new RegExp('\\b'+term+(term.endsWith('s')?'':'s?')+'\\b','i').test(en)&&!values.split('|').some(w=>cn.toLowerCase().includes(w)))return '专业术语缺失或误译';
+    }
     const ratio=cn.replace(/\s/g,'').length/en.replace(/\s/g,'').length;
     if(!/\p{Script=Han}/u.test(cn)||ratio<0.14||ratio>1.65)return '译文长度或语言异常';
     const parts=cn.split(/[。！？\n]/).map(x=>x.trim()).filter(x=>x.length>=12);
