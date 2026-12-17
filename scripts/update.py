@@ -339,7 +339,31 @@ def utc_stamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def run(path, seed=False, days=4, skip_translation=False, limit=9600, translators_budget=540, with_news=False):
+def supplement_abstracts(papers):
+    """Run before translation. A failing service cannot discard earlier results."""
+    import abstracts
+    import crossref_abstracts
+
+    stats = {}
+    original_count = sum(bool(p.get('abstract')) for p in papers)
+    # Retry unvisited records first. Rotate the Crossref queue separately from PMC.
+    due = [p for p in papers if not p.get('abstract') and p.get('doi') and
+           not p.get('abstractOriginalLookup') and not p.get('abstractOriginalOnly')]
+    due.sort(key=lambda p: p.get('crossrefAbstractAttempt', ''))
+    for name, run, records, seconds in (
+            ('crossref', crossref_abstracts.enrich, due, 105),
+            ('databases', abstracts.enrich, papers, 150)):
+        try:
+            result = run(records, budget=seconds)
+            stats[name] = result
+        except Exception as exc:
+            stats[name] = dict(error=type(exc).__name__, failed=1, remaining=0)
+    stats['added'] = sum(bool(p.get('abstract')) for p in papers) - original_count
+    stats['checkedAt'] = utc_stamp()
+    return stats
+
+
+def run(path, seed=False, days=4, skip_translation=False, limit=9600, translators_budget=540, with_news=False, with_abstracts=False):
     before = {} if seed else read_feed(path)
     previous = {s["name"]: s for s in before.get("sources", [])}
     cat = Catalog()
@@ -421,11 +445,24 @@ def run(path, seed=False, days=4, skip_translation=False, limit=9600, translator
     coverage = sum(len(r["reports"]) for r in papers)
     state("中文报道", "partial" if unmatched else "ok", coverage,
           "已核实的报道链接，仅代表本站收录范围；同稿转载不等于独立报道，不登录或抓取个人微信" + (f"；另有 {unmatched} 条 DOI 待关联" if unmatched else ""))
+    abstract_refresh = before.get('abstractRefresh')
+    if with_abstracts and not seed:
+        abstract_refresh = supplement_abstracts(papers)
+        pending = any(abstract_refresh[k].get("failed") or abstract_refresh[k].get("remaining")
+                      for k in ("crossref","databases"))
+        added = abstract_refresh["added"]
+        state("作者摘要", "partial" if pending else "ok", added,
+              f"补充 {added} 篇，当前索引可直接阅读 {sum(bool(p.get('abstract')) for p in papers)} 篇。" +
+              ("未完成的批次将在后续更新中重试。" if pending else ""))
+    translation_stats = before.get("abstractTranslation")
     if seed or skip_translation:
         state("英中翻译", "idle", sum(bool(r["titleZh"]) for r in papers),
               "内置中文题名与获许可摘要译文" if seed else "本次刷新未运行机译，保留已有译文")
     else:
-        state("英中翻译", *translate(papers, budget=translators_budget))
+        state("英中翻译", *translate(papers, budget=translators_budget, titles_only=with_abstracts))
+        if with_abstracts:
+            import abstract_jobs
+            translation_stats = abstract_jobs.fill(papers, min(110, translators_budget))
     try:
         fresh_guides, total_guides = auto_guides(papers, utc_stamp())
         state("自动阅读线索", "idle" if seed else "ok", total_guides,
@@ -454,6 +491,10 @@ def run(path, seed=False, days=4, skip_translation=False, limit=9600, translator
     if not seed and isinstance(before.get("metricRefresh"),dict):
         # A literature refresh must not reset the most recent tracker's JIF check.
         feed["metricRefresh"]=before["metricRefresh"]
+    if translation_stats:
+        feed["abstractTranslation"] = translation_stats
+    if abstract_refresh:
+        feed["abstractRefresh"] = abstract_refresh
     import enrich
     enrich.title_status(feed)
     if with_news and not seed:
@@ -476,5 +517,5 @@ if __name__ == "__main__":
     a = parser.parse_args()
     if a.limit < 1:
         parser.error("limit must be positive")
-    run(a.output, a.seed, a.days, a.skip_translation, a.limit, a.translation_seconds, with_news=not a.seed)
+    run(a.output, a.seed, a.days, a.skip_translation, a.limit, a.translation_seconds, with_news=not a.seed, with_abstracts=not a.seed)
 

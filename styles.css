@@ -1084,3 +1084,19 @@ body .mastin{height:var(--bar)}
  #readerHome .discoveryBar #notice .feedState{gap:2px}
  #readerHome .discoveryBar #notice:not([hidden]){gap:2px 5px}
 }
+
+/* Read the original in place, without adding a second panel to the timeline. */
+.paper button.summaryMark{font-size:12px;line-height:1.6;text-underline-offset:3px}
+.paper button.summaryMark:hover,.paper button.summaryMark[aria-expanded=true]{text-decoration:underline}
+.detail .liveLead:focus{outline:none}
+.liveLead .cap>span{font-size:12px;color:var(--hint)}
+.liveLead .sourceRights{display:block;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.detail .liveLead .abText{max-width:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.detail .liveLead .abText[lang=en]{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.68}
+.detail .liveLead .credit{margin:8px 0 0}
+.detail .liveLead .credit a+a{margin-left:10px}
+.detail .liveLead[aria-busy=true] .cap strong{color:var(--hint);font-weight:400;font-size:14px}
+@media(max-width:600px){.detail .liveLead .abText[lang=en]{font-size:16px}}
+.detail .paperUtilities .cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.detail .paperUtilities .cap .closeExcerpt{color:var(--signalGreen)}
+.detail .paperUtilities .cap .read{margin-left:auto}

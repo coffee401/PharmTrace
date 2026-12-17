@@ -9,6 +9,11 @@ on:
         type: number
         required: true
         default: 4
+      translate_abstracts:
+        description: 只补译作者摘要（保留文献检索时间）
+        type: boolean
+        required: false
+        default: false
       refresh_jif:
         description: 只核查期刊 JIF（不重新检索论文）
         type: boolean
@@ -17,6 +22,7 @@ on:
   schedule:
     # All cron clocks use UTC. GitHub may queue or delay either job.
     - cron: '23 0 * * *' # literature, daily 08:23 UTC+8
+    - cron: '37 10 * * *' # author abstracts, daily 18:37 UTC+8
     - cron: '41 1 8 * *' # JIF, day 8 of each month at 09:41 UTC+8
 
 permissions:
@@ -35,6 +41,7 @@ jobs:
     outputs:
       base_sha: ${{ steps.base.outputs.sha }}
     env:
+      ABSTRACTS_ONLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '37 10 * * *') || (github.event_name == 'workflow_dispatch' && inputs.translate_abstracts) }}
       JIF_ONLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '41 1 8 * *') || (github.event_name == 'workflow_dispatch' && inputs.refresh_jif) }}
     steps:
       - uses: actions/checkout@v7
@@ -55,13 +62,16 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-translate.txt
       - name: Refresh publications, retain older records
-        if: github.event_name != 'push' && env.JIF_ONLY != 'true'
+        if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true'
         env:
           DAYS: ${{ inputs.days || 4 }}
           TRANSLATION_PROVIDER: ${{ vars.TRANSLATION_PROVIDER }}
           DEEPL_AUTH_KEY: ${{ secrets.DEEPL_AUTH_KEY }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
         run: python scripts/update.py --days "$DAYS"
+      - name: Translate author abstracts
+        if: env.ABSTRACTS_ONLY == 'true' && env.JIF_ONLY != 'true'
+        run: python scripts/abstract_jobs.py --seconds 900
       - name: Verify allowed publisher JIFs, retain older values on failure
         if: env.JIF_ONLY == 'true'
         run: python scripts/refresh_metrics.py

@@ -47,7 +47,7 @@ def init(b, papers=edges, w=1350, reduce=True, tz='Asia/Shanghai'):
             return r.fulfill(path=R / path)
         if path == 'data/feed.js':
             return r.fulfill(content_type='application/javascript', body='window.UMBRELLA_FEED=' + json.dumps(dict(feed, papers=papers)) + ';')
-        if path in ['index.html', 'styles.css', 'app.js', 'refresh.js','search-pubmed.js','search-crossref.js']:
+        if path in ['index.html', 'styles.css', 'app.js', 'refresh.js','search-pubmed.js','search-crossref.js','abstract-check.js','abstract-reader.js']:
             return r.fulfill(path=R / path)
         return r.abort()
     ctx.route('**/*', rt)

@@ -146,11 +146,11 @@ def fingerprint(row, field, model_key=MODEL_KEY):
     return hashlib.sha256(source.encode()).hexdigest()
 
 
-def translate(rows, budget=540, factory=Provider):
+def translate(rows, budget=540, factory=Provider, *, titles_only=False):
     """Preserve editorial translations. Retry unfinished items, newest titles first."""
     started = time.monotonic()
     pending, done, failed, engine = [], 0, 0, None
-    for field in ("title", "abstract"):
+    for field in (("title",) if titles_only else ("title", "abstract")):
         for row in rows:
             if field == "abstract" and (row.get("abstractOriginalOnly") or
                     row.get("licenseUrl") in (
