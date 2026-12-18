@@ -45,20 +45,50 @@ const canReadAbstractZh=p=>p.abstractOriginalOnly!==true&&translatedAbstractLice
  Array.isArray(p.authors)&&p.authors.some(x=>typeof x==='string'&&x.trim())&&
  typeof p.abstract==='string'&&p.abstract.length<=9000&&!!p.abstract.trim()&&
  typeof p.abstractRights==='string'&&!!p.abstractRights.trim();
+// This compact dictionary is shipped by the backend with each feed revision.
+// One longest-phrase match serves archive, device-only and online-search records.
+const termEntries=Object.entries(feed.pharmaTerms||{}).filter(([en,zh])=>/^[a-z -]+$/.test(en)&&typeof zh==='string'&&zh);
+termEntries.sort(([a],[b])=>b.length-a.length);
+const termPattern=termEntries.length?new RegExp('(?<![a-z0-9])(?:'+termEntries.map(([en],i)=>
+ '(?<T'+i+'>'+en.replace(/[ -]+/g,'[-\\s]+')+(en.endsWith('s')?'':'s?')+')').join('|')+')(?![a-z0-9])','gi'):null;
+const flat=s=>s.normalize('NFKC').replace(/[‐‑–−]/g,'-');
+function termHits(src){
+ if(!termPattern)return [];
+ return Array.from(flat(src).matchAll(termPattern),match=>{
+  const idx=Number(Object.keys(match.groups).find(k=>match.groups[k]!==undefined).slice(1));
+  return {index:match.index,word:match[0],choices:termEntries[idx][1].split('|')};
+ });
+}
+function domainIssue(source,target){
+ if(!source||!target)return '';
+ const en=flat(source),zh=flat(target).replace(/\s+/g,'').toLowerCase();
+ for(const hit of termHits(en)){
+  if(!hit.choices.some(c=>zh.includes(flat(c).toLowerCase())))return '术语待重译 · '+hit.word;
+ }
+ if(/根塔米琴|阿莫西西林|硅气|多子珠|机车|万科霉素|药物交付|口服微生素/.test(zh))return '疑似术语误译';
+ for(const [a,b] of [[/\bdeliver(?:y|ies|ing|ed)\b/i,/交付|交货|快递|送货|外卖/],[/\bnovel\b/i,/小说/],
+  [/\bpatch(?:es)?\b/i,/补丁/],[/\bscaffolds?\b/i,/脚手架/],[/\bmicrofluidics?\b/i,/微氟|微软流体/],
+  [/\bsurfactants?\b/i,/冲浪剂/],[/\blipids?\b/i,/利皮德/],[/\bengineered\b/i,/工程师/]]){
+  if(a.test(en)&&b.test(zh))return '疑似跨领域误译';
+ }
+ if(/\btranslational\b/i.test(en)&&!/post[- ]?|co[- ]|protein |ribosom\w* /i.test(en)&&zh.includes('翻译'))return '请留意转化医学术语';
+ return '';
+}
 function preparePaper(raw){
  const identity=canonicalIdentity(raw),found=Object.prototype.hasOwnProperty.call(readingReview,identity)?readingReview[identity]:null;
  const extra=feed.assistedTitles?.[raw.id];
- const assisted=extra&&extra.original===raw.title&&typeof extra.zh==='string'?extra.zh:'';
+ const assisted=extra&&extra.original===raw.title&&typeof extra.zh==='string'&&!domainIssue(raw.title,extra.zh)?extra.zh:'';
+ const mismatch=typeof raw.titleZh==='string'?domainIssue(raw.title,raw.titleZh):'';
  const titleChecked=Boolean(found&&found.original===String(raw.title||'').trim());
  const titleHold=initialTitleReview.has(identity)&&!titleChecked, abstractHold=abstractReviewHold.has(identity);
  // Never trust upstream fields that claim a translation is reviewed. Only the
  // local, exact evidence must match the normalized identity and permitted current author abstract.
  const checked=Object.prototype.hasOwnProperty.call(abstractReadingReview,identity)?abstractReadingReview[identity]:null;
  const reviewAbstract=checked&&canReadAbstractZh(raw)&&checked.abstract===raw.abstract?checked.zh:'';
- return {...raw,titleChecked,titleHold,abstractHold,reviewAbstract,assisted:titleChecked||titleHold?'':assisted,
+ return {...raw,titleZhIssue:mismatch||raw.titleZhIssue,titleChecked,titleHold,abstractHold,reviewAbstract,assisted:titleChecked||titleHold?'':assisted,
   reviewTitle:titleChecked?found.zh:'',
-  unreadTitle:titleChecked||titleHold||raw.titleZhIssue||feed.titleAudit&&!raw.titleRulePass?'':String(raw.titleZh||''),
-  unreadAbstract:!abstractHold&&canReadAbstractZh(raw)&&typeof raw.abstractZh==='string'&&/\p{Script=Han}/u.test(raw.abstractZh)?raw.abstractZh.trim():'',
+  unreadTitle:titleChecked||titleHold||mismatch||raw.titleZhIssue||feed.titleAudit&&!raw.titleRulePass?'':String(raw.titleZh||''),
+  unreadAbstract:!abstractHold&&canReadAbstractZh(raw)&&typeof raw.abstractZh==='string'&&!domainIssue(raw.abstract,raw.abstractZh)&&/\p{Script=Han}/u.test(raw.abstractZh)?raw.abstractZh.trim():'',
   titleZh:'',abstractZh:'',titleMachine:false,abstractMachine:false};
 }
 const papers=feed.papers.map(preparePaper);
@@ -164,7 +194,8 @@ function refreshPrivateLead(j){
 
 const clean=()=>({archiveOnly:false,localOnly:false,newsOnly:false,phrase:'',search:'',date:'',topics:[],journals:[],discovery:[],keyword:'',unread:false,reported:false,oa:false,direct:false,abstractOnly:false});
 let online=null;
-let mode=prefs.basis==='firstSeen'?'firstSeen':'date',view='all',f=clean(),month='',limit=40,matching=[],rows=[],auto=prefs.auto!==false;
+const batchSize=40;
+let mode=prefs.basis==='firstSeen'?'firstSeen':'date',view='all',f=clean(),month='',limit=batchSize,matching=[],rows=[],auto=prefs.auto!==false;
 if(feed.titleAudit&&typeof prefs.unreviewedMT!=='boolean')prefs.unreviewedMT=true;
 function applyReadingState(p){
  p.titleZh=p.reviewTitle||(!p.titleHold&&prefs.unreviewedMT===true?p.assisted||p.unreadTitle:'');
@@ -413,7 +444,7 @@ function titleButton(p,j){
 }
 function titleAside(p){
  if(!auto)return '';
- if(p.titleMachine)return `<small class="titleFallback">${p.assisted?'AI 译题':'未核机译'}</small>`;
+ if(p.titleMachine)return `<small class="titleFallback" title="${p.deviceTitle?'本机翻译':p.titleEngine?'HY-MT 自动翻译':'参考译文'} · 展开可对照原题">${p.assisted?'AI 译题':p.deviceTitle?'本机机译':p.titleEngine?'机译':'未核机译'}</small>`;
  if(p.titleZhIssue&&!p.titleZh)return `<small class="titleFallback" title="${h(p.titleZhIssue)}">保留原题</small>`;
  if(!p.titleZh&&!chinese(p.title))return '<small class="titleFallback">原文</small>';
  return '';
@@ -489,7 +520,7 @@ function draw(target=null){
  if(target){
   let at=arr.findIndex(p=>p===target);
   if(at<0)at=arr.findIndex(p=>date(p)===rangeAnchor);
-  if(at>=0)limit=Math.max(limit,40*Math.ceil((at+1)/40));
+  if(at>=0)limit=Math.max(limit,batchSize*Math.ceil((at+1)/batchSize));
  }
  calendar();
  $('#result').innerHTML=`共 <strong>${arr.length}</strong> 篇`;
@@ -497,23 +528,95 @@ function draw(target=null){
  $('#zh').setAttribute('aria-checked',auto);
  $('#titleDisplay').value=!auto?'en':bilingual()?'both':'zh';
  $('#savedCount').textContent=saved.size||'';
- const counts=new Map();
- for(const p of arr)counts.set(date(p),1+(counts.get(date(p))||0));
- let prev=null,html='';
- arr.slice(0,limit).forEach((p,i)=>{
-  const ds=date(p);
-  if(ds!==prev){
-   const weekday='日一二三四五六'[new Date(ds).getUTCDay()];
-   const closed=foldedDays.has(ds),uid='day-'+i;
-   const name=ds?`<time datetime="${h(ds)}"><b>${h(ds.length===4?ds:ds.length===7?ds.slice(5)+' 月':ds.slice(5).replace('-','.'))}</b></time>`:'日期未知';
-   html+=`${i?'</div></section>':''}<section class="dayGroup${closed?' isFolded':''}"><div class="dayHead"><h2><button type="button" class="dayToggle" data-day="${h(ds)}" aria-expanded="${!closed}" aria-controls="${uid}" aria-label="${h(ds||'日期未知')}，${counts.get(ds)} 篇论文">${name}<span class="dayChevron" aria-hidden="true"><svg class="i" viewBox="0 0 12 12"><path d="M1.75 4h8.5L6 9Z" fill="currentColor" stroke="none"/></svg></span></button>${ds?`<span>${ds.length===4?'仅年份':h(ds.slice(0,4))+(ds.length===10?' · 周'+weekday:' · 仅年月')}</span>`:''}</h2><span class="qty">${counts.get(ds)} 篇</span><button aria-label="当天标为已读" title="当天标为已读" data-batch="${h(ds)}">${ico('done')}</button></div><div class="dayBody" id="${uid}"${closed?' hidden inert':''}>`;
-   prev=ds;
+ // Rebuild only on dataset/view changes. Scrolling below only appends new nodes.
+ dayTotals.clear();
+ for(const p of arr)dayTotals.set(date(p),1+(dayTotals.get(date(p))||0));
+ main.replaceChildren();
+ if(arr.length)appendCards(0);
+ else main.innerHTML=empty();
+}
+
+const dayTotals=new Map();
+function appendCards(start){
+ const stop=Math.min(limit,rows.length);
+ let html='';
+ for(let i=start;i<stop;){
+  const ds=date(rows[i]),first=i;
+  let cards='';
+  do{cards+=card(rows[i],i);i++}while(i<stop&&date(rows[i])===ds);
+  if(first===start&&start>0&&date(rows[start-1])===ds){
+   // Continue the open (or folded) day, preserving live abstracts and keyboard focus.
+   main.lastElementChild.lastElementChild.insertAdjacentHTML('beforeend',cards);
+   continue;
   }
-  html+=card(p,i);
- });
- $('#feed').innerHTML=html?html+'</div></section>':empty();
- $('#more').hidden=arr.length<=limit;$('#more').textContent='再看 '+Math.min(40,arr.length-limit)+' 篇';
- $('#end').hidden=!arr.length||arr.length>limit;
+  const weekday='日一二三四五六'[new Date(ds).getUTCDay()];
+  const closed=foldedDays.has(ds),uid='day-'+first;
+  const name=ds?`<time datetime="${h(ds)}"><b>${h(ds.length===4?ds:ds.length===7?ds.slice(5)+' 月':ds.slice(5).replace('-','.'))}</b></time>`:'日期未知';
+  html+=`<section class="dayGroup${closed?' isFolded':''}"><div class="dayHead"><h2><button type="button" class="dayToggle" data-day="${h(ds)}" aria-expanded="${!closed}" aria-controls="${uid}" aria-label="${h(ds||'日期未知')}，${dayTotals.get(ds)} 篇论文">${name}<span class="dayChevron" aria-hidden="true"><svg class="i" viewBox="0 0 12 12"><path d="M1.75 4h8.5L6 9Z" fill="currentColor" stroke="none"/></svg></span></button>${ds?`<span>${ds.length===4?'仅年份':h(ds.slice(0,4))+(ds.length===10?' · 周'+weekday:' · 仅年月')}</span>`:''}</h2><span class="qty">${dayTotals.get(ds)} 篇</span><button aria-label="当天标为已读" title="当天标为已读" data-batch="${h(ds)}">${ico('done')}</button></div><div class="dayBody" id="${uid}"${closed?' hidden inert':''}>${cards}</div></section>`;
+ }
+ if(html)main.insertAdjacentHTML('beforeend',html);
+}
+
+const canContinue='function'===typeof window.IntersectionObserver;
+const continuous=()=>canContinue&&prefs.continuous!==false;
+let tailObserver;
+function syncTail(){
+ tailObserver?.disconnect();
+ tailObserver=null;
+ const tail=$('#readTail'),more=$('#more'),end=$('#end'),meter=$('#readProgress');
+ const total=rows.length,shown=Math.min(limit,total),remaining=shown<total;
+ const moreOnline=!$('#netNext').hidden;
+ tail.hidden=!total;
+ meter.hidden=!total||(!remaining&&!moreOnline);
+ end.hidden=!total||remaining||moreOnline;
+ more.hidden=!remaining||continuous();
+ const modeSwitch=$('#autoContinue');
+ modeSwitch.hidden=!canContinue||total<=batchSize;
+ modeSwitch.setAttribute('aria-checked',String(continuous()));
+ if(!total)return;
+ if(!meter.hidden){
+  meter.textContent=remaining?`已显示 ${shown} / ${total} 篇`:`已合并 ${total} 篇`;
+  tail.style.setProperty('--portion',shown/total);
+ }else end.textContent=`已显示全部 ${total} 篇`;
+ if(!remaining||!continuous())return;
+ // New results can arrive while an old intersection notification is still queued.
+ tailObserver=new IntersectionObserver((entries,observer)=>{
+  if(observer!==tailObserver||!entries.at(-1).isIntersecting||!continuous())return;
+  if($('#readingFooter').contains(document.activeElement)||tail.contains(document.activeElement)||document.activeElement===$('#netNext')){
+   more.hidden=false;
+   return;
+  }
+  continueReading(false);
+ },{rootMargin:'0px 0px 420px'});
+ tailObserver.observe(tail);
+}
+
+function continueReading(focus){
+ if(limit>=rows.length)return;
+ const start=limit;
+ let next=start;
+ // A folded day may cover the entire following batch. Reach the next open date.
+ while(next<rows.length&&foldedDays.has(date(rows[next])))next++;
+ limit=Math.min(rows.length,Math.max(start+batchSize,next+1));
+ appendCards(start);
+ syncTail();
+ scheduleTranslations();
+ if(focus){
+  const added=main.querySelector('[data-i="'+paperIndex.get(rows[next]||rows[start])+'"]');
+  const target=next<rows.length?added:added?.closest('section').querySelector('.dayToggle');
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
+ progress();
+}
+
+function toggleContinue(j,button){
+ if(!canContinue)return;
+ prefs.continuous=!continuous();
+ persist();
+ button.setAttribute('aria-checked',String(continuous()));
+ if(continuous()&&button.id==='autoContinue'&&limit<rows.length)continueReading(true);
+ else syncTail();
 }
 
 const modal=$('#modal'),body=$('#modalBody'),main=$('#feed');
@@ -688,7 +791,8 @@ function sources(){
  ${newsSummary()}
  <details><summary>题名翻译与摘要</summary>
  <p>${feed.titleAudit?.checkedAt?h(formatTime(feed.titleAudit.checkedAt))+' 北京时间完成自动检查。':''}当前索引有 ${checked} 条校订题名、${edited} 条 AI 译题、${machine} 条普通机译可供阅读。另有 ${held} 条因检查未通过暂时保留英文。</p>
- <p>自动检查能发现部分术语、缩写、数值与单位错误，无法保证语义准确。选择双语模式可对照原题。</p>
+ <p>自动检查覆盖专业术语、缩写、数值单位和部分结论方向。选择双语模式可直接对照原题，机译仍可能误解语境。</p>
+ ${feed.neuralTranslation?`<p>最近一次后台翻译 · ${h(formatTime(feed.neuralTranslation.checkedAt))} 北京时间<br>${feed.neuralTranslation.status==='unavailable'?'模型暂不可用，已保留原文和通过检查的旧译文，下轮自动重试。':`HY-MT 本轮处理通过 ${(feed.neuralTranslation.title?.added||0)+(feed.neuralTranslation.title?.upgraded||0)} 个题名和 ${(feed.neuralTranslation.abstract?.added||0)+(feed.neuralTranslation.abstract?.upgraded||0)} 篇摘要。历史译文分批更新。`}</p>`:''}
  <p>索引已保存 ${index.filter(hasAuthorAbstract).length} 篇作者摘要，其中 ${nChinese} 篇提供中文。其余论文展开时会尝试读取单篇原摘要，即时读取不计入上述数量。</p>
  <p>每天北京时间 08:23 随论文更新翻译，18:37 继续补译。${feed.abstractTranslation?.checkedAt?'最近一次检查于 '+h(formatTime(feed.abstractTranslation.checkedAt))+'，新增译文 '+h(feed.abstractTranslation.added)+' 篇，另有 '+pendingChinese+' 篇待补译或重试。':''}</p>
  <p>${feed.abstractRefresh?.checkedAt?'上次补充摘要的时间为 '+h(formatTime(feed.abstractRefresh.checkedAt))+'（北京时间），新增 '+h(feed.abstractRefresh.added)+' 篇。':''}</p></details>
@@ -716,8 +820,9 @@ function settings(){
  openPanel('阅读设置',`<div class="choices" id="choiceRow">
  ${[['dark','夜间阅读',!!prefs.dark],['still','关闭动效',!!prefs.still]].map(([name,label,value])=>`<button class="switch" role="switch" aria-checked="${value}" data-pref="${name}">${label}<i></i></button>`).join('')}</div>
  <p>系统开启“减少动态效果”时，动画会自动停用。</p>
+ ${canContinue?('<div class="choices"><button type="button" class="switch" role="switch" aria-checked="'+continuous()+'" data-action="toggleContinue">自动续载论文<i></i></button></div><p>接近列表末尾时，自动显示下一批已有论文。关闭后可手动继续阅读。联网检索下一页始终由你确认。</p>'):''}
  <section><strong>译文与原文</strong>
- <p>中文优先时，允许公开翻译的作者摘要若已有译文，默认显示中文，并标明「校译」或「未核机译」，可点「查看英文原摘要」核对。暂无译文、仅能原样展示或已发现误译的，保留可展示的原摘要。顶部可选双语、中文或原文。双语模式并列显示中文和英文原题。系统检查部分术语、数字、单位和缩写，遇到异常自动保留英文。AI 译题经过逐题重译，仍可能出现语义偏差。分享和导出沿用原题。</p>
+ <p>中文优先时，允许公开翻译的作者摘要若已有译文，默认显示中文，并标明「校译」或「未核机译」，可点「查看英文原摘要」核对。暂无译文、仅能原样展示或已发现误译的，保留可展示的原摘要。顶部可选双语、中文或原文。双语模式并列显示中文和英文原题。系统检查部分术语、数字、单位和缩写，遇到异常自动保留英文。后台每天用药剂学术语表翻译新增论文，并分批重译历史记录。临时联网检索和本机补查优先复用站内译文，未入库的论文使用浏览器本机翻译。设备不支持或检查未通过时显示原文。分享和导出沿用原题。</p>
  <div class="choices"><button class="switch" type="button" id="unreviewedMT" role="switch" aria-checked="${prefs.unreviewedMT===true}" data-action="unreviewed">显示未核题名机译<i></i></button></div>
  <p id="localState" ${prefs.unreviewedMT===true?'':'hidden'}>${translationStatus()}</p><button class="plainBtn" data-action="install" ${prefs.unreviewedMT===true&&engineState==='downloadable'?'':'hidden'}>下载浏览器语言包并启用</button>
  </section>
@@ -1009,12 +1114,12 @@ function refresh(jump=false,keep=false,movement='preserve'){
  if(!online&&!f.search&&document.activeElement!==search)$('#queryOptions').hidden=true;
  const rangeTransition=movement==='range'||movement==='range-target';
  const frame=jump?captureViewport(movement==='preserve'||rangeTransition):null;
- if(!keep)limit=40;
+ if(!keep)limit=batchSize;
  filterPapers();
  if(f.date)month=monthOf(f.date);
  const target=rangeTransition&&(frame?.states[0]&&papers[Number(frame.states[0].id)]);
  if(movement==='range-target'&&target&&frame)frame.preserve=true;
- draw(target);paintControls();displaySearch();scheduleTranslations();
+ draw(target);paintControls();displaySearch();syncTail();scheduleTranslations();
  const held=frame&&animateViewport(frame,movement==='older'?-1:1,movement==='older'||movement==='newer');
  if(jump&&!held&&document.activeElement!==search&&!modal.open)scrollTopOf($('#week').hidden?main:$('#week'));
  if(jump&&!held&&document.activeElement===search&&$('.reading').getBoundingClientRect().top<0)window.scrollTo(0,0);
@@ -1224,8 +1329,7 @@ async function translateHere(j,install=false){
   const result=[];
   for(const block of src.split(/\n+/).filter(s=>s.trim())){
    if(!active()||!auto)return;
-   const target=await engine.translate(block);
-   const issue=window.validateAbstractTranslation(block,target);
+   const {result:target,issue}=await localDraft(block,(src,zh)=>domainIssue(src,zh)||window.validateAbstractTranslation(src,zh));
    if(issue){job.issue=issue;return}
    result.push(target.trim());
   }
@@ -1412,11 +1516,38 @@ async function prepareTranslator(install){
  if($('#localState'))$('#localState').textContent=translationStatus();
  if(auto){for(const j of opened)replacement(j);scheduleTranslations()}
 }
-// Only titles are eligible for the separately enabled browser supplement.
+// Retry only once with exact term spans protected. Reject dropped or repeated spans.
+async function localDraft(src,validate){
+ const result=await engine.translate(src);
+ const issue=validate(src,result);
+ if(!issue||!domainIssue(src,result))return {result,issue};
+ const hits=termHits(src);
+ if(!hits.length||hits.length>12||/⟦|⟧/.test(src))return {result,issue};
+ const text=flat(src);
+ let cursor=0,payload='';
+ for(const [i,hit] of hits.entries()){
+  payload+=text.slice(cursor,hit.index)+'⟦'+String.fromCharCode(65+i)+'⟧';
+  cursor=hit.index+hit.word.length;
+ }
+ let second=await engine.translate(payload+text.slice(cursor));
+ for(const [i,hit] of hits.entries()){
+  const token='⟦'+String.fromCharCode(65+i)+'⟧';
+  if(second.split(token).length!==2)return {result,issue};
+  second=second.replace(token,hit.choices[0]);
+ }
+ if(/⟦|⟧/.test(second))return {result,issue};
+ return {result:second,issue:validate(src,second)};
+}
+
 function checkBrowserTitle(src,zh){
  if(!zh||!/\p{Script=Han}/u.test(zh))return '未生成中文';
  const tidy=s=>s.normalize('NFKC').replace(/[‐‑–−]/g,'-');
  const a=tidy(src),b=tidy(zh);
+ const badTerm=domainIssue(a,b);
+ if(badTerm)return badTerm;
+ if(/(?<![A-Za-z])(?:An|The|using|based|with|from|and|versus|formulations?|delivery|release|studies|drug|novel|vitro|vivo)(?![A-Za-z])/.test(b))return '英文残片';
+ const numericIssue=window.validateReadingQuantities?.(src,zh);
+ if(numericIssue)return numericIssue;
  const nums=s=>(s.match(/\d+(?:\.\d+)?|%/g)||[]).sort().join('|');
  if(nums(a)!==nums(b))return '数字或比例不符';
  const codes=a.match(/(?:[a-z]*[A-Z]{2,}[A-Za-z0-9]*|[a-zA-Z]+\d+[A-Za-z0-9]*|pH|[α-ωΑ-Ω])(?:-[A-Z\d]+)*\+?/g)||[];
@@ -1429,27 +1560,32 @@ function checkBrowserTitle(src,zh){
   if(a.toLowerCase().includes(en)&&!b.includes(cn))return '关键术语不符';
  return '';
 }
+let queuedTitles=false;
 async function scheduleTranslations(){
- if(prefs.unreviewedMT!==true||!auto||busy||!engine)return;
- busy=true;
+ if(prefs.unreviewedMT!==true||!auto||!engine)return;
+ if(busy){queuedTitles=true;return}
+ queuedTitles=false;busy=true;
+ const snapshot=rows;
  try{
-  for(const p of rows.slice(0,limit)){
-   if(!auto||prefs.unreviewedMT!==true)break;
+  for(const p of snapshot.slice(0,limit)){
+   if(snapshot!==rows||!auto||prefs.unreviewedMT!==true)break;
    const id=p.id+'title';
    if(p.abstractOriginalOnly===true||p.titleHold||!p.title||p.titleZh||tried.has(id)||!['','en','eng'].includes(p.language||''))continue;
    tried.add(id);
    try{
-    const result=await engine.translate(p.title);
+    const {result,issue}=await localDraft(p.title,checkBrowserTitle);
     if(result&&auto&&prefs.unreviewedMT===true){
-     const issue=checkBrowserTitle(p.title,result);
      if(issue){p.titleZhIssue=issue;replacement(paperIndex.get(p));continue}
      delete p.titleZhIssue;
-     p.unreadTitle=result;applyReadingState(p);searchCache.delete(p);
+     p.unreadTitle=result;p.deviceTitle=true;applyReadingState(p);searchCache.delete(p);
      replacement(paperIndex.get(p));
     }
    }catch{/* the explicit original-language badge remains */}
   }
- }finally{busy=false}
+ }finally{
+  busy=false;
+  if(queuedTitles)queueMicrotask(scheduleTranslations);
+ }
 }
 
 // Dates supplied by the index are civil days, not timestamps. Offset-free UTC
@@ -1829,6 +1965,7 @@ function showDay(axis,day){
  foldedDays.delete(day);refresh(true);
 }
 const actions={
+ toggleContinue,
  readAbstract:j=>requestAbstract(j,true),installHere:j=>translateHere(j,true),
  foldExcerpt:j=>{
   const top=$('#ab'+j)?.closest('article');
@@ -1923,11 +2060,7 @@ document.addEventListener('click',e=>{
   
   case 'export':closePanel();ris();break;
   case 'calMobile':case 'dateJump':openCalendar();break;
-  case 'more':{
-   const start=limit;limit+=40;refresh(false,true);
-   const added=$$('.paper').slice(start);
-   (added.find(el=>!el.closest('.dayBody[hidden]'))||added[0]?.closest('section')?.querySelector('.dayToggle'))?.focus({preventScroll:true});break;
-  }
+  case 'more':continueReading(true);break;
  }
 });
 // Typing stays local. Only explicit submission contacts the literature databases.
@@ -2143,7 +2276,7 @@ function displaySearch(){
  const more=$('#netNext');
  more.hidden=!busy&&!open&&!failed;
  more.disabled=busy;
- more.textContent=busy?'正在检索…':open?'继续检索更多论文 ↓':'重试未完成的数据库';
+ more.textContent=busy?'正在检索…':open?'继续联网检索 ↓':'重试未完成的数据库';
  if(!more.hidden)$('#end').hidden=true;
  $('#globalSubmit').setAttribute('aria-busy',String(busy));
 }
@@ -2263,7 +2396,7 @@ document.addEventListener('keydown',e=>{
   let index=list.indexOf(current);
   if(index<0)index=Math.max(0,list.findIndex(el=>el.getBoundingClientRect().bottom>$('.toolbar').getBoundingClientRect().bottom+24));
   else index+=k==='j'?1:-1;
-  if(index>=list.length&&!$('#more').hidden){$('#more').click();return}
+  if(k==='j'&&index>=list.length&&limit<rows.length){continueReading(true);return}
   const item=list[Math.min(list.length-1,Math.max(0,index))];
   if(item){item.focus({preventScroll:true});item.scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'})}
  }else if(i>=0){

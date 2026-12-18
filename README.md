@@ -55,7 +55,8 @@
 - **JIF 年度核查**：对允许自动读取的期刊按月尝试更新明确年度的 JIF；遇到失败保留旧值。其它期刊仍按官网逐条人工核验。可手动单独核查，不抓论文。详见 [影响因子范围与实测](docs/JIF.md)。
 - **摘要可读性**：当天收录时若来源返回摘要，记录读者可打开的来源页；只有明确允许再发布和翻译的摘要才能收录全文。人工导读必须可回到依据，自动采集不凭题目生成研究结论。国内报道链接仍独立展示。
 - **新文自动阅读线索**：GitHub 的手动或定时更新会对确认可再发布和改写的英文摘要做本地规则分析，指出研究对象、读数和证据边界，并链接摘要与句序。自动线索标注待人工复核，不替代摘要译文；未核许可、语言或线索不足就不给。已有人工中文导读优先。此功能无需 API 或额外模型，也不把题名、用户信息或摘要交给第三方。运行方式见 [自动阅读线索](docs/AUTO-READING.md)。
-- **用户主动选用的云端增强**（可略过）：如果仓库所有人接受将待译公开标题及授权摘要发送给 DeepL，并确认其套餐与费用，可同时设置 Actions **Variable** `TRANSLATION_PROVIDER=deepl` 和 **Secret** `DEEPL_AUTH_KEY`。两者缺一仍为离线模式。每轮尝试至多 15,000 个原文字符，超额或 API 失败转本地模型；已有缓存不会被强制重译。切勿将密钥写进脚本或前端。该选项仅做了模拟验证，没有实际调用付费服务。[认证](https://developers.deepl.com/docs/getting-started/auth) · [翻译接口](https://developers.deepl.com/api-reference/translate)
+- **后台自动翻译**使用 [HY-MT1.5-1.8B](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) 和 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b9000)。北京时间每天 08:23 随论文刷新，18:37 继续补译。GitHub Actions 核对两个文件的 SHA-256 后在运行器内推理，无需翻译 API 密钥或打开网站。每轮先检查已有译文，再交错处理缺译和旧机译。版本变化会触发分批重译。失败保留可用版本或原文，下一轮重试。收录时间与翻译时间分别记录。
+- **阅读和联网检索**默认靠近列表底部时自动追加，保留当前位置和展开的摘要。页尾或阅读设置可关闭自动续载。联网检索继续向数据库请求下一页需点击。临时补查与收藏匹配站内 DOI 或 PMID 后复用译文，尚未入库的记录由支持翻译功能的浏览器补译，沿用[专业术语表](config/pharma-terms.json)检查。临时检索内容不会送到 GitHub 翻译。
 - **隐私**：浏览器本地保存收藏、已读与偏好；不收集阅读行为。禁止存储时退回当前页面内存。不同浏览器、设备、域名或离线文件不自动同步，迁移前先备份。若配置 Actions Secret `CONTACT_EMAIL`，此联系方式仅作为 API 请求参数向 NCBI 与 Crossref 标识调用方，不写入页面；默认不提供。外部跳转或主动使用外部翻译时，第三方将按所选操作收到对应地址或文本。
 
 ## 维护入口
@@ -71,12 +72,13 @@
 
 ### 本地刷新（可选，使用 Python 3.12）
 
-不必为了体验页面执行这些命令。需要运行采集时建议先在独立虚拟环境安装翻译依赖。Windows 上如 `python` 不可用可用 `py -3.12`。
+以下命令用于在 Windows x64 或 Ubuntu x64 使用 Python 3.12 复现自动任务。首次使用会下载约 1.1 GB 的模型。Windows 上如 `python` 不可用可用 `py -3.12`。
 
 ```sh
-python -m pip install --only-binary=:all: -r requirements-translate.txt
 python -m unittest discover -s tests -v
-python scripts/update.py --days 4
+python scripts/neural.py
+python scripts/update.py --days 4 --skip-translation
+python scripts/translate_archive.py
 python scripts/check.py
 python scripts/build.py --single
 ```
@@ -93,4 +95,4 @@ python scripts/build.py --single
 - 周、月回顾根据当前筛选结果重新计算。单篇论文可命中多个主题，只有核心刊来源、未命中专题词的记录单列。词组按包含该词组的题名数统计，可点击筛选。联网检索时只统计已加载并合并的记录。
 - 站内键入不发送检索词。回车或点击联网搜索后查询 PubMed 和 Crossref，按发表时间排列。手动查新和按天补查保留在本机。全站索引数、当日首次收录数、当日已发表且已收录数均以索引时间为准。在线版打开收录面板时检查发布版本，页面前台开启时每五分钟检查一次。发现新版本后可选择载入。
 - 每次全站检索按多个查询窗口分页抓取，在时间与数量预算内轮转。默认 PubMed 最多处理 9,600 个去重编号，Crossref 每组每个日期窗口最多 2,400 条。遇到上限、超时或缺少记录时报告部分完成，保留已获取记录。
-- 每次全站检索同时读取 MIT News、Michigan News、The Harvard Gazette 和 EMBL News 的公开订阅。仅保留与论文 DOI 或 PMID 精确对应的新闻标题、日期、链接等元数据。自动关联不计作独立采写或人工核实。来源失败时保留历史有效链接。单次运行 `python scripts/enrich.py --news --titles` 可单独更新报道和重试题名翻译，不会刷新论文检索时间。
+- 每次全站检索同时读取 MIT News、Michigan News、The Harvard Gazette 和 EMBL News 的公开订阅。仅保留与论文 DOI 或 PMID 精确对应的新闻标题、日期、链接等元数据。自动关联不计作独立采写或人工核实。来源失败时保留历史有效链接。单次运行 `python scripts/enrich.py --news` 可单独更新报道，`python scripts/translate_archive.py` 会重试翻译，不会刷新论文检索时间。

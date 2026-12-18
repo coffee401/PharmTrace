@@ -14,12 +14,29 @@ import translate
 from update import DATA, read_feed, utc_stamp, write_feed
 
 
+def clarify_groups(row, zh):
+    """Disambiguate coordinated modifiers only with independent English evidence."""
+    title = title_quality.normalize(row["title"])
+    abstract = title_quality.normalize(row.get("abstract", ""))
+    for a, b in re.findall(r"\b([a-z]+)- and ([a-z]+)-containing\b", title, re.I):
+        if not re.search(r"\b"+re.escape(a)+r"\s+or\s+"+re.escape(b)+r"\b", abstract, re.I):
+            continue
+        left, right = [title_quality.PHARMA_TERMS.get(x.lower(), "").split("|")[0] for x in (a,b)]
+        if left and right:
+            pair = r"含有?\s*"+re.escape(left)+r"\s*[和与及]\s*"+re.escape(right)+r"的"
+            zh = re.sub(pair, "分别含"+left+"或"+right+"的 ", zh)
+    if re.match(r"Compatibility of .+ and .+ with ", title, re.I):
+        zh = re.sub(r"^([^与，。]{1,18})与([^与，。]{1,18})与分别含", r"\1和\2与分别含", zh)
+    return zh
+
+
 def audit(feed):
     """Recheck legacy machine output even on a cache hit or an engine outage."""
     rows = feed["papers"]
     feed["pharmaTerms"] = title_quality.PHARMA_TERMS
     for row in rows:
         if row.get("titleZhHash") and row.get("titleZh"):
+            row["titleZh"] = clarify_groups(row, row["titleZh"])
             if row["titleZhHash"] not in (translate.fingerprint(row, "title"),
                                            translate.fingerprint(row, "title", translate.LEGACY_KEY)):
                 row.update(titleZh="", titleZhIssue="原题或术语表已更新")
@@ -146,7 +163,7 @@ def process(engine, rows, field, seconds):
                         row[key+"Issue"] = reason
                     continue
                 stats["upgraded" if row.get(key) else "added"] += 1
-                row[key] = result
+                row[key] = clarify_groups(row, result) if field == "title" else result
                 row[key+"Hash"] = translate.fingerprint(row, field)
                 row[field+"Engine"] = version
                 row.pop(key+"Issue", None)
@@ -173,8 +190,9 @@ def run(feed, titles, abstracts, audit_only=False):
     stats["checkedAt"] = utc_stamp()
     if not audit_only:
         feed["neuralTranslation"] = stats
-    feed["abstractTranslation"] = dict(checkedAt=stats["checkedAt"],
-        added=stats.get("abstract", {}).get("added", 0),
+    previous = feed.get("abstractTranslation") or {}
+    feed["abstractTranslation"] = dict(checkedAt=previous.get("checkedAt", stats["checkedAt"]) if audit_only else stats["checkedAt"],
+        added=previous.get("added", 0) if audit_only else stats.get("abstract", {}).get("added", 0),
         translated=sum(bool(r.get("abstractZh")) for r in rows),
         pending=sum(1 for r in rows if abstract_jobs.eligible(r) and not r.get("abstractZh")))
     enrich.title_status(feed)

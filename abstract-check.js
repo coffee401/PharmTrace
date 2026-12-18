@@ -117,6 +117,12 @@
     }
     return '';
   }
+  window.validateReadingQuantities=(english,zh)=>{
+    const en=norm(english),cn=norm(zh);
+    if(!same(numbers(en),numbers(cn)))return '数值或比较符不一致';
+    if(!same(units(en),units(cn)))return '剂量或计量单位不一致';
+    return claimProblem(en,cn);
+  };
   window.validateAbstractTranslation=(english,zh)=>{
     if(typeof english!=='string'||typeof zh!=='string'||!english.trim()||!zh.trim())return '摘要或译文为空';
     const en=norm(english.trim()),cn=norm(zh.trim());

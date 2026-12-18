@@ -28,7 +28,17 @@ REVIEW=json.loads(match[1]) if match else {}
 heldMatch=re.search(r'const abstractReviewHold=new Set\((\[[^\n]+\])\);',SOURCE)
 HELD=set(json.loads(heldMatch[1])) if heldMatch else set()
 AB_REVIEW=json.loads(re.search(r'const abstractReadingReview=Object\.freeze\((\{[^\n]+\})\);',SOURCE)[1])
-TITLE=(REVIEW.get(PAPER['id'],{}).get('zh') or (PAPER.get('title') if REVIEW else PAPER.get('titleZh')) or PAPER.get('title') or '').strip() if PAPER else None
+def expected_title(p):
+    if not p:
+        return None
+    for source in [REVIEW, MODEL.get('assistedTitles', {})]:
+        entry = source.get(p['id'], {})
+        if entry.get('original') == p['title']:
+            return entry['zh'].strip()
+    if p.get('titleRulePass') and not p.get('titleZhIssue'):
+        return p['titleZh'].strip()
+    return p['title'].strip()
+TITLE=expected_title(PAPER)
 PAGE_ERRORS=[]
 
 def check(browser,base,width,tz):

@@ -147,8 +147,7 @@ kbd{font:12px var(--mono);padding:3px 7px;min-width:21px;text-align:center;backg
 .empty{text-align:center;padding:58px 10px 80px}
 .empty svg{font-size:34px;color:var(--dot);display:block;margin:0 auto 14px}
 .empty h3{font:600 21px var(--serif)}
-.empty p,#end{font-size:13px;color:var(--hint);line-height:1.65;margin:10px auto 17px;text-align:center}
-#more{width:100%;margin:25px 0}
+.empty p{font-size:13px;color:var(--hint);line-height:1.65;margin:10px auto 17px;text-align:center}
 footer{border-top:1px solid var(--hair);margin-top:35px;padding:25px 0 40px;font-size:12px;color:var(--hint);display:flex;align-items:center;justify-content:space-between;gap:8px}
 footer span{font:14px var(--serif)}
 
@@ -874,7 +873,6 @@ body[data-page=about] .navtools,body[data-page=about] .views,body[data-page=abou
 .networkSummary .failed,#queryStatus .netRetry{color:var(--accent)}
 .networkSummary button{margin-left:auto}
 .netDesc{font-size:12px;overflow-wrap:anywhere}
-#netNext{margin:16px auto 32px;color:var(--pine,#236659);justify-content:center}
 #queryOptions[hidden],#queryStatus[hidden],#netNext[hidden]{display:none}
 @media(max-width:950px){
  #readerHome .searchbox{gap:5px;width:100%}
@@ -1100,3 +1098,28 @@ body .mastin{height:var(--bar)}
 .detail .paperUtilities .cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .detail .paperUtilities .cap .closeExcerpt{color:var(--signalGreen)}
 .detail .paperUtilities .cap .read{margin-left:auto}
+
+/* The timeline ends on the same column as the paper cards. */
+#readTail{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:2px 0 0 max(15px,calc(var(--rail) - 15px));min-height:40px;color:var(--hint);font-size:13px;font-variant-numeric:tabular-nums;overflow-anchor:none}
+#readProgress,#readTail #end{margin:0;flex:1;display:flex;gap:14px;align-items:center;white-space:nowrap;text-align:left;font-size:inherit}
+#readProgress:after,#readTail #end:after{content:'';height:2px;flex:1;background:var(--hair)}
+#readProgress:after{background:linear-gradient(to right,var(--signalGreen) calc(100% * var(--portion)),var(--hair) 0)}
+#readTail #end:after{height:1px}
+#readTail .switch{font-size:inherit;min-height:36px;color:var(--hint)}
+#readTail .switch[aria-checked=true] i{background:var(--signalGreen)}
+#readTail #more,#netNext{font-size:13px;min-height:36px;color:var(--signalGreen);font-weight:500}
+#readTail #more:hover,#netNext:hover{text-decoration:underline;text-underline-offset:4px}
+#netNext{margin:5px auto 0;display:flex;overflow-anchor:none}
+#readingFooter{margin-top:18px;overflow-anchor:none}
+#readingFooter>span{white-space:nowrap}
+#readingFooter>span small{font:inherit}
+@media(max-width:420px){#readingFooter>span small{display:none}}
+#readingFooter:focus-visible{outline:2px solid var(--signalGreen);outline-offset:3px}
+@media(max-width:570px){
+ #readTail{font-size:12px;gap:0 12px}
+ #readProgress,#readTail #end{gap:9px}
+ #readTail .switch,#readTail #more,#netNext{min-height:42px}
+ #readTail:has(#more:not([hidden])) #readProgress{flex-basis:100%;margin-top:8px}
+ #readTail #more{margin-right:auto}
+ #readingFooter{padding-block:16px 62px;margin-top:10px}
+}

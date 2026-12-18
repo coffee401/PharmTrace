@@ -299,6 +299,9 @@ order = sorted(range(93), key=lambda i: bulk[i]['date'], reverse=True)
 
 @case('pagination_ris', bulk)
 def pages(p):
+    p.click('#settings')
+    p.click('#modal [data-action=toggleContinue]')
+    p.keyboard.press('Escape')
     p.click('#monthly')
     assert '93 篇论文' in txt(p, '#week')
     assert seq(p) == order[:40] and p.is_visible('#more')
@@ -396,7 +399,8 @@ def off(p):
 
 @case('pagination_anchor', bulk)
 def deep(p):
-    p.click('#more')
+    p.evaluate("window.scrollTo(0,document.documentElement.scrollHeight)")
+    p.wait_for_function("document.querySelectorAll('.paper').length >= 66")
     p.locator('article').nth(65).evaluate("el=>el.scrollIntoView({block:'center'})")
     idx = order[65]
     y = p.locator(f'article[data-i="{idx}"]').bounding_box()['y']

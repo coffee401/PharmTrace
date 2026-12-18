@@ -18,6 +18,7 @@
 </head>
 <body>
   <a href="#feed" class="skip">跳到论文</a>
+  <a href="#readingFooter" class="skip">跳到页尾</a>
   <header class="mast">
     <div class="frame mastin">
       <button type="button" class="brand" id="wordmark" aria-label="安布雷拉，重播标题动效" title="重播标题动效">
@@ -88,12 +89,16 @@
         <p id="modeHelp" hidden>按首次收录时间倒序，包含早前发表、最近才收录的论文。</p>
         <div id="week" hidden></div>
         <div id="feed" tabindex="-1"><noscript>打开 JavaScript 后即可在本地读取论文索引。</noscript></div>
-        <button type="button" class="boxbtn more" id="more" hidden></button>
-        <button type="button" class="boxbtn more" id="netNext" hidden>继续检索更多论文 ↓</button>
-        <p id="end" hidden>已到本次筛选的最后一篇</p>
+        <div id="readTail" hidden>
+          <span id="readProgress" role="status" aria-atomic="true"></span>
+          <span id="end" role="status" aria-atomic="true" hidden></span>
+          <button type="button" class="plainBtn" id="more" aria-controls="feed" hidden>继续阅读 <span aria-hidden="true" data-icon="down"></span></button>
+          <button type="button" class="switch" role="switch" aria-checked="true" data-action="toggleContinue" id="autoContinue" aria-controls="feed" hidden>自动续载<i></i></button>
+        </div>
+        <button type="button" class="plainBtn" id="netNext" hidden>继续联网检索 ↓</button>
       </section>
     </div>
-    <footer><span>安布雷拉 · 论文索引</span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录与更新</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
+    <footer id="readingFooter" tabindex="-1"><span>安布雷拉<small> · 论文索引</small></span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录与更新</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
   </main>
   <main class="frame aboutPage" id="about" aria-labelledby="aboutTitle" hidden>
     <section class="aboutIntro">
