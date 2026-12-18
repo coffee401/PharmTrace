@@ -27,7 +27,9 @@ def build(single=False):
         target.parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(source, target)
     found = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
-    if found != set(FILES):
+    from build_reader import ASSETS, TARGET
+    reader={(TARGET.name+"/"+name) for name in ASSETS}
+    if found-reader != set(FILES):
         raise ValueError("Unexpected file in site/; use an empty generated directory")
     # Pages caches individual files. A fresh HTML response must load the matching
     # daily index, stylesheet and script even if older versions are cached.

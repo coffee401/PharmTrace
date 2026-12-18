@@ -9,3 +9,8 @@
 - 本地运行依赖 [CTranslate2](https://github.com/OpenNMT/CTranslate2)、[SentencePiece](https://github.com/google/sentencepiece)、[NumPy](https://numpy.org/) 和 [PyYAML](https://pyyaml.org/)；浏览器测试使用 [Playwright](https://playwright.dev/python/)。这些依赖均单独安装，没有捆绑浏览器或第三方二进制程序。
 - 本站仅为文献查阅工具，不作医疗建议、系统综述完整性证明或个别论文质量评价。
 
+
+## v2.1.0 新增的数据来源与本机翻译
+
+- 标注「参考」的年度数值取自 [ShowJCR](https://github.com/hitfyd/ShowJCR) 的 JCR 年度表（项目采用 GPL-3.0）。数值为期刊层面的事实，指标归相关权利方所有。汇编可能与后续修订有差异。本站未接入 Clarivate 官方在线接口。
+- 备用英译简中语言包使用 [Mozilla Translations](https://github.com/mozilla/translations) 的 en → zh-Hans 2.2 模型和 [Bergamot Translator](https://github.com/browsermt/bergamot-translator) 0.4.9，依照 [MPL 2.0](https://www.mozilla.org/MPL/2.0/) 分发。可在上述项目取得源代码，模型及构建包的原始下载路径和哈希见 [构建脚本](scripts/build_reader.py)。引擎和模型在浏览器本机运行。

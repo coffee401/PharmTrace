@@ -127,7 +127,69 @@ function compile(rules) {
   predicate.active=!!(selected.size || tests.length);
   return predicate;
 }
-function edit({openPanel,closePanel,rules,query='',save}) {
+// Research groups are personal PubMed author queries. Generate field tags from
+// validated fields only, never from a group label or an imported search string.
+function authorTerm(value) {
+  const s=value.replace(/^https?:\/\/orcid\.org\//i,'').trim();
+  if (/^(?:\d{4}-?){3}\d{3}[\dX]$/i.test(s)) {
+    const digits=s.replace(/-/g,'').toUpperCase();
+    let total=0;
+    for(const n of digits.slice(0,15))total=2*(total+Number(n));
+    if ('0123456789X'[(12-total%11)%11]!==digits[15])return '';
+    return 'orcid '+digits.match(/.{4}/g).join('-')+'[auid]';
+  }
+  if (!/^[\p{Script=Latin}\p{M} ’'.,-]{2,85}$/u.test(s)||!/\p{Script=Latin}/u.test(s))return '';
+  return '"'+s.replace(/[,\.]+/g,' ').trim().replace(/\s+/g,' ')+'"[au]';
+}
+function lab(input) {
+  const {name,authors,affiliation=''}=input||{};
+  if (![name,authors,affiliation].every(s=>typeof s==='string'))return null;
+  const label=name.trim(),members=[...new Set(authors.split(/[\n;；]/).map(v=>v.trim()).filter(Boolean))];
+  const org=affiliation.trim().replace(/\s+/g,' '), terms=members.map(authorTerm);
+  if (!label||label.length>60||!terms.length||terms.length>12||terms.some(v=>!v)||
+      org.length>120||/[\p{Script=Han}"\[\]<>]/u.test(org))return null;
+  const query='('+terms.join(' OR ')+')'+(org?' AND "'+org+'"[ad]':'');
+  if (encodeURIComponent(query).length>1500)return null;
+  return {name:label,authors:members.join('\n'),affiliation:org,query};
+}
+function labInputs(root,labs,update) {
+  root.innerHTML='<div class="labHeading"><strong>课题组追踪</strong><button type="button" id="addLab" class="plainBtn">＋ 添加课题组</button></div>'+
+    '<div id="labRows"></div>'+
+    '<p id="labHelp">保存后，每次打开本站自动向 PubMed 查询成员署名和机构。组名仅存本机。在「我的关注」点组名可查历年论文。</p>';
+  const rows=root.querySelector('#labRows');
+  const add=root.querySelector('#addLab');
+  function insert(data) {
+    const item=document.createElement('div');
+    item.className='labRow';
+    item.innerHTML='<div class="labHeading"><label>组名<input class="labName" required maxlength="60" placeholder="如 纳米递送组"></label><button type="button" class="plainBtn labRemove">移除</button></div>'+
+      '<label>成员署名或 ORCID，每行一人<textarea class="labAuthors" required rows="2" maxlength="1100" placeholder="如 Zhang XY 或 ORCID" spellcheck="false"></textarea></label>'+
+      '<label>英文机构名（可选）<input class="labAffiliation" maxlength="120" placeholder="如 Fudan University"></label>'+
+      '<p>任一成员署名即匹配。同名建议用 ORCID，缺少标识的论文可能漏掉。机构按整篇论文筛选，无法确认成员归属。</p>';
+    const name=item.querySelector('.labName');
+    name.value=data?.name||'';
+    item.querySelector('.labAuthors').value=data?.authors||'';
+    item.querySelector('.labAffiliation').value=data?.affiliation||'';
+    item.querySelector('button').onclick=()=>{item.remove();update();add.focus()};
+    rows.append(item);
+    if(!data){update();name.focus()}
+  }
+  labs.forEach(insert);
+  add.onclick=()=>insert();
+  return ()=>{
+    const seen=new Set();
+    return [...rows.children].map(row=>{
+      const name=row.querySelector('.labName'),authors=row.querySelector('.labAuthors'),org=row.querySelector('.labAffiliation');
+      const result=lab({name:name.value,authors:authors.value,affiliation:org.value});
+      const duplicate=seen.has(norm(name.value));
+      name.setCustomValidity(!name.value.trim()?'请输入组名':duplicate?'该组名已使用，请更换名称。':'');
+      seen.add(norm(name.value));
+      org.setCustomValidity(/[\p{Script=Han}"\[\]<>]/u.test(org.value)?'请填写英文机构名，不含双引号或方括号。':'');
+      authors.setCustomValidity(!result&&org.validity.valid&&name.validity.valid?'请检查英文署名或 ORCID 校验位，限 12 人，每行一人。':'');
+      return result;
+    });
+  };
+}
+function edit({openPanel,closePanel,rules,query='',save,labs}) {
   const current=clean(rules);
   const selected=new Set(current.topics);
   const sets=groups.map(({name,labels})=>'<fieldset><legend>'+name+'</legend><div>'+
@@ -136,6 +198,7 @@ function edit({openPanel,closePanel,rules,query='',save}) {
   openPanel('关注设置',
     '<form id="followEditor" autocomplete="off">'+
     '<p>「我的关注」会自动筛选现有和新到的论文，满足任一条件即可。期刊可在「期刊」页关注。</p>'+
+    (labs?'<section id="labFollows"></section>':'')+
     '<label for="followQueries"><strong>关键词</strong></label>'+
     '<textarea id="followQueries" rows="2" aria-describedby="followHelp" spellcheck="false" placeholder="如 oral peptide delivery"></textarea>'+
     '<p id="followHelp">每行一组，空格分隔的词须同时出现。匹配中英文题名、摘要、关键词、作者和文献编号。</p>'+
@@ -144,7 +207,8 @@ function edit({openPanel,closePanel,rules,query='',save}) {
     '<div class="btns"><button class="plainBtn" type="button" id="clearFollows">清空条件</button>'+
     '<button class="boxbtn primary" type="submit">保存关注</button></div></form>');
   const form=document.getElementById('followEditor');
-  const field=form.querySelector('textarea');
+  const field=form.querySelector('#followQueries');
+  const getLabs=labs?labInputs(form.querySelector('#labFollows'),labs,update):()=>[];
   const boxes=[...form.querySelectorAll('input[type=checkbox]')];
   const reset=form.querySelector('#clearFollows');
   const lines=current.keywords.slice();
@@ -159,13 +223,15 @@ function edit({openPanel,closePanel,rules,query='',save}) {
     else if (new Set(parts.map(norm)).size>maxLines) error='最多可保存 '+maxLines+' 组关键词。';
     field.setCustomValidity(error);
     terms.topics=boxes.filter(box=>box.checked).map(box=>box.value);
-    reset.disabled=!parts.length && !terms.topics.length;
+    const tracked=getLabs();
+    reset.disabled=!parts.length && !terms.topics.length && !tracked.length;
     return terms;
   }
   form.addEventListener('input',update);
   reset.addEventListener('click',()=>{
     boxes.forEach(b=>b.checked=false);
     field.value='';
+    form.querySelector('#labRows')?.replaceChildren();
     update();
     field.focus();
   });
@@ -174,9 +240,9 @@ function edit({openPanel,closePanel,rules,query='',save}) {
     const next=update();
     if (!form.reportValidity()) return;
     closePanel();
-    save(next);
+    save(next,getLabs());
   });
   update();
 }
-window.UmbrellaDiscovery=Object.freeze({groups,kind,labels,clean,compile,edit});
+window.UmbrellaDiscovery=Object.freeze({groups,kind,labels,clean,compile,edit,lab});
 })();

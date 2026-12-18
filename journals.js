@@ -16,7 +16,7 @@ window.UmbrellaJournals=(()=>{
  const collator=new Intl.Collator('en',{sensitivity:'base',numeric:true});
  const dateAt=ms=>new Date(ms+28800000).toISOString().slice(0,10);
 
- function build(catalog,papers){
+ function build(catalog,papers,findMetric){
   const records=[],byName=new Map(),byISSN=new Map(),byPaper=new WeakMap();
   const now=Date.now(),today=dateAt(now),start=dateAt(now-6*86400000);
   const add=(name,entry={})=>{
@@ -54,6 +54,7 @@ window.UmbrellaJournals=(()=>{
   }
   for(const row of records){
    row.issn=printISSN([...row.codes][0]);
+   if(!row.metric)row.metric={jif:findMetric({journal:row.name,issns:[...row.codes]})};
    row.identities=Array.from(row.codes,x=>'issn:'+x).concat([row.name,...row.names].map(x=>'name:'+words(x)));
    row.tokens=[...row.keys,...row.codes].filter(Boolean).map(compact);
    // Initials are search hints only. They never establish journal identity.
@@ -63,7 +64,7 @@ window.UmbrellaJournals=(()=>{
   return {records,resolve,byName,start,today};
  }
 
- function create({root,catalog=[],papers,followed,jif=()=>'',onChange,onOpen}){
+ function create({root,catalog=[],papers,followed,jif=()=>'',findMetric=()=>null,onChange,onOpen}){
   let index,keys=new Set(list(followed)),tab='all';
   root.innerHTML=`
    <div class="jrToolbar">
@@ -78,7 +79,7 @@ window.UmbrellaJournals=(()=>{
      <button type="button" data-jr-tab="following">已关注</button>
     </div>
     <select id="journalSort" aria-label="期刊排序">
-     <option value="default">关注优先</option><option value="recent">近 7 天篇数</option><option value="date">最新发表</option><option value="name">刊名 A–Z</option>
+     <option value="default">关注优先</option><option value="recent">近 7 天篇数</option><option value="date">最新发表</option><option value="jif">JIF 从高到低</option><option value="name">刊名 A–Z</option>
     </select>
    </div>
    <p class="jrNote" id="journalScope"></p>
@@ -93,7 +94,7 @@ window.UmbrellaJournals=(()=>{
   const byName=(a,b)=>collator.compare(a.name,b.name);
   const latest=(a,b)=>b.date.localeCompare(a.date);
   const byDefault=(a,b)=>Number(isFollowed(b))-Number(isFollowed(a))||b.core-a.core||b.watch-a.watch||latest(a,b)||b.recent-a.recent;
-  const sorts={default:byDefault,recent:(a,b)=>b.recent-a.recent||latest(a,b),date:latest,name:byName};
+  const sorts={default:byDefault,recent:(a,b)=>b.recent-a.recent||latest(a,b),date:latest,jif:(a,b)=>(b.metric?.jif?.value??-1)-(a.metric?.jif?.value??-1),name:byName};
 
   function paintFollow(button,row){
    const active=isFollowed(row);
@@ -182,11 +183,11 @@ window.UmbrellaJournals=(()=>{
   });
 
   function refresh(){
-   index=build(catalog,papers());
+   index=build(catalog,papers(),findMetric);
    if(!root.hidden)render();
   }
   // Leave startup fast when the reader hasn't opened the directory.
-  const lookup=()=>index||(index=build(catalog,papers()));
+  const lookup=()=>index||(index=build(catalog,papers(),findMetric));
   return {
    show(){root.hidden=false;refresh()},
    refresh,

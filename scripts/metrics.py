@@ -42,7 +42,8 @@ def apply_metrics(rows, entries):
             conflicts += 1
             continue
         ids = listed or name_codes
-        found = [metric for code in ids for metric in by_code.get(code, [])]
+        found = [metric for code in ids for metric in by_code.get(code, [])
+                 if listed or metric.get("checkStatus")!="reference"]
         if not found:
             continue
         year = max(m["year"] for m in found)
@@ -56,7 +57,7 @@ def apply_metrics(rows, entries):
         for key in ("checkedAt","lastChangedAt"):
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00",str(best.get(key,""))):
                 p["jif"][key]=best[key]
-        if best.get("checkStatus") in ("confirmed","retained","manual"):
+        if best.get("checkStatus") in ("confirmed","retained","manual","reference"):
             p["jif"]["checkStatus"]=best["checkStatus"]
     if conflicts:
         print(f"{conflicts} conflicting journal identity/metric records; indicator omitted.")

@@ -491,6 +491,10 @@ def run(path, seed=False, days=4, skip_translation=False, limit=9600, translator
     if not seed and isinstance(before.get("metricRefresh"),dict):
         # A literature refresh must not reset the most recent tracker's JIF check.
         feed["metricRefresh"]=before["metricRefresh"]
+    if not seed and before.get("metricIndex"):
+        feed["metricIndex"]=before["metricIndex"]
+        feed["annualCheck"]=before.get("annualCheck",{})
+        apply_metrics(papers,feed["metricIndex"])
     if translation_stats:
         feed["abstractTranslation"] = translation_stats
     if abstract_refresh:

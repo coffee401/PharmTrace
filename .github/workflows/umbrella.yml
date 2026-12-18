@@ -69,7 +69,7 @@ jobs:
           python-version: '3.12'
       - name: Offline tests
         run: |
-          python -m unittest discover -s tests
+          python -m unittest discover -s tests -b
           node --test tests/*.test.cjs
       - name: Refresh literature and abstracts
         if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true' && env.QUICK_TRANSLATION != 'true'
@@ -79,6 +79,9 @@ jobs:
         run: python scripts/update.py --days "$DAYS" --skip-translation
       - if: env.JIF_ONLY == 'true'
         run: python scripts/refresh_metrics.py
+      - name: Match annual reference by ISSN and keep publisher precedence
+        if: github.event_name != 'push' && env.ABSTRACTS_ONLY != 'true' && env.QUICK_TRANSLATION != 'true'
+        run: python scripts/annual_metrics.py
       - id: plan
         if: github.event_name != 'push' && env.JIF_ONLY != 'true'
         run: python scripts/parallel_translation.py prepare
@@ -170,6 +173,14 @@ jobs:
         run: |
           python scripts/check.py
           python scripts/build.py
+      - name: Reuse verified offline reader engine
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .qa/berg
+          key: offline-enzh-v2.2-bergamot-0.4.9
+      - name: Verify and package local reading engine
+        run: python scripts/build_reader.py
       - name: Stage persistent archive
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
