@@ -136,6 +136,10 @@ def local_server():
         service = Translator(f"http://127.0.0.1:{port}", token)
         env = {k:v for k,v in os.environ.items() if k.upper() in
                ("PATH", "SYSTEMROOT", "HOME", "TEMP", "TMPDIR", "TMP", "LANG", "WINDIR")}
+        if WIN:
+            env.update({k:v for k,v in os.environ.items() if k.upper() in
+                        ("USERPROFILE", "APPDATA", "LOCALAPPDATA", "HOMEPATH", "HOMEDRIVE", "PROGRAMDATA",
+                         "PROGRAMFILES", "NUMBER_OF_PROCESSORS", "COMSPEC", "PATHEXT", "PROCESSOR_ARCHITECTURE")})
         env["LD_LIBRARY_PATH"] = str(binary.parent)
         proc = subprocess.Popen([str(binary), "-m", str(MODEL.resolve()), "--host", "127.0.0.1",
                                  "--port", str(port), "--api-key", token, "-t", str(min(os.cpu_count() or 2, 6)),
