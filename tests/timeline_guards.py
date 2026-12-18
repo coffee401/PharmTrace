@@ -44,10 +44,13 @@ def stamps(b):
   with page(b,articles,w=320,reduce=True,tz=tz) as p:
    assert ui.dates(p)==['2025-01-03','2025-01-01','2024-02-29','2023-12-22']
    before=markers(p); order=ui.seq(p)
-   for selector,expected in [('pubDate','在线发表 2025-01-03'),('inDate','本站收录 2025-02-12 01:35')]:
-    stamp=row(p,0).locator('.metadata .'+selector)
-    assert stamp.is_visible() and expected in stamp.inner_text()
-   assert row(p,3).locator('.metadata .inDate').inner_text()=='本站收录 2025-02-12'
+   assert row(p,0).locator('.metadata .inDate').count()==0
+   for i in (0,3):
+    row(p,i).locator('.titleOpen').click()
+    assert '在线发表 2025-01-03' in row(p,i).locator('.record .pubDate').inner_text()
+    stamp=row(p,i).locator('.record .inDate')
+    assert stamp.is_visible() and stamp.inner_text()==('本站收录 2025-02-12 01:35' if i==0 else '本站收录 2025-02-12')
+    row(p,i).locator('.titleOpen').click()
    assert set(before)==set('01256'),before
    for n,val in [('0','23:05'),('1','01-04 11:45'),('2','01-04 00:00'),('5','12-31 19:10'),('6','03-01 04:06')]:
     assert val in before[n],before
@@ -113,9 +116,9 @@ def paged(b):
 def sample(b):
  with page(b,None,w=320,reduce=True) as p:
   if p.evaluate("window.UMBRELLA_FEED.mode==='daily'"):
-   p.locator('[data-action=latest]').click()
+   p.locator('[data-basis=firstSeen]').click()
    newest=p.evaluate("window.UMBRELLA_FEED.papers.map(r=>r.firstSeen).sort().pop()")
-   assert ui.dates(p)==[newest]
+   assert ui.dates(p)[0]==newest
    times=p.locator('.timelineTime').evaluate_all("ts=>ts.map(t=>Date.parse(t.dateTime))")
    assert times==sorted(times,reverse=True)
    p.fill('#search','unlikely-987654-noresult & test')

@@ -172,6 +172,30 @@ def add_abstract(record, abstract, license_text):
     record["licenseUrl"] = "https://creativecommons.org/" + match[1].lower() + "/"
 
 
+# Keep the same publication-type policy as search-pubmed.js. The generic
+# "Journal Article" and research funding tags say nothing about study design.
+PUBMED_REVIEWS = {
+    "review", "systematic review", "scoping review", "meta analysis", "network meta analysis",
+}
+PUBMED_RESEARCH = {
+    "adaptive clinical trial", "clinical trial", "clinical study", "controlled clinical trial",
+    "pragmatic clinical trial", "randomized controlled trial", "equivalence trial",
+    "clinical trial phase i", "clinical trial phase ii", "clinical trial phase iii",
+    "clinical trial phase iv", "clinical trial veterinary", "randomized controlled trial veterinary",
+    "comparative study", "evaluation study", "multicenter study", "observational study",
+    "observational study veterinary", "twin study", "validation study",
+}
+
+
+def pubmed_type(kinds):
+    tags = {plain(k) for k in kinds}
+    if tags & {"clinical trial protocol", "systematic review protocol", "study protocol"}:
+        return ""
+    if tags & PUBMED_REVIEWS:
+        return "综述"
+    return "研究论文" if tags & PUBMED_RESEARCH else ""
+
+
 def pubmed_row(entry):
     a = entry.find("./MedlineCitation/Article")
     if a is None:
@@ -188,7 +212,7 @@ def pubmed_row(entry):
     kinds = [text(x) for x in a.findall("PublicationTypeList/PublicationType")]
     if (not dt or not pmid.isdigit() or not title or set(kinds).intersection(
             {"Published Erratum", "Retraction of Publication", "Retracted Publication",
-             "Comment", "Editorial", "Expression of Concern"})):
+             "Comment", "Editorial", "Expression of Concern", "News", "Advertisement"})):
         return
     authors = [text(x.find("CollectiveName")) or " ".join(filter(None, (
         text(x.find("ForeName")) or text(x.find("Initials")), text(x.find("LastName")),
@@ -197,7 +221,7 @@ def pubmed_row(entry):
                   authors=[n for n in authors if n], doi=doi, pmid=pmid, language=text(a.find("Language")),
                   url=doi_link(doi) if doi else pm_link(pmid),
                   sources=[{"name": "PubMed", "url": pm_link(pmid)}],
-                  type="综述" if "Review" in kinds or "Systematic Review" in kinds else "")
+                  type=pubmed_type(kinds))
     if re.fullmatch(r"PMC\d+", ids.get("pmc", "")):
         record["oaUrl"] = f'https://pmc.ncbi.nlm.nih.gov/articles/{ids["pmc"]}/'
     abstract = " ".join(text(x) for x in a.findall("Abstract/AbstractText"))

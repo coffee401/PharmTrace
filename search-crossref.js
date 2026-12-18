@@ -89,23 +89,26 @@
     return offset<=10000-rows?JSON.stringify({...page,offset}):null;
   }
 
-  window.searchUmbrellaCrossref=async function({query,from='',to='',cursor=null,signal}) {
+  window.searchUmbrellaCrossref=async function({query,journal=null,from='',to='',cursor=null,signal}) {
     const q=typeof query==='string'?query.trim():'';
     const empty={items:[],total:0,next:null,warning:''};
-    if(!q||/^(?:pmid\s*:\s*|https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/)?[1-9]\d{5,9}\/?$/i.test(q))return empty;
+    if((!q&&!journal)||/^(?:pmid\s*:\s*|https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/)?[1-9]\d{5,9}\/?$/i.test(q))return empty;
     if(q.length>320)throw Error('关键词过长');
     from=from||'';
     to=to||new Date(Date.now()+28800000).toISOString().slice(0,10);
     if(!validDay(to)||(from&&(!validDay(from)||from>to)))throw Error('请检查检索日期');
     const page=resume(cursor,from,to);
     const id=doi(q);
-    const matches=matcher(q);
+    const matches=q?matcher(q):()=>true;
+    const serial=/^\d{4}-\d{3}[\dX]$/i.test(journal?.issn)?journal.issn.toUpperCase():'';
     const filters=['type:journal-article','until-pub-date:'+page.end];
     if(from)filters.push('from-pub-date:'+from);
+    if(serial)filters.push('issn:'+serial);
     if(id)filters.push('doi:'+id.replace(/,/g,'\\,'));
     const params=new URLSearchParams({filter:filters.join(','),rows:String(rows),offset:String(page.offset),
       sort:'published',order:'desc',select:fields});
-    if(!id)params.set('query.title',q);
+    if(!id&&q)params.set('query.title',q);
+    if(journal&&!serial)params.set('query.container-title',journal.name);
     const response=await fetch(endpoint+'?'+params,{
       signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'
     });
@@ -119,6 +122,7 @@
     const papers=new Map();
     for(const raw of batch) {
       const item=record(raw,id,matches,from,to);
+      if(item&&journal&&!serial&&!journal.names.some(name=>words(item.journal).join(' ')===words(name).join(' ')))continue;
       if(item&&!papers.has(item.doi))papers.set(item.doi,item);
     }
     const items=[...papers.values()].sort((a,b)=>b.date.localeCompare(a.date));

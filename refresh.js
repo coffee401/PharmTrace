@@ -87,7 +87,7 @@
         doi,pmid,date,dateType:online?'在线发表':issue?'刊期':'出版日期',url,language:clean(raw.language),
         topics:hits,issns,journalAbbrev:info?.abbr||'',journalIssns:info?codes(info):issns,
         scope:reason?'观察':'专题',scopeReason:reason,...(coreOnly?{topicOrigin:'核心期刊'}:{}),
-        sources:[{name:source,url:pm||CROSSREF+'/'+path}],discovery:[source],type:raw.review?'综述':'',
+        sources:[{name:source,url:pm||CROSSREF+'/'+path}],discovery:[source],type:raw.type||'',
         oaUrl:raw.open&&/^PMC\d+$/.test(raw.pmcid)?'https://pmc.ncbi.nlm.nih.gov/articles/'+raw.pmcid+'/':'',
         abstractUrl:raw.hasAbstract?pm:'',reports:[],titleZh:'',abstract:'',abstractZh:'',abstractRights:'',
         abstractOriginalOnly:false,licenseUrl:'',abstractLicenseProof:'',rights:'',note:'',noteSourceUrl:'',
@@ -143,13 +143,14 @@
     for(const pmid of ids) {
       const r=data[pmid];
       if(r?.uid!==pmid||r.error){missing++;continue}
-      if(list(r.pubtype).some(t=>/erratum|retract|^comment$|editorial|expression of concern|^news$/i.test(t)))continue;
+      if(list(r.pubtype).some(t=>/erratum|retract|^comment$|editorial|expression of concern|^news$|^advertisement$/i.test(t)))continue;
       const id=kind=>list(r.articleids).find(x=>x?.idtype===kind)?.value;
       rows.push(ctx.paper('PubMed',{
         pmid,doi:id('doi'),pmcid:id('pmc'),title:r.title,journal:r.fulljournalname,
         authors:list(r.authors).map(a=>a?.name),issns:[r.issn,r.essn],
         online:r.epubdate,issue:r.pubdate,language:r.lang?.[0],
-        review:list(r.pubtype).some(t=>/review|meta-analysis/i.test(t)),
+        type:window.searchUmbrellaPubMed?.articleType?.(r.pubtype) ??
+          (list(r.pubtype).some(t=>/review|meta-analysis/i.test(t))?'综述':''),
         hasAbstract:list(r.attributes).includes('hasabstract'),open:list(r.attributes).includes('freefulltext')
       }));
     }

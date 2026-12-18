@@ -1123,3 +1123,180 @@ body .mastin{height:var(--bar)}
  #readTail #more{margin-right:auto}
  #readingFooter{padding-block:16px 62px;margin-top:10px}
 }
+
+/* v2.0 · Reading, journals and a local library */
+:root{--bar:68px;--hold:126px}
+:root[data-theme=day]{--accent:#22634f;--light:#e7f0e9}
+:root[data-theme=night]{--accent:#98c8ad;--light:#20332b}
+.frame{max-width:1072px}
+.mastin .views button{position:relative;color:var(--sub)}
+.mastin .views button[aria-pressed=true]{color:var(--signalGreen);font-weight:600}
+.mastin .views button[aria-pressed=true]::after{content:"";display:block;position:absolute;height:2px;bottom:0;left:0;right:0;background:currentColor}
+#readerHome #readingPage .discoveryBar{grid-template-columns:auto minmax(240px,1fr) auto;align-items:center;gap:12px 28px;padding:12px 0}
+#readerHome #readingPage .discoveryBar #notice:not([hidden]){display:flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:204px;justify-content:flex-end}
+#readerHome #readingPage .discoveryBar .searchbox{height:42px;border-radius:6px}
+#readerHome #readingPage #globalSubmit{min-height:32px;font-size:13px;letter-spacing:0}
+#readerHome #readingPage #notice button{margin:0;padding:0 4px;min-height:32px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;background:transparent;border:0}
+#readerHome #readingPage #notice #manualUpdate{color:var(--signalGreen);width:32px}
+#readerHome #readingPage #notice #manualUpdate .i{height:17px;width:17px}
+.statusLamp{height:6px;width:6px;background:var(--signalGreen);border-radius:50%}
+#notice .feedState .statusLamp.partialDot{background:var(--signalOchre);margin:0}
+.shelves,#returnRow{display:flex;align-items:center;gap:18px;min-width:0}
+.shelves button{min-height:36px;font-size:14px;color:var(--sub);white-space:nowrap}
+.shelves button[aria-pressed=true],.shelves button:hover{color:var(--signalGreen);font-weight:600}
+.shelves #editFollows{font-size:19px;font-weight:400;color:var(--signalGreen);margin-left:-15px;width:26px}
+#returnRow{flex-wrap:wrap;padding:8px 0 2px;font-size:13px;color:var(--signalGreen);gap:4px 22px}
+#returnRow button{min-height:29px;max-width:100%;white-space:nowrap}
+#returnRow [aria-pressed=true]{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+#returnRow button span{color:var(--hint);text-overflow:ellipsis;overflow:hidden;max-width:min(44ch,50vw)}
+.matchCount{color:var(--hint);font-size:12px;font-variant-numeric:tabular-nums}
+#readerHome .reading .toolbar{padding:6px 0}
+#readerHome .paper{padding-block:14px;scroll-margin-top:10px}
+#readerHome .paper h3{font-size:20px;line-height:1.5;margin:5px 0 0}
+#readerHome .paper h3[lang=en]{font-size:20px;font-weight:600;line-height:1.36}
+#readerHome .paper .journal{display:inline;text-align:left;min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.55}
+#readerHome .paper .journal:hover,.cardTags button:hover,.notePreview:hover,.releaseLink:hover{color:var(--signalGreen);text-decoration:underline;text-underline-offset:4px}
+#readerHome .metadata .paperDates:has(.pubDate:empty):not(:has(.inDate)){display:none}
+.cardTags{display:flex;flex-wrap:wrap;gap:3px 0;margin-top:7px;color:var(--hint);font-size:12px}
+.cardTags button{gap:0;min-height:20px}
+.cardTags button+button::before{content:"·";margin-inline:9px;color:var(--strong)}
+.cardTags button[aria-pressed=true]{color:var(--signalGreen);font-weight:600}
+.arrange,.notePreview{display:block;color:var(--signalGreen);margin-top:10px;text-align:left;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paper[data-read]::before{background:var(--paper);outline:1px solid var(--strong)}
+.typeCriteria{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.typeCriteria label,#editNote label{display:block;min-width:0;font-size:14px;margin:12px 0;color:var(--sub)}
+.typeCriteria input,.typeCriteria select,#editNote input,#editNote textarea,#libraryFolder{display:block;padding:8px 10px;background:var(--bg);color:var(--ink);border:1px solid var(--hair);border-radius:5px;font:14px var(--sans);width:100%;min-width:0;margin-top:6px}
+#libraryFolder{display:inline-block;width:auto;max-width:48vw;margin:0;padding:4px 8px}
+.typeCriteria input:focus,#editNote :is(input,textarea):focus{outline:1px solid var(--signalGreen)}
+#editNote textarea{resize:vertical;line-height:1.8}
+.releaseLink{font-size:13px;white-space:nowrap;gap:5px}
+.releaseLink small{font-family:var(--mono)}
+#modalBody .notes h3{margin-top:22px;font-size:17px}
+#modalBody .notes p{line-height:1.85}
+#readerHome #readingFooter{flex-wrap:wrap;gap:8px 20px}
+@media(max-width:890px){
+ #readerHome #readingPage .discoveryBar{gap:10px 12px}
+ .shelves{gap:12px}
+ .shelves #editFollows{margin-left:-10px}
+}
+@media(max-width:740px){
+ :root{--bar:56px;--hold:108px}
+ #readerHome #readingPage .discoveryBar{grid-template-columns:minmax(0,1fr) auto;gap:5px 7px;padding:4px 0 10px}
+ #readerHome #readingPage .searchbox{grid-row:2;grid-column:1/-1}
+ #readerHome #readingPage #notice:not([hidden]){grid-row:1;grid-column:2}
+ #readerHome #readingPage .discoveryBar #notice:not([hidden]){max-width:164px}
+ #readerHome .paper h3{font-size:18px}
+ #readerHome .paper h3[lang=en]{font-size:18px}
+ .shelves button{font-size:13px}
+ .mastin .brandMeta .lat{display:none}
+ .mastin{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px}
+ .mastin .views{margin-right:6px;gap:12px}
+ .mastin .views button{font-size:13px}
+ .cardTags{margin-top:5px}
+ #readerHome .paper .metadata{font-size:12px}
+}
+@media(max-width:440px){
+ :root{--gutter:14px}
+ .brandMeta{display:none}
+ .mastin{grid-template-columns:auto minmax(0,1fr) auto}
+ .mastin .views{justify-self:end;gap:11px;margin-right:4px}
+ .mastin .views #savedCount{display:none}
+ .mastin .navtools{gap:1px}
+ #readerHome #readingPage .discoveryBar #notice:not([hidden]){gap:0;max-width:130px}
+ #readerHome #readingPage #notice button{padding:0 1px;gap:4px}
+ #readerHome #readingPage #notice #manualUpdate{width:26px}
+ #readerHome #readingPage #notice time{font-size:11px}
+ #readerHome #readingPage .shelves{gap:11px}
+ #readerHome .paper h3{font-size:17px;line-height:1.48}
+ #readerHome .paper h3[lang=en]{font-size:17px;line-height:1.37}
+ #readerHome #readingFooter .readerFootLinks{margin:0;justify-content:flex-start}
+ #readerHome #readingFooter .authorCredit{flex-basis:auto}
+}
+@media(max-width:355px){
+ :root{--gutter:10px}
+ .mastin .views{gap:7px;margin:0}
+ .mastin .views button{font-size:12px}
+ .mastin button.brand{font-size:18px}
+ #readerHome #readingPage .shelves{gap:8px}
+ #readerHome #readingPage #notice .statusLamp{display:none}
+ #readerHome #readingPage .discoveryBar #notice:not([hidden]){max-width:119px}
+}
+
+/* Review controls act on this period, keeping the underlying search intact. */
+#readerHome .reading .toolbar{grid-template-columns:auto auto minmax(6px,1fr) auto auto auto auto}
+#readerHome .reading .toolbar .range{margin:0 28px 0 0;gap:19px}
+#readerHome .range::after{display:none}
+#readerHome .range button::after{display:block;background:var(--signalGreen)}
+#readerHome .range button{font-size:14px;text-align:center}
+#readerHome .range button[aria-pressed=true]{color:var(--signalGreen)}
+#week{padding-block:14px 7px;margin-left:calc(max(0px,var(--rail) - 15px))}
+#week .monthBar h2{font:600 17px/1.35 var(--serif);font-variant-numeric:tabular-nums}
+#week .monthBar .toLatest{border:0;color:var(--signalGreen);font-size:13px;width:auto;padding:0 10px}
+#week .reviewStrip,#week .breakdownTabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px 24px}
+#week .reviewStrip button,#week .breakdownTabs button,#week .reviewSelection{font-size:13px;min-height:33px;gap:6px;color:var(--hint)}
+#week button[aria-pressed=true],#week button[aria-pressed=true] b,#week .reviewSelection{color:var(--signalGreen);font-weight:600}
+#week .reviewStrip button[aria-pressed=true] b{color:var(--signalGreen)}
+#week .reviewStrip button b{font:13px var(--sans);font-variant-numeric:tabular-nums;color:inherit}
+#week .reviewStrip small{color:var(--hint);margin-left:auto}
+.reviewCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:6px 0}
+.reviewCalendar.byYear{grid-template-columns:repeat(12,minmax(0,1fr))}
+#week .reviewCalendar button{display:flex;flex-direction:column;gap:3px;color:var(--hint);border-radius:4px 4px 0 0;font-size:12px;line-height:1.5;position:relative;padding:5px 0 7px}
+#week .reviewCalendar b{font:500 15px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+#week .reviewCalendar span{white-space:nowrap}
+#week .reviewCalendar i{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--dim)}
+#week .reviewCalendar i:before{content:"";display:block;height:100%;width:var(--share);min-width:1px;background:var(--signalGreen)}
+#week .reviewCalendar button:disabled i:before,#week .reviewCalendar button[data-blank] i:before{display:none}
+#week .reviewCalendar button[data-blank] b{color:var(--hint)}
+#week .reviewCalendar.byWeek span{font-size:clamp(10px,2.8vw,12px)}
+#week .periodCounts:not(:has(button)){display:none}
+#findYear label{display:block;margin-top:14px;color:var(--sub)}
+#findYear input{display:block;width:100%;min-height:42px;padding:8px 10px;border-radius:5px;background:var(--bg);border:1px solid var(--hair);color:var(--ink)}
+#findYear input:focus{outline:1px solid var(--signalGreen)}
+#week .reviewCalendar button:disabled{opacity:.68}
+#week .reviewCalendar button:not(:disabled):hover,#week .reviewCalendar button[aria-pressed=true],#week .breakdownItems button[aria-pressed=true]{background:var(--signalGreenWash);color:var(--signalGreen)}
+#week .reviewHint{font-size:12px;color:var(--hint);margin:7px 0}
+#week .periodCounts{display:inline-flex;margin:4px 16px 0 0;gap:10px;color:var(--hint);font-size:12px}
+#week .periodCounts strong{font-weight:400;color:var(--hint)}
+#week .periodCounts>span{display:none}
+#week .periodInsights{display:inline-block;vertical-align:top;margin:0}
+#week .periodInsights[open]{display:block}
+#week .periodInsights summary{font-size:12px}
+#week .breakdownTabs{border-top:1px solid var(--hair);margin-top:6px;padding-top:4px}
+#week .breakdownTabs [data-action]{margin-left:auto;font-size:12px}
+#week .breakdownItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px;margin:0 0 6px;max-height:268px;overflow:auto;scrollbar-width:thin}
+#week .breakdownItems button{display:flex;justify-content:space-between;gap:10px;font-size:13px;text-align:left;min-width:0;min-height:32px;padding:4px 6px;border-bottom:1px solid var(--dim)}
+#week .breakdownItems span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#week .breakdownItems b{font-size:12px;color:var(--signalGreen)}
+#week .reviewSelection{display:flex;max-width:100%;text-align:left;overflow-wrap:anywhere}
+#week button:not(:disabled):hover{color:var(--signalGreen)}
+@media(max-width:760px){
+ #readerHome .reading .toolbar{grid-template-columns:auto auto 1fr auto auto auto}
+ #readerHome .reading .toolbar .range{gap:12px;margin-right:14px}
+ #week .reviewStrip{gap:4px 15px}
+ #week .reviewCalendar.byYear{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #week .reviewCalendar{gap:5px}
+ #week .breakdownItems{grid-template-columns:minmax(0,1fr)}
+ #week .monthBar h2{font-size:16px}
+ #week .monthBar .toLatest{padding-inline:3px;font-size:12px}
+}
+@media(max-width:510px){
+ #readerHome .reading .toolbar .range{gap:8px;margin-right:10px}
+ #readerHome .reading .toolbar .range button{font-size:13px}
+ #readerHome .reading .toolbar .basisSwitch button{padding-inline:5px;font-size:12px}
+ #readerHome .reading .toolbar .range button{font-size:0}
+ #readerHome .reading .toolbar .range button::before{content:attr(data-short);font-size:14px}
+ #week .reviewStrip{gap:4px 14px}
+ #week .reviewStrip button{font-size:13px;gap:4px}
+}
+@media(max-width:388px){
+ #readerHome .reading .toolbar .range{gap:6px;margin-right:7px}
+ #readerHome .reading .toolbar .range button::before{font-size:13px}
+ #readerHome .reading .toolbar .basisSwitch button{padding-inline:5px;font-size:0;min-width:0}
+ #readerHome .reading .toolbar .basisSwitch button::before{font-size:12px;content:"发表"}
+ #readerHome .reading .toolbar .basisSwitch button[data-basis=firstSeen]::before{content:"更新"}
+ #readerHome .reading .toolbar .range button::before{font-size:12px}
+ #week .monthBar h2{font-size:14px;letter-spacing:0}
+ #week .reviewStrip{gap:4px 10px}
+ #week .reviewStrip button,#week .reviewStrip button b{font-size:12px}
+ #week .periodCounts{margin-right:8px}
+}

@@ -68,7 +68,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Offline tests
-        run: python -m unittest discover -s tests
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/*.test.cjs
       - name: Refresh literature and abstracts
         if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true' && env.QUICK_TRANSLATION != 'true'
         env:

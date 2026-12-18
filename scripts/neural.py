@@ -113,20 +113,30 @@ class Prompt:
         for name in ("glossary", "abstract-terms", "pharma-terms"):
             path = ROOT/"config"/(name+".json")
             self.words.update(json.loads(path.read_text(encoding="utf-8")))
-        self.keys = sorted(self.words, key=len, reverse=True)
+        # A capturing group per entry was expensive for long abstracts. Keep
+        # longest-first matching and map the actual surface forms afterwards.
+        self.forms = {}
+        for term in sorted(self.words, key=len, reverse=True):
+            key = self.normalized(term)
+            self.forms.setdefault(key, term)
+            if not key.endswith("s"):
+                self.forms.setdefault(key+("es" if key.endswith("ch") else "s"), term)
         self.matcher = re.compile(r"(?<![a-z0-9])(?:" + "|".join(
-            "(?P<T" + str(i) + ">" + re.escape(term).replace(r"\ ", r"[\s‐‑–-]+") +
-            ("(?:es)?" if term.endswith("ch") else "" if term.endswith("s") else "s?") + ")"
-            for i, term in enumerate(self.keys)) + r")(?![a-z0-9])", re.I)
+            re.escape(form).replace(r"\ ", r"[\s‐‑–-]+")
+            for form in sorted(self.forms, key=len, reverse=True)) + r")(?![a-z0-9])", re.I)
         spec = json.dumps(self.words, ensure_ascii=False, sort_keys=True)
         self.version = PROMPT_VERSION
         self.old_version = self.version+"-"+hashlib.sha256(spec.encode()).hexdigest()[:10]
 
+    @staticmethod
+    def normalized(text):
+        return re.sub(r"[\s‐‑–-]+", " ", text.lower())
+
     def hints(self, text):
         terms = {}
         for match in self.matcher.finditer(text):
-            term = self.keys[int(match.lastgroup[1:])]
-            if term not in terms:
+            term = self.forms.get(self.normalized(match.group()))
+            if term and term not in terms:
                 terms[term] = match.group() + " 翻译成 " + self.words[term].split("|")[0]
         return tuple(terms.values())
 

@@ -18,6 +18,28 @@
       .replace(/&(amp|lt|gt|quot|apos|nbsp);/g,(_,key)=>entities[key]).replace(/\s+/g,' ').trim();
   }
 
+  // Mirror harvest.pubmed_type for scheduled, manual and remote results.
+  // Only a specific publication type is evidence of a research article.
+  const reviews=new Set(['review','systematic review','scoping review','meta analysis','network meta analysis']);
+  const research=new Set([
+    'adaptive clinical trial','clinical trial','clinical study','controlled clinical trial',
+    'pragmatic clinical trial','randomized controlled trial','equivalence trial',
+    'clinical trial phase i','clinical trial phase ii','clinical trial phase iii',
+    'clinical trial phase iv','clinical trial veterinary','randomized controlled trial veterinary',
+    'comparative study','evaluation study','multicenter study','observational study',
+    'observational study veterinary','twin study','validation study'
+  ]);
+  function articleType(pubtype) {
+    const tags=new Set(list(pubtype).map(t=>clean(t).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()));
+    if(tags.has('retracted publication'))return '已撤稿';
+    if(tags.has('retraction of publication'))return '撤稿通知';
+    if([...tags].some(t=>t.includes('expression of concern')))return '关注声明';
+    if([...tags].some(t=>t.includes('erratum')))return '勘误';
+    if([...tags].some(t=>/^(?:(?:clinical trial|systematic review|study) protocol|editorial|comment|news|advertisement)$/.test(t)))return '';
+    if([...tags].some(t=>reviews.has(t)))return '综述';
+    return [...tags].some(t=>research.has(t))?'研究论文':'';
+  }
+
   function expression(input) {
     const query=typeof input==='string'?input.trim():'';
     if(!query)throw Error('请输入检索词');
@@ -62,12 +84,7 @@
     const pubmed='https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/';
     const url=doi?'https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/'):pubmed;
     const issns=[...new Set([r.issn,r.essn].filter(x=>/^\d{4}-\d{3}[\dX]$/.test(x)))];
-    const types=list(r.pubtype);
-    const type=types.some(t=>/^retracted publication$/i.test(t))?'已撤稿':
-      types.some(t=>/^retraction of publication$/i.test(t))?'撤稿通知':
-      types.some(t=>/expression of concern/i.test(t))?'关注声明':
-      types.some(t=>/erratum/i.test(t))?'勘误':
-      types.some(t=>/review|meta-analysis/i.test(t))?'综述':'';
+    const type=articleType(r.pubtype);
     const hasAbstract=list(r.attributes).some(x=>/^has\s*abstract$/i.test(x));
     const pmc=id('pmc');
     const accessible=/^PMC\d+$/.test(pmc)&&!/embargo|release[\s-]*date/i.test(id('pmcid'));
@@ -123,9 +140,14 @@
     }
   }
 
-  window.searchUmbrellaPubMed=async function({query,from,to,cursor,signal}={}) {
+  window.searchUmbrellaPubMed=async function({query,journal=null,from,to,cursor,signal}={}) {
     checkAbort(signal);
-    const phrase=expression(query);
+    let phrase=query||!journal?expression(query):'';
+    if(journal){
+      const source=/^\d{4}-\d{3}[\dX]$/i.test(journal.issn)?journal.issn:clean(journal.name).replace(/["[\]]/g,' ').trim();
+      if(!source)throw Error('请检查期刊名称');
+      phrase=(phrase?'('+phrase+') AND ':'')+'"'+source+'"[jour]';
+    }
     const unmapped={items:[],total:0,next:null,warning:'检索词未能完整识别，请换用英文关键词或作者拼音'};
     // ESearch silently discards Han characters, sometimes leaving the entire date range.
     // The UI translates its known Chinese terms before calling this function.
@@ -162,4 +184,5 @@
     const end=offset+page.idlist.length;
     return {items,total,next:end<Math.min(total,limit)?end:null,warning:warnings.join('。')};
   };
+  window.searchUmbrellaPubMed.articleType=articleType;
 })();

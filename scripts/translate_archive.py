@@ -142,10 +142,23 @@ def sections(text, *, retry=False):
             yield current
 
 
+def restore_title_codes(title, zh, cues):
+    """Reattach an author-defined acronym only at its unique translated expansion."""
+    for key, (full, translated) in neural.ACRONYMS.items():
+        if key + " 指" + translated not in cues or translated not in zh:
+            continue
+        codes = re.findall(r"\b"+key+r"s?\b", title)
+        if (len(codes) == 1 and key not in zh and zh.count(translated) == 1
+                and not re.search(r"\b(?:"+full+r")\b", title, re.I)):
+            zh = zh.replace(translated, translated+"（"+codes[0]+"）")
+    return zh
+
+
 def generate(engine, field, text, retry, *, cues=(), deadline=float("inf")):
     if field == "title":
         options = {"cues": cues} if cues else {}
         zh = engine(text, retry=retry, **options).strip().rstrip("。.")
+        zh = restore_title_codes(text, zh, cues)
         return zh, title_quality.assess(text, zh)
     body = re.sub(r"^\s*abstract(?:\s+|:\s*)", "", text, flags=re.I)
     parts = []

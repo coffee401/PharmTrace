@@ -40,7 +40,7 @@ docs/
 
 ## 3. 日常运行与故障排查
 
-- 每天 **00:23 UTC / 北京时间 08:23** 触发，遇排队可能延迟，不保证准点。公开仓库 60 天无活动，定时工作流可能暂停；可重新启用并手动补跑。首跑用 4 天，临时扩大可选 1–31 天，仍受来源上限影响。这和另外的 09:00 论文推送无关。[GitHub 定时规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+- 每天 **北京时间 05:17、16:17 检索，00:37、11:37 补译** 触发，遇排队可能延迟，不保证准点。公开仓库 60 天无活动，定时工作流可能暂停；可重新启用并手动补跑。首跑用 4 天，临时扩大可选 1–31 天，仍受来源上限影响。这和另外的 09:00 论文推送无关。[GitHub 定时规则](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 - `build` 测试、更新和生成静态目录 `site/`；`archive` 仅把 `data/feed.js` 和 `config/metrics.json` 正常写回 `main`，不强推；`deploy` 发布静态产物。普通代码推送跳过刷新与归档。若来源失败，已有数据通常会保留，详见站内状态。不要在正式索引上用 `--seed` 重置。
 - **影响因子**：北京时间每月 8 日 09:41 另跑 JIF 核查。要立即尝试，只勾选 Run workflow 的「只核查期刊 JIF」即可，不需重新抓论文或新增密钥。自动范围限于五本有条件的 MDPI 期刊，其余人工核验，见 [更新说明](JIF.md)。
 - **看哪一段日志：** 先找 Actions 当次运行首个失败步骤。build 错误查测试、采集或构建；archive 的 403／分支保护错误，检查归档任务的 `contents: write` 是否被组织或分支规则禁止；deploy 错误，查 Pages Source、`github-pages` 环境审批及 `pages: write`、`id-token: write` 权限。不要为省事关闭保护或提交个人令牌；组织不允许则用已获准的专用仓库。[Pages 权限和产物](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)

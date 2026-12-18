@@ -42,7 +42,10 @@ def check_list(page, expected, *, complete=False):
     progress = page.locator("#readProgress:visible, #end:visible").evaluate_all(
         """nodes => nodes.map(el => [el.innerText, el.getAttribute('aria-label'),
             el.getAttribute('aria-valuetext')].join(' ')).join(' ')""")
-    assert str(len(expected)) in re.findall(r"\d+", progress), (len(expected), progress)
+    if expected == ALL:
+        assert str(len(expected)) not in re.findall(r"\d+", progress)
+    else:
+        assert str(len(expected)) in re.findall(r"\d+", progress), (len(expected), progress)
     assert "再看" not in progress
     ui.hscroll(page)
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="安布雷拉：按日追踪药剂学与交叉领域新发表论文，聚合原文、收录与相关报道。">
+  <meta name="description" content="追踪药剂学新论文，关注期刊和课题，检索中英文文献，阅读作者摘要与中文译文。">
   <meta name="color-scheme" content="light dark">
   <meta name="author" content="Coffee401">
   <title>安布雷拉 · 药剂学文献追踪</title>
@@ -14,6 +14,10 @@
   <script src="./search-crossref.js" defer></script>
   <script src="./abstract-check.js" defer></script>
   <script src="./abstract-reader.js" defer></script>
+  <link rel="stylesheet" href="./journals.css">
+  <link rel="stylesheet" href="./discovery.css">
+  <script src="./journals.js" defer></script>
+  <script src="./discovery.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -26,6 +30,7 @@
       </button><span class="brandMeta"><span class="lat">药剂学文献追踪</span><small id="sample" hidden>样本</small></span>
       <nav class="views" aria-label="浏览">
         <button type="button" data-view="all" aria-pressed="true">时间线</button>
+        <button type="button" id="journals" data-view="journals" aria-pressed="false">期刊</button>
         <button type="button" data-view="saved" aria-pressed="false">收藏<span id="savedCount"></span></button>
       </nav>
       <div class="navtools">
@@ -43,23 +48,36 @@
   </header>
   <main class="frame" id="readerHome">
     <h1 class="srOnly">药剂学文献追踪</h1>
+    <section id="journalDirectory" hidden aria-label="期刊目录"></section>
+    <div id="readingPage">
     <div class="discoveryBar">
-      <div id="notice" hidden></div>
+      <div class="shelves" role="group" aria-label="阅读范围">
+        <button data-shelf="all" aria-pressed="true">全部</button>
+        <button data-shelf="mine" aria-pressed="false">我的关注</button>
+        <button data-shelf="unread" aria-pressed="false">未读</button>
+        <button data-action="follow" id="editFollows" title="管理关注方向和关键词" aria-label="关注设置">＋</button>
+      </div>
           <div class="searchbox">
             <span data-icon="search"></span>
             <input type="search" name="q" id="search" enterkeyhint="search" aria-describedby="netHint" maxlength="320" autocomplete="off" placeholder="搜索中英文标题、作者、期刊、DOI…" aria-label="检索论文、摘要、作者、期刊或报道">
             <button type="button" id="globalSubmit" aria-busy="false">联网搜索</button>
           </div>
+      <div id="notice" hidden></div>
     </div>
     <div id="manualStatus" role="status" aria-live="polite" hidden></div>
     <div class="workspace">
 
       <section class="reading" aria-label="论文时间线">
         <div class="toolbar">
-          <div class="range" aria-label="回顾范围"><button type="button" id="daily" aria-pressed="true">按日</button><button type="button" id="weekly" aria-pressed="false">按周</button><button type="button" id="monthly" aria-pressed="false">按月</button></div>
+          <div class="range" role="group" aria-label="回顾范围">
+            <button type="button" id="daily" data-short="按日" title="按日期连续阅读" aria-pressed="true">按日</button>
+            <button type="button" id="weekly" data-short="按周" title="查看七天分布，补读未读论文和综述" aria-pressed="false">周回顾</button>
+            <button type="button" id="monthly" data-short="按月" title="按期刊和研究方向梳理本月论文" aria-pressed="false">月回顾</button>
+            <button type="button" id="yearly" data-short="按年" title="按月份回溯全年检索结果" aria-pressed="false">年回顾</button>
+          </div>
           <div class="basisSwitch" role="group" aria-label="时间线排序依据">
-            <button type="button" data-basis="date" aria-pressed="true">按发表日</button>
-            <button type="button" data-basis="firstSeen" aria-pressed="false">按收录日</button>
+            <button type="button" data-basis="date" aria-pressed="true">最新发表</button>
+            <button type="button" data-basis="firstSeen" aria-pressed="false">最近更新</button>
           </div>
           <button type="button" id="dateJump" aria-label="日期导航" title="日历" class="plainBtn" aria-haspopup="dialog"><span data-icon="calendar"></span>日历</button>
           <button type="button" id="timeInfo" aria-label="时间说明" title="时间说明" class="plainBtn" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 8.5v5.3m0-8v1.25" stroke-linecap="round"/></svg>时间说明</button>
@@ -68,8 +86,8 @@
         </div>
         <div id="toolsHome" hidden>
           <div class="modes" aria-label="日期依据">
-            <button type="button" data-mode="date" aria-pressed="true">按发表日</button>
-            <button type="button" data-mode="firstSeen" aria-pressed="false">按收录日</button>
+            <button type="button" data-mode="date" aria-pressed="true">最新发表</button>
+            <button type="button" data-mode="firstSeen" aria-pressed="false">最近更新</button>
           </div>
           <button type="button" id="calMobile" class="boxbtn" aria-label="日期导航"><span data-icon="calendar"></span>日期</button>
           <button type="button" id="zh" class="switch" role="switch" aria-checked="true" aria-label="自动翻译"><span data-icon="lang"></span>自动翻译<i></i></button>
@@ -81,10 +99,12 @@
           <span>至</span>
           <label><input id="yearTo" type="number" min="1500" placeholder="今年" aria-label="结束年份"></label>
           <button type="button" data-action="network">按年份检索</button>
-          <span id="netHint">输入时筛选本站，按回车将检索词发送至 PubMed 和 Crossref。</span>
+          <button type="button" data-action="followQuery" id="followQuery">关注检索词</button>
+          <span id="netHint">键入即筛选，回车发送至 PubMed 和 Crossref。</span>
         </div>
         <div id="queryStatus" role="status" aria-live="polite" hidden></div>
         <div id="result" class="srOnly" aria-live="polite" aria-atomic="true"></div>
+        <div id="returnRow" hidden></div>
         <div id="applied" hidden></div>
         <p id="modeHelp" hidden>按首次收录时间倒序，包含早前发表、最近才收录的论文。</p>
         <div id="week" hidden></div>
@@ -98,14 +118,15 @@
         <button type="button" class="plainBtn" id="netNext" hidden>继续联网检索 ↓</button>
       </section>
     </div>
-    <footer id="readingFooter" tabindex="-1"><span>安布雷拉<small> · 论文索引</small></span><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录与更新</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
+    </div>
+    <footer id="readingFooter" tabindex="-1"><button class="releaseLink" type="button" data-action="release">安布雷拉 <small>v2.0.0</small>　更新说明</button><div class="readerFootLinks"><a href="#about" class="authorCredit">关于 · <b>Coffee401</b></a><button type="button" class="plainBtn" id="scope">收录与更新</button><button type="button" data-action="top" class="plainBtn">回到顶部 ↑</button></div></footer>
   </main>
   <main class="frame aboutPage" id="about" aria-labelledby="aboutTitle" hidden>
     <section class="aboutIntro">
       <div class="aboutLead">
         <p class="aboutKicker">项目手记 <span>01 / ABOUT</span></p>
         <h1 id="aboutTitle" tabindex="-1">给科研阅读<br>留一条时间线。</h1>
-        <p>安布雷拉是一个自用的药剂学文献索引。想看的不是散落在不同地方的链接，而是今天有哪些新论文、每篇说了什么，以及从哪里核对原文。</p>
+        <p>安布雷拉每天追踪药剂学论文。按发表日期浏览，关注期刊和研究方向，在同一页读中英文摘要、核对原文，收藏值得细读的论文。</p>
       </div>
       <div class="aboutSignature">
         <span class="signatureLabel"><span>作者签名</span><span>MADE BY</span></span>
@@ -121,8 +142,8 @@
     </section>
     <ol class="aboutNotes" aria-label="项目说明">
       <li><span class="noteNumber" aria-hidden="true">01</span><h2>同一篇，只出现一次</h2><p>用 PubMed、Crossref 和人工补录整理文献，尽量通过 DOI 或 PMID 合并同一篇。出版方原文、数据库收录和媒体报道分别标注。</p></li>
-      <li><span class="noteNumber" aria-hidden="true">02</span><h2>先看日期，再回顾</h2><p>默认按发表日期排，支持按日、周、月回顾，也可切换为本站收录日期。只有出版社公开了可信时分才标记上线时刻，不拿报道时间代替。</p></li>
-      <li><span class="noteNumber" aria-hidden="true">03</span><h2>摘要和导读分开</h2><p>作者摘要只在许可允许时展示，译文、原摘要和导读分别标注。没有展示权限时保留来源入口。这是阅读索引，不代表收齐全部新论文。</p></li>
+      <li><span class="noteNumber" aria-hidden="true">02</span><h2>先看日期，再回顾</h2><p>默认最新发表期排，支持按日、周、月、年回顾，也可切换为本站收录日期。只有出版社公开了可信时分才标记上线时刻，不拿报道时间代替。</p></li>
+      <li><span class="noteNumber" aria-hidden="true">03</span><h2>摘要和导读分开</h2><p>作者摘要只在许可允许时展示，译文、原摘要和导读分别标注。没有展示权限时保留来源入口。网站持续追踪新发表和延迟建档的论文，部分来源可能滞后。</p></li>
     </ol>
     <section class="aboutTime" id="about-time" aria-labelledby="aboutTimeTitle">
       <p class="aboutKicker">时间口径 <span>02 / DATES</span></p>
