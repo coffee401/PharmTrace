@@ -1,6 +1,8 @@
 """Upgrade and audit the complete bilingual archive, without re-dating the papers."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from collections import deque
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from functools import lru_cache
 import json
 import re
 import time
@@ -39,7 +41,7 @@ def audit(feed):
             row["titleZh"] = clarify_groups(row, row["titleZh"])
             if row["titleZhHash"] not in (translate.fingerprint(row, "title"),
                                            translate.fingerprint(row, "title", translate.LEGACY_KEY)):
-                row.update(titleZh="", titleZhIssue="原题或术语表已更新")
+                row.update(titleZh="", titleZhIssue="原题已更新")
                 row.pop("titleZhHash", None)
         if row.get("abstractZhHash") and row.get("abstractZh") and abstract_jobs.eligible(row):
             problem = title_quality.term_issue(title_quality.normalize(row["abstract"]),
@@ -51,12 +53,36 @@ def audit(feed):
     enrich.title_status(feed)
     for row in rows:
         for field in ("title", "abstract"):
+            old = row.get(field+"Engine", "")
             if not row.get(field+"Zh"):
                 row.pop(field+"Engine", None)
+            elif (old and row.get(field+"ZhHash") and row.get(field)
+                  and current_prompt().compatible(old, row[field]) and not cues_for(row, field)):
+                row[field+"Engine"] = engine_key(current_prompt(), row, field)
+
+
+@lru_cache(maxsize=1)
+def current_prompt():
+    return neural.Prompt()
+
+
+def cues_for(row, field):
+    if field == "title" and abstract_jobs.eligible(row):
+        return neural.title_cues(row[field], row["abstract"])
+    return ()
+
+
+def engine_key(prompt, row, field):
+    if hasattr(prompt, "signature"):
+        return prompt.signature(row[field], cues_for(row, field))
+    return getattr(prompt, "version", prompt)
 
 
 def worklist(rows, field, version):
-    out = []
+    """Serve newly discovered papers first without starving retries or history."""
+    prompt = current_prompt() if version == neural.PROMPT_VERSION else version
+    seen = max((r.get("firstSeen", "") for r in rows), default="")
+    fresh, history, upgrade, retry = [], [], [], []
     for row in rows:
         if not row.get(field) or row.get("language", "eng") not in ("", "en", "eng"):
             continue
@@ -64,38 +90,51 @@ def worklist(rows, field, version):
             continue
         if title_quality.HAN.search(row[field]):
             continue
-        if row.get(field+"Zh") and (not row.get(field+"ZhHash") or row.get(field+"Engine") == version):
-            continue
-        out.append(row)
+        if row.get(field+"Zh"):
+            if not row.get(field+"ZhHash"):  # Editorial translation.
+                continue
+            if row.get(field+"Engine") and row[field+"Engine"] == engine_key(prompt, row, field):
+                continue
+            upgrade.append(row)
+        elif row.get(field+"NeuralAt"):
+            retry.append(row)
+        elif row.get("firstSeen", "") == seen:
+            fresh.append(row)
+        else:
+            history.append(row)
 
-    def order(row):
-        # Unvisited rows first. Reserve a share for legacy translations in each batch.
-        attempt = row.get(field+"NeuralAt", "")
-        priority = 0
+    def priority(row):
+        # New publication first, then relevant subject matter, then stable ID.
+        terms = 0
         if field == "title":
-            priority = -min(8, len(list(title_quality.TERM_PATTERN.finditer(title_quality.normalize(row[field])))))
-        return (attempt, priority)
+            terms = sum(1 for _ in title_quality.TERM_PATTERN.finditer(title_quality.normalize(row[field])))
+        return (row.get("date", ""), min(8, terms), row.get("id", ""))
 
-    missing = sorted((r for r in out if not r.get(field+"Zh")), key=order)
-    legacy = sorted((r for r in out if r.get(field+"Zh")), key=order)
+    fresh = deque(sorted(fresh, key=priority, reverse=True))
+    history = deque(sorted(history, key=lambda r: r.get("firstSeen", "")))
+    upgrade = deque(sorted(upgrade, key=lambda r: r.get(field+"NeuralAt", "")))
+    retry = deque(sorted(retry, key=lambda r: r[field+"NeuralAt"]))
     queue = []
-    for i in range(max((len(missing)+2)//3, len(legacy))):
-        queue.extend(missing[3*i:3*i+3])
-        queue.extend(legacy[i:i+1])
+    # Seven positions rotate priorities across 2 or 4 strided workers.
+    # Vacant slots go to missing texts before upgrades and repeat attempts.
+    slots = (fresh, fresh, history, fresh, upgrade, fresh, retry)
+    while fresh or history or upgrade or retry:
+        slot = slots[len(queue) % len(slots)]
+        queue.append((slot or fresh or history or upgrade or retry).popleft())
     return queue
 
 
-def sections(text):
+def sections(text, *, retry=False):
     """Prefer paragraphs; split long blocks on sentence boundaries, never truncate."""
     for block in re.split(r"\n\s*\n", text.strip()):
         if not block.strip():
             continue
-        if len(block) <= 1500:
+        if len(block) <= (720 if retry else 1500):
             yield block
             continue
         current = ""
         for sentence in re.split(r"(?<=[.?!])\s+(?=[A-Z])", block):
-            if current and len(current)+len(sentence) > 1150:
+            if current and len(current)+len(sentence) > (600 if retry else 1150):
                 yield current
                 current = ""
             current = (current+" "+sentence).strip()
@@ -103,19 +142,28 @@ def sections(text):
             yield current
 
 
-def generate(engine, field, text, retry):
+def generate(engine, field, text, retry, *, cues=(), deadline=float("inf")):
     if field == "title":
-        zh = engine(text, retry=retry).strip().rstrip("。.")
+        options = {"cues": cues} if cues else {}
+        zh = engine(text, retry=retry, **options).strip().rstrip("。.")
         return zh, title_quality.assess(text, zh)
     body = re.sub(r"^\s*abstract(?:\s+|:\s*)", "", text, flags=re.I)
     parts = []
-    for section in sections(body):
+    for section in sections(body, retry=retry):
         heading = abstract_quality.HEADINGS.get(section.strip().rstrip(":").lower())
         if heading is not None:
             parts.append(heading)
             continue
-        zh = engine(section, retry=retry).strip()
-        reason = abstract_quality.assess(section, zh)
+        # Avoid starting a long chain of new sections after the deadline.
+        if parts and time.monotonic() > deadline + 45:
+            return "", "摘要分段待重试"
+        for alternate in (retry, not retry):
+            zh = abstract_quality.clean_draft(section, engine(section, retry=alternate).strip())
+            reason = abstract_quality.assess(section, zh) or title_quality.term_issue(
+                title_quality.normalize(section), title_quality.normalize(zh))
+            # Retry only the rejected section. Never publish a partial abstract.
+            if not reason or time.monotonic() >= deadline:
+                break
         if reason:
             return "", reason
         parts.append(zh)
@@ -124,19 +172,29 @@ def generate(engine, field, text, retry):
                     title_quality.term_issue(title_quality.normalize(text), title_quality.normalize(result)))
 
 
-def process(engine, rows, field, seconds):
-    version = engine.prompt.version
+def process(engine, rows, field, seconds, *, queue=None):
+    """Keep four llama.cpp slots occupied until the budget is exhausted.
+
+    Workers read inputs only. The coordinator applies successful results as
+    they finish, so a long abstract never blocks the next available slot.
+    """
     key = field + "Zh"
-    queue = worklist(rows, field, version)
-    deadline = time.monotonic() + seconds
-    stats = dict(added=0, upgraded=0, failed=0, errors=0, queued=len(queue))
+    if queue is None:
+        queue = worklist(rows, field, engine.prompt)
+    started = time.monotonic()
+    deadline = started + seconds
+    stats = dict(added=0, upgraded=0, failed=0, errors=0, queued=len(queue), attempted=0)
 
     def one(row):
         issue = "译文未通过自动检查"
         try:
+            cues = cues_for(row, field)
             for retry in ((True, False) if row.get(field+"NeuralAt") else (False, True)):
                 try:
-                    result, issue = generate(engine, field, row[field], retry)
+                    result, issue = generate(engine, field, row[field], retry, cues=cues, deadline=deadline)
+                    if not issue and field == "title":
+                        result = clarify_groups(row, result)
+                        issue = title_quality.assess(row[field], result)
                 except ValueError:
                     issue = "模型返回不完整"
                 if not issue:
@@ -148,11 +206,19 @@ def process(engine, rows, field, seconds):
             return "", None
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for i in range(0, len(queue), 4):
-            if time.monotonic() >= deadline or stats["errors"] >= 8:
+        pending = {}
+        while pending or stats["attempted"] < len(queue):
+            while (len(pending) < 4 and stats["attempted"] < len(queue)
+                   and time.monotonic() < deadline and stats["errors"] < 8):
+                row = queue[stats["attempted"]]
+                pending[pool.submit(one, row)] = row
+                stats["attempted"] += 1
+            if not pending:
                 break
-            group = queue[i:i+4]
-            for row, (result, reason) in zip(group, pool.map(one, group)):
+            finished, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for task in finished:
+                row = pending.pop(task)
+                result, reason = task.result()
                 if reason is None:
                     stats["errors"] += 1
                     continue
@@ -163,11 +229,12 @@ def process(engine, rows, field, seconds):
                         row[key+"Issue"] = reason
                     continue
                 stats["upgraded" if row.get(key) else "added"] += 1
-                row[key] = clarify_groups(row, result) if field == "title" else result
+                row[key] = result
                 row[key+"Hash"] = translate.fingerprint(row, field)
-                row[field+"Engine"] = version
+                row[field+"Engine"] = engine_key(engine.prompt, row, field)
                 row.pop(key+"Issue", None)
                 stats["queued"] -= 1
+    stats["elapsedSeconds"] = round(time.monotonic() - started, 2)
     print(field, stats, flush=True)
     return stats
 

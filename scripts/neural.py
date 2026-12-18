@@ -19,6 +19,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(os.getenv("UMBRELLA_MODEL_CACHE", Path.home()/".cache"/"umbrella"))
 MODEL_NAME = "HY-MT1.5-1.8B"
+PROMPT_VERSION = MODEL_NAME+"-v2"
 MODEL_REV = "265b2e615a7dc9b06c435dc878829ad99a512ba2"
 MODEL_URL = f"https://huggingface.co/tencent/{MODEL_NAME}-GGUF/resolve/{MODEL_REV}/{MODEL_NAME}-Q4_K_M.gguf"
 MODEL_SHA = "4383ac0c3c8e476de98ff979c2a3f069f8c4fb385e7860cf2d28da896cc477c7"
@@ -64,6 +65,48 @@ def provision():
         job.result()
 
 
+# Only an explicit, unopposed sense in an eligible author abstract may
+# disambiguate an otherwise unclear title. Never pass free-form context.
+SENSES = {
+    "oral": (
+        (r"oral (?:cavity|mucosa|health|cancer|microbiota|microbiome|bacteria)|periodontal", "口腔"),
+        (r"oral (?:administration|dose|dosing|bioavailability|absorption|delivery)|orally administered", "口服")),
+    "plasma": (
+        (r"blood plasma|plasma (?:concentrations?|levels?|proteins?|samples?)", "血浆"),
+        (r"(?:cold|atmospheric|nonthermal|non-thermal) plasma|plasma jet", "等离子体")),
+    "translation": (
+        (r"clinical translation|translation (?:to|into) (?:clinical|the clinic)", "临床转化"),
+        (r"(?:mRNA|protein|ribosomal) translation|translation (?:initiation|elongation)", "翻译")),
+}
+ACRONYMS = {
+    "LNP": (r"lipid[- ]nanoparticles?", "脂质纳米颗粒"),
+    "SLN": (r"solid[- ]lipid[- ]nanoparticles?", "固体脂质纳米颗粒"),
+    "EV": (r"extracellular vesicles?", "细胞外囊泡"),
+    "API": (r"active pharmaceutical ingredients?", "活性药物成分"),
+    "EE": (r"encapsulation efficiency", "包封率"),
+    "PK": (r"pharmacokinetics?", "药代动力学"),
+    "PD": (r"pharmacodynamics?", "药效学"),
+}
+
+
+def title_cues(title, abstract):
+    cues = []
+    for term, choices in SENSES.items():
+        if not re.search(r"\b"+term+r"\b", title, re.I):
+            continue
+        def meanings(text):
+            return [zh for pattern, zh in choices if re.search(r"\b(?:"+pattern+r")\b", text, re.I)]
+        # An explicit meaning in the title always takes precedence.
+        matches = meanings(abstract)
+        if not meanings(title) and len(matches) == 1:
+            cues.append(term + " 指" + matches[0])
+    for key, (full, zh) in ACRONYMS.items():
+        if (re.search(r"\b"+key+r"s?\b", title) and
+                re.search(r"\b(?i:"+full+r")\s*\("+key+r"s?\)", abstract)):
+            cues.append(key + " 指" + zh)
+    return tuple(cues[:4])
+
+
 class Prompt:
     def __init__(self):
         self.words = {}
@@ -76,15 +119,35 @@ class Prompt:
             ("(?:es)?" if term.endswith("ch") else "" if term.endswith("s") else "s?") + ")"
             for i, term in enumerate(self.keys)) + r")(?![a-z0-9])", re.I)
         spec = json.dumps(self.words, ensure_ascii=False, sort_keys=True)
-        self.version = MODEL_NAME+"-v2-"+hashlib.sha256(spec.encode()).hexdigest()[:10]
+        self.version = PROMPT_VERSION
+        self.old_version = self.version+"-"+hashlib.sha256(spec.encode()).hexdigest()[:10]
 
-    def make(self, text, retry=False):
-        hints = {}
+    def hints(self, text):
+        terms = {}
         for match in self.matcher.finditer(text):
             term = self.keys[int(match.lastgroup[1:])]
-            if term not in hints:
-                hints[term] = match.group() + " 翻译成 " + self.words[term].split("|")[0]
-        intro = "参考下面的翻译：\n" + "\n".join(list(hints.values())[:22]) + "\n\n" if hints else ""
+            if term not in terms:
+                terms[term] = match.group() + " 翻译成 " + self.words[term].split("|")[0]
+        return tuple(terms.values())
+
+    def signature(self, text, cues=()):
+        # Source identity is checked independently. Only instructions relevant
+        # to this paper should schedule an upgrade after glossary edits.
+        spec = json.dumps([self.hints(text), cues], ensure_ascii=False)
+        return self.version + "-terms-" + hashlib.sha256(spec.encode()).hexdigest()[:16]
+
+    def compatible(self, old, text):
+        """Migrate the initial v2 cache only if the same hints still apply."""
+        if old == self.old_version:
+            return True
+        return (old == self.version+"-fe866289e6" and self.old_version == self.version+"-7221661069"
+                and not re.search(r"\b(?:avermectins|milbemycins|micellars?)\b", text, re.I))
+
+    def make(self, text, retry=False, cues=()):
+        hints = self.hints(text)
+        intro = "参考下面的翻译：\n" + "\n".join(hints[:22]) + "\n\n" if hints else ""
+        if cues:
+            intro += "仅供辨义，保留题名中的缩写，不要添加释义。\n" + "\n".join(cues) + "\n\n"
         instruction = ("将以下药学论文中的文本翻译为简体中文，保留原文的缩写、数值和单位，只输出译文，不要额外解释：" if retry else
                        "将以下文本翻译为简体中文，注意只需要输出翻译后的结果，不要额外解释：")
         return intro + instruction + "\n\n" + text
@@ -102,10 +165,10 @@ class Translator:
         with opener.open(req, timeout=timeout) as response:
             return json.loads(response.read(250000))
 
-    def __call__(self, text, retry=False):
+    def __call__(self, text, retry=False, *, cues=()):
         if not text.strip() or len(text) > 3800 or re.search(r"<\||\|>", text):
             raise ValueError("Unexpected input")
-        prompt = self.prompt.make(text, retry)
+        prompt = self.prompt.make(text, retry, cues)
         body = self.api("/v1/chat/completions", dict(
             messages=[dict(role="user", content=prompt)], temperature=0, seed=11,
             max_tokens=min(1600, max(128, int(len(text)*.85)+64)), repeat_penalty=1.05), timeout=170)

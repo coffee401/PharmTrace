@@ -27,7 +27,7 @@ def fill(rows, seconds, factory=translate.Provider):
             problem = assess(row["abstract"], row["abstractZh"])
             if row["abstractZhHash"] not in (translate.fingerprint(row, "abstract"),
                                               translate.fingerprint(row, "abstract", translate.LEGACY_KEY)):
-                problem = "原摘要或术语表已更新"
+                problem = "原摘要已更新"
             if problem:
                 row["abstractZh"] = ""
                 row.pop("abstractZhHash", None)

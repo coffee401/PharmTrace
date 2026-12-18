@@ -41,9 +41,9 @@ TERM = re.compile(r"(?<![a-z0-9])(?:" + "|".join(
     f"(?P<P{i}>" + re.escape(key).replace(r"\ ", r"[\s‐‑–-]+")
     + ("s?" if not key.endswith("s") else "") + ")" for i,key in enumerate(PHRASES)
 ) + r")(?![a-z0-9])", re.I)
-MODEL_KEY = MODEL + "/" + hashlib.sha256(json.dumps(GLOSSARY, sort_keys=True).encode()).hexdigest()[:12]
-
-
+# Frozen salts for source hashes already written to durable snapshots. Editing
+# an unrelated glossary entry must never invalidate an unchanged English text.
+MODEL_KEY = MODEL + "/0fc32fa79a08"
 LEGACY_KEY = MODEL + "/96ec11270262"
 TOKENS = re.compile("(?i:" + TERM.pattern + ")|" +
                     "(?P<literal>" + IDENTIFIER + "|" + QUANTITY + ")")

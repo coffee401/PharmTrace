@@ -26,8 +26,8 @@ on:
         default: false
   schedule:
     # All cron clocks use UTC. GitHub may queue or delay either job.
-    - cron: '23 0 * * *' # literature, daily 08:23 UTC+8
-    - cron: '37 10 * * *' # author abstracts, daily 18:37 UTC+8
+    - cron: '17 21,8 * * *' # literature at 05:17 and 16:17 UTC+8
+    - cron: '37 16,3 * * *' # translations at 00:37 and 11:37 UTC+8
     - cron: '41 1 8 * *' # JIF, day 8 of each month at 09:41 UTC+8
 
 permissions:
@@ -39,31 +39,79 @@ concurrency:
   queue: max
 
 jobs:
-  build:
+  prepare:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     outputs:
       base_sha: ${{ steps.base.outputs.sha }}
+      matrix: ${{ steps.plan.outputs.matrix || '[]' }}
+      profile: ${{ steps.base.outputs.profile }}
+      translating: ${{ steps.plan.outcome == 'success' }}
     env:
       QUICK_TRANSLATION: ${{ github.event_name == 'workflow_dispatch' && inputs.quick_translation }}
-      ABSTRACTS_ONLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '37 10 * * *') || (github.event_name == 'workflow_dispatch' && inputs.translate_abstracts) }}
-      JIF_ONLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '41 1 8 * *') || (github.event_name == 'workflow_dispatch' && inputs.refresh_jif) }}
+      ABSTRACTS_ONLY: ${{ github.event.schedule == '37 16,3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.translate_abstracts) }}
+      JIF_ONLY: ${{ github.event.schedule == '41 1 8 * *' || (github.event_name == 'workflow_dispatch' && inputs.refresh_jif) }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false
       - id: base
-        name: Record revision used for the build
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          profile=morning
+          if [ "$ABSTRACTS_ONLY" = true ]; then profile=backlog; fi
+          if [ "$QUICK_TRANSLATION" = true ]; then profile=quick; fi
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Offline tests
-        run: python -m unittest discover -s tests -v
-      - name: Cache verified translation files
+        run: python -m unittest discover -s tests
+      - name: Refresh literature and abstracts
+        if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true' && env.QUICK_TRANSLATION != 'true'
+        env:
+          DAYS: ${{ inputs.days || 4 }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+        run: python scripts/update.py --days "$DAYS" --skip-translation
+      - if: env.JIF_ONLY == 'true'
+        run: python scripts/refresh_metrics.py
+      - id: plan
         if: github.event_name != 'push' && env.JIF_ONLY != 'true'
+        run: python scripts/parallel_translation.py prepare
+      - if: github.event_name != 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: prepared
+          path: |
+            data/feed.js
+            config/metrics.json
+            plan.json
+          retention-days: 1
+          if-no-files-found: error
+
+  translate:
+    needs: prepare
+    if: needs.prepare.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 43
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: prepared
+      - name: Cache verified translation files
         uses: actions/cache@v4
         continue-on-error: true
         with:
@@ -71,30 +119,51 @@ jobs:
             ~/.cache/umbrella/hy.gguf
             ~/.cache/umbrella/b9000.tar.gz
           key: umbrella-linux-hy-mt-4383ac0c-b9000
-      - name: Refresh publications, retain older records
-        if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true' && env.QUICK_TRANSLATION != 'true'
-        env:
-          DAYS: ${{ inputs.days || 4 }}
-          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
-        run: python scripts/update.py --days "$DAYS" --skip-translation
       - name: Prepare translation model and verify checksums
-        if: github.event_name != 'push' && env.JIF_ONLY != 'true'
         timeout-minutes: 7
-        continue-on-error: true
         run: python scripts/neural.py
-      - name: Translate and audit the archive
-        if: github.event_name != 'push' && env.JIF_ONLY != 'true'
-        run: |
-          if [ "$QUICK_TRANSLATION" = true ]; then
-            python scripts/translate_archive.py --titles 75 --abstracts 30 --require-model
-          elif [ "$ABSTRACTS_ONLY" = true ]; then
-            python scripts/translate_archive.py --titles 720 --abstracts 1600
-          else
-            python scripts/translate_archive.py --titles 900 --abstracts 480
-          fi
-      - name: Verify allowed publisher JIFs, retain older values on failure
-        if: env.JIF_ONLY == 'true'
-        run: python scripts/refresh_metrics.py
+      - name: Translate independent queue
+        timeout-minutes: 33
+        env:
+          SLOT: ${{ matrix.slot }}
+          PROFILE: ${{ needs.prepare.outputs.profile }}
+        run: python scripts/parallel_translation.py worker --slot "$SLOT" --profile "$PROFILE"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: result-${{ matrix.slot }}
+          path: part-${{ matrix.slot }}.json
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    needs: [prepare, translate]
+    if: "!cancelled() && needs.prepare.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      base_sha: ${{ needs.prepare.outputs.base_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - if: github.event_name != 'push'
+        uses: actions/download-artifact@v8
+        with:
+          name: prepared
+      - if: needs.prepare.outputs.matrix != '[]'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: result-*
+          merge-multiple: true
+          path: parts
+      - name: Recheck each translation and preserve prior good results
+        if: needs.prepare.outputs.translating == 'true'
+        run: python scripts/parallel_translation.py merge
       - name: Check snapshot and build static site
         run: |
           python scripts/check.py
@@ -115,7 +184,7 @@ jobs:
 
   archive:
     needs: build
-    if: github.event_name != 'push'
+    if: "!cancelled() && needs.build.result == 'success' && github.event_name != 'push'"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -144,7 +213,7 @@ jobs:
           fi
 
   deploy:
-    if: always() && needs.build.result == 'success' && (needs.archive.result == 'success' || needs.archive.result == 'skipped')
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.archive.result == 'success' || needs.archive.result == 'skipped') }}
     needs: [build, archive]
     runs-on: ubuntu-latest
     timeout-minutes: 10
