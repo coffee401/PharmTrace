@@ -57,7 +57,11 @@ def install():
     for k in ASSETS:
         data=(CACHE/k).read_bytes()
         if not verified(k,data): raise ValueError(k)
-        (TARGET/k).write_bytes(data)
+        if k in ("model","lex"):
+            for i in range(0,len(data),2_000_000):
+                (TARGET/f"{k}-{i//2_000_000}.bin").write_bytes(data[i:i+2_000_000])
+        else:
+            (TARGET/k).write_bytes(data)
     print("Local reader verified",len(ASSETS),"files.")
 
 if __name__=="__main__":install()

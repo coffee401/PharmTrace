@@ -1,8 +1,8 @@
-# 安布雷拉 · 药剂学文献追踪 v2.1.0
+# 安布雷拉 · 药剂学文献追踪 v2.1.1
 
 [打开网站](https://coffee401.github.io/PharmTrace/) · [查看定时更新和部署记录](https://github.com/coffee401/PharmTrace/actions/workflows/umbrella.yml)
 
-[v2.1.0 更新说明](CHANGELOG.md) · [期刊和主题配置](config/)
+[v2.1.1 更新说明](CHANGELOG.md) · [期刊和主题配置](config/)
 
 **日常阅读**　「最新发表」优先按在线发表日排列。「最近更新」可以找到此前已经发表但最近才发现的论文。点卡片看中英文题名、可用的作者摘要和两种日期。日历支持过去的日期，空白日期可选「补查当天」。同一浏览器再次打开有更新的索引后，可查看上次打开之后新增的论文。
 

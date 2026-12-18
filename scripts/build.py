@@ -29,6 +29,7 @@ def build(single=False):
     found = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
     from build_reader import ASSETS, TARGET
     reader={(TARGET.name+"/"+name) for name in ASSETS}
+    reader.update(f"{TARGET.name}/{k}-{i}.bin" for k,n in (("model",22),("lex",4)) for i in range(n))
     if found-reader != set(FILES):
         raise ValueError("Unexpected file in site/; use an empty generated directory")
     # Pages caches individual files. A fresh HTML response must load the matching

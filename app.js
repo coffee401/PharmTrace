@@ -548,9 +548,9 @@ function bibtex(){
  else tell('当前没有可以导出的论文');
 }
 function releaseNotes(){
- openPanel('安布雷拉 v2.1.0',`<section class="notes"><strong>2026 年 12 月 18 日　·　期刊与课题组追踪</strong>
+ openPanel('安布雷拉 v2.1.1',`<section class="notes"><strong>2026 年 12 月 18 日　·　期刊与课题组追踪</strong>
  <h3>按影响因子筛选</h3><p>自动匹配纸本和电子 ISSN。官网数据优先，年度汇编标「参考」。可保留或单看缺值，也能在期刊页按 JIF 排序。</p>
- <h3>自动补译摘要</h3><p>展开时在本机分段补译。备用语言包首次约 57 MB，数字或术语存疑时在原处提示。</p>
+ <h3>自动补译摘要</h3><p>展开时在本机分段补译。备用语言包分块下载并自动重试，首次约 57 MB，数字或术语存疑时在原处提示。</p>
  <h3>追踪课题组</h3><p>「我的关注」旁点 ＋ 添加课题组。按作者或 ORCID 自动查询 PubMed，每组先看最新 50 条，点组名可按年份回查。机构按整篇匹配，可能有同名或遗漏。</p>
  <h3>v2.0.0 · 阅读与追踪</h3>
  <h3>打开就读</h3><p>首页按发表日期排列，切换「最近更新」可以发现较早发表、最近才查到的论文。下次有新数据时，可查看上次浏览后新增的论文，或回到上次展开的位置。</p>
@@ -1114,7 +1114,7 @@ function settings(){
  <section><strong>本机记录</strong><p>${memoryOnly?'当前浏览器无法保存，请在关闭前导出。':'收藏、已读和偏好仅存于本浏览器，不会在不同设备间自动同步。'}备份包括已读、收藏标识、文件夹、笔记和关注条件。导入时合并记录，同篇已有笔记优先保留。</p>
  <p>已收藏 ${saved.size} 篇 · 已读 ${read.size} 篇</p>
  <div class="btns"><button class="boxbtn" data-action="import">合并备份</button><button class="boxbtn primary" data-action="backup">导出记录</button></div></section>
- <section><button type="button" class="plainBtn" data-action="release">安布雷拉 v2.1.0　更新说明 ↗</button></section>
+ <section><button type="button" class="plainBtn" data-action="release">安布雷拉 v2.1.1　更新说明 ↗</button></section>
  <h3>快捷键</h3><p><kbd>/</kbd> 搜索　<kbd>J</kbd> 下一篇　<kbd>K</kbd> 上一篇</p><p><kbd>S</kbd> 收藏　<kbd>R</kbd> 已读　<kbd>Enter</kbd> 摘要与来源</p>`);
  $('#choiceRow').prepend($('#zh'));
 }
@@ -1664,11 +1664,33 @@ async function mountMt(dir){
  worker.onerror=e=>{for(const fn of jobs.values())fn({error:e});jobs.clear()};
  try{
   const get=async key=>{
-   const response=await fetch(dir+key,{credentials:'omit',referrerPolicy:'no-referrer',cache:'force-cache',signal:AbortSignal.timeout(180000)});
-   if(!response.ok)throw Error('没有取得语言包');
-   return response.arrayBuffer();
+   for(let i=0;i<3;i++)try{
+    const r=await fetch(dir+key,{credentials:'omit',cache:i?'reload':'force-cache',signal:AbortSignal.timeout(90000)});
+    if(!r.ok)throw Error();
+    return await r.arrayBuffer();
+   }catch(e){if(i===2)throw e}
   };
-  const [model,shortlist,src,trg]=await Promise.all(['model','lex','srcvocab','trgvocab'].map(get).concat(run('initialize',[{cacheSize:0}])));
+  const parts=async (key,size,hash)=>{
+   const out=new Uint8Array(size);
+   let pos=0;
+   await Promise.all(Array.from({length:5},async()=>{
+    while(pos<size){
+     const offset=pos;pos+=2000000;
+     const data=await get(key+'-'+offset/2000000+'.bin');
+     out.set(new Uint8Array(data),offset);
+     done++;
+     for(const [id,job] of localAbstracts)if(job.busy&&job.label?.includes('语言包')){
+      const el=document.querySelector('#ab'+id+' .readingLead [role=status]');
+      if(el)el.textContent='正在加载本机翻译语言包 · '+Math.floor(done/26*100)+'%';
+     }
+    }
+   }));
+   const digest=await crypto.subtle.digest('SHA-256',out);
+   if(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')!==hash)throw Error();
+   return out.buffer;
+  };
+  let done=0;
+  const [model,shortlist,src,trg]=await Promise.all([parts('model',43849787,'4e5accc141373565ddc8fa1565bceaa8d0c3482a82cab8131c719ebcc6c2157c'),parts('lex',6506248,'4a5e5827788060f1d718a8132b69440929387514a045796e9b77f935db68c055'),get('srcvocab'),get('trgvocab'),run('initialize',[{cacheSize:0}])]);
   await run('loadTranslationModel',[pair,{model,shortlist,vocabs:[src,trg]}],[model,shortlist,src,trg]);
   return {translate:async text=>(await run('translate',[{models:[pair],texts:[{text,html:false,qualityScores:false}]}]))[0].target.text,close:()=>worker.terminate()};
  }catch(e){worker.terminate();throw e}
