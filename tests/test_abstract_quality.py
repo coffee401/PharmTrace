@@ -7,7 +7,56 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from abstract_quality import assess, translate_sections
 
 
+# Shared synthetic examples exercise the stored and browser translation paths.
+BAD_LOCAL = [
+    ("Methods: We enrolled 80 patients. Results: 65 completed the trial.", "方法：纳入65例患者。结果：80例完成试验。"),
+    ("The voltage was −21 ± 6 mV.", "电压为−21 ± 6毫瓦。"),
+    ("AUC increased by 30%. Cmax decreased by 10%.", "AUC下降30%。Cmax上升10%。"),
+    ("AUC increased by 30%. Cmax decreased by 10%.", "AUC增加10%。Cmax下降30%。"),
+    ("AUC did not increase. Cmax increased.", "AUC增加。Cmax未增加。"),
+    ("AUC was stable. Changes were not observed in either group.", "AUC稳定。Changes were not observed in either group."),
+    ("Dose: 5 mg/kg/day.", "剂量为5 mg/kg。"),
+    ("The measurements were 1 mg and 2 mL.", "测得1 mL和2 mg。"),
+    ("The voltage was 15 mV.", "电压为15 V。"),
+]
+GOOD_LOCAL = [
+    ("Methods: We enrolled 80 patients. Results: 65 completed the trial.", "方法：纳入80例患者。结果：65例完成试验。"),
+    ("The voltage was −21 ± 6 mV.", "电压为−21 ± 6毫伏。"),
+    ("AUC increased by 30%. Cmax decreased by 10%.", "Cmax减少10%。AUC升高30%。"),
+    ("AUC did not increase. Cmax increased.", "Cmax升高。AUC未增加。"),
+    ("AUC increased by 30% and Cmax decreased by 10%.", "AUC增加30%，Cmax下降10%。"),
+    ("Dose: 5 mg/kg/day.", "剂量为5毫克/千克/天。"),
+    ("The measurements were 1 mg and 2 mL.", "测得2毫升和1毫克。"),
+]
+
+
 class AbstractQuality(TestCase):
+    def test_claim_alignment(self):
+        for source, candidate in BAD_LOCAL:
+            with self.subTest(candidate=candidate):
+                self.assertTrue(assess(source, candidate))
+        for source, candidate in GOOD_LOCAL:
+            with self.subTest(candidate=candidate):
+                self.assertFalse(assess(source, candidate))
+
+    def test_browser_alignment(self):
+        import json
+        import shutil
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("no Node runtime")
+        script = """
+            global.window = {};
+            require('./abstract-check.js');
+            const [bad, good] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+            for(const pair of [...bad, ...good]){
+                const verdict = window.validateAbstractTranslation(...pair);
+                if(Boolean(verdict) !== bad.includes(pair))throw Error(JSON.stringify({pair,verdict}));
+            }
+        """
+        subprocess.run(["node", "-e", script], cwd=Path(__file__).resolve().parents[1],
+                       input=json.dumps([BAD_LOCAL, GOOD_LOCAL]), text=True, check=True)
+
     def test_missing_or_reversed_claims(self):
         for source, candidate in [
             ("Dose: 0.05 mg/kg", "剂量为0.5 mg/kg"),

@@ -198,7 +198,7 @@ class Language(unittest.TestCase):
         def factory():
             def fake(t):
                 calls.append(t)
-                return "单元测试译文"
+                return "用于释放曲线测试的长效药物递送系统"
             return fake
         self.assertEqual(translate([p],factory=factory)[1],1)
         self.assertEqual(translate([p],factory=factory)[1],0)

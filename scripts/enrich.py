@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import re
 import coverage_auto
-from title_quality import assess
+from title_quality import assess, PHARMA_TERMS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +21,7 @@ def title_status(feed, edits=None):
     for p in feed['papers']:
         key, title = p['id'], p['title']
         correction = handoff.get(key)
-        if (correction and correction['original'] == title and
+        if (correction and correction['original'] == title and not assess(title, correction['zh']) and
                 re.search(r"[\u3400-\u9fff]", correction['zh'])):
             assisted[key] = {'original': title, 'zh': correction['zh']}
         p.pop('titleRulePass', None)
@@ -37,6 +37,7 @@ def title_status(feed, edits=None):
                 accepted += 1
         if p.get('titleZhIssue'):
             blocked += 1
+    feed['pharmaTerms'] = PHARMA_TERMS
     feed['assistedTitles'] = assisted
     feed['titleAudit'] = dict(checkedAt=now(), passed=accepted, held=blocked)
 

@@ -81,7 +81,7 @@ class Rights(unittest.TestCase):
         def factory():
             def show(s):
                 seen.append(s)
-                return '测试机译'
+                return '受控测试用制剂与控释'
             return show
         translate.translate([row],factory=factory)
         self.assertEqual(seen,[ROW['title']])

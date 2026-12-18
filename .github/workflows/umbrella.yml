@@ -9,8 +9,13 @@ on:
         type: number
         required: true
         default: 4
+      quick_translation:
+        description: 快速检查全库并分批重译（保留文献检索时间）
+        type: boolean
+        required: false
+        default: false
       translate_abstracts:
-        description: 只补译作者摘要（保留文献检索时间）
+        description: 补译摘要与历史题名（保留文献检索时间）
         type: boolean
         required: false
         default: false
@@ -37,10 +42,11 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     outputs:
       base_sha: ${{ steps.base.outputs.sha }}
     env:
+      QUICK_TRANSLATION: ${{ github.event_name == 'workflow_dispatch' && inputs.quick_translation }}
       ABSTRACTS_ONLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '37 10 * * *') || (github.event_name == 'workflow_dispatch' && inputs.translate_abstracts) }}
       JIF_ONLY: ${{ (github.event_name == 'schedule' && github.event.schedule == '41 1 8 * *') || (github.event_name == 'workflow_dispatch' && inputs.refresh_jif) }}
     steps:
@@ -56,22 +62,36 @@ jobs:
           python-version: '3.12'
       - name: Offline tests
         run: python -m unittest discover -s tests -v
-      - name: Install local translation engine
+      - name: Cache verified translation files
         if: github.event_name != 'push' && env.JIF_ONLY != 'true'
+        uses: actions/cache@v4
         continue-on-error: true
-        run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-translate.txt
+        with:
+          path: |
+            ~/.cache/umbrella/hy.gguf
+            ~/.cache/umbrella/b9000.tar.gz
+          key: umbrella-linux-hy-mt-4383ac0c-b9000
       - name: Refresh publications, retain older records
-        if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true'
+        if: github.event_name != 'push' && env.JIF_ONLY != 'true' && env.ABSTRACTS_ONLY != 'true' && env.QUICK_TRANSLATION != 'true'
         env:
           DAYS: ${{ inputs.days || 4 }}
-          TRANSLATION_PROVIDER: ${{ vars.TRANSLATION_PROVIDER }}
-          DEEPL_AUTH_KEY: ${{ secrets.DEEPL_AUTH_KEY }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
-        run: python scripts/update.py --days "$DAYS"
-      - name: Translate author abstracts
-        if: env.ABSTRACTS_ONLY == 'true' && env.JIF_ONLY != 'true'
-        run: python scripts/abstract_jobs.py --seconds 900
+        run: python scripts/update.py --days "$DAYS" --skip-translation
+      - name: Prepare translation model and verify checksums
+        if: github.event_name != 'push' && env.JIF_ONLY != 'true'
+        timeout-minutes: 7
+        continue-on-error: true
+        run: python scripts/neural.py
+      - name: Translate and audit the archive
+        if: github.event_name != 'push' && env.JIF_ONLY != 'true'
+        run: |
+          if [ "$QUICK_TRANSLATION" = true ]; then
+            python scripts/translate_archive.py --titles 75 --abstracts 30 --require-model
+          elif [ "$ABSTRACTS_ONLY" = true ]; then
+            python scripts/translate_archive.py --titles 720 --abstracts 1600
+          else
+            python scripts/translate_archive.py --titles 900 --abstracts 480
+          fi
       - name: Verify allowed publisher JIFs, retain older values on failure
         if: env.JIF_ONLY == 'true'
         run: python scripts/refresh_metrics.py

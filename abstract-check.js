@@ -64,12 +64,58 @@
   const numbers=s=>(s.replace(/(\d)\s*[-–—]\s*(?=\d)/g,'$1 ').match(/(?:[<>≤≥]=?\s*)?-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?\s*%?/g)||[])
     .map(x=>x.replace(/\s/g,'').replace(/^(-?)0\./,'$1.').replace('<=','≤').replace('>=','≥'));
   function units(s) {
-    const map={'毫克':'mg','微克':'µg','纳克':'ng','千克':'kg','公斤':'kg','毫升':'ml','微升':'µl','厘米':'cm','毫米':'mm',
+    const map={'毫伏':'mV','毫瓦':'mW','伏特':'V','瓦特':'W','毫克':'mg','微克':'µg','纳克':'ng','千克':'kg','公斤':'kg','毫升':'ml','微升':'µl','厘米':'cm','毫米':'mm',
       '微米':'µm','纳米':'nm','分钟':'min','小时':'h','天':'d','秒':'s','摄氏度':'°C','升':'l','克':'g'};
-    s=s.replace(/毫克|微克|纳克|千克|公斤|毫升|微升|厘米|毫米|微米|纳米|分钟|小时|天|秒|摄氏度|升|克/g,x=>map[x])
+    s=s.replace(/毫伏|毫瓦|伏特|瓦特|毫克|微克|纳克|千克|公斤|毫升|微升|厘米|毫米|微米|纳米|分钟|小时|天|秒|摄氏度|升|克/g,x=>map[x])
       .replace(/hours?|hrs?/gi,'h').replace(/minutes?|mins?/gi,'min').replace(/days?/gi,'d').replace(/seconds?|secs?/gi,'s');
-    return Array.from(s.matchAll(/(?:\d|\/)\s*(mg|[µu]g|ng|kg|pg|g|m[Ll]|[µu][Ll]|[Ll]|cm|mm|[µu]m|nm|mM|[µu]M|nM|M|mol|min|h|s|d|°C)(?![A-Za-z])/g),
-      m=>m[1].replace('L','l').replace(/^u/,'µ'));
+    return Array.from(s.matchAll(/(\d+(?:\.\d+)?|\.\d+)(?:[eE]([+-]?\d+))?\s*(mg|[µu]g|ng|kg|pg|g|[mdµu]?[Ll]|cm|mm|[µu]m|nm|[mµun]?M|[mµun]?mol|min|h|s|d|°C|mV|V|mW|W|mPa|Pa|mmHg|kPa|Da|kDa|IU|Gy|ms|m2|cm2)((?:\s*\/\s*(?:kg|[mdµu]?[Ll]|h|min|s|g|m2|cm2|d))*)(?![A-Za-z])/g),
+      m=>m[1].replace(/^0\./,'.')+(m[2]?'e'+Number(m[2]):'')+(m[3]+m[4]).replace(/\s/g,'').replace(/L/g,'l').replace(/u/g,'µ'));
+  }
+  // Link each endpoint or percentage to its own clause. Skip repeated and
+  // ambiguous anchors rather than assuming both languages use the same order.
+  function claims(text,zh) {
+    const found=new Map();
+    const up=zh?/提高|增[大强多高加]|上调|升高|上升|提升|改善|促进|高于/:
+      /\b(?:increas(?:e[ds]?|ing)|rose|higher|enhanced|upregulated)\b/i;
+    const down=zh?/降低|降至|下降|下调|减[弱少小轻]|抑制|低于|缩小/:
+      /\b(?:decreas(?:e[ds]?|ing)|fell|lower|declined|reduced|downregulated)\b/i;
+    const neg=zh?/未|无|没有|不|并非|缺乏|没能/:/\b(?:not(?! only)|never|no (?:change|significant|difference)|failed to)\b/i;
+    for(const part of text.split(/[。;!?\n]+|,(?!\d)|\.(?=\s|$|[\u3400-\u9fff])|\s+(?:and|but|whereas|while)\s+|而|但|并且/i)){
+      const codes=new Set(part.match(/\b(?:mRNA|siRNA|miRNA|DNA|RNA|PLGA|PEG|Cmax|AUC|IC50|EC50|Tmax|LD50|HPLC|H2O2|ATP|CYP\d[A-Z]\d+|CD\d{1,3}|TNF-α|IL-\d+)\b/g)||[]);
+      const values=new Set(numbers(part).filter(x=>x.endsWith('%')).map(x=>x.replace(/^[<>≤≥+-]/,'')));
+      const claim={direction:Number(up.test(part))-Number(down.test(part)),neg:neg.test(part),percent:[...values][0]};
+      for(const key of [...codes,...values])found.set(key,found.has(key)||codes.size>1||values.size>1?null:claim);
+    }
+    return found;
+  }
+  function sections(text) {
+    const labels=[...text.matchAll(/(?:^|[\s.。;])(?:materials and )?(methods|results|conclusions?|(?:材料与|研究)?方法|结果|结论)\s*:/gi)];
+    const result=new Map();
+    for(const [i,m] of labels.entries()){
+      const name=m[1].toLowerCase();
+      const key=({methods:'方法',results:'结果',conclusion:'结论',conclusions:'结论'})[name]||name.slice(-2);
+      if(result.has(key))return new Map();
+      result.set(key,numbers(text.slice(m.index+m[0].length,labels[i+1]?.index)));
+    }
+    return result;
+  }
+  function claimProblem(en,cn){
+    const src=sections(en),dst=sections(cn);
+    if(src.size>1&&src.size===dst.size&&[...src.keys()].every(k=>dst.has(k))){
+      for(const [k,v] of src)if(!same(v,dst.get(k)))return '结构化摘要的分段数据不对应';
+    }
+    for(const span of cn.match(/[A-Za-z]+(?:[ \t]+[A-Za-z]+){4,}/g)||[]){
+      if(/\b(?:is|are|was|were|has|have|had|showed|found|demonstrated|observed|indicate[sd]?|suggest[sd]?)\b/i.test(span))return '摘要残留未译英文语句';
+    }
+    const targets=claims(cn,true);
+    for(const [key,a] of claims(en,false)){
+      const b=targets.get(key);
+      if(!a||!b)continue;
+      if(a.percent&&b.percent&&a.percent!==b.percent)return '指标与百分比对应异常';
+      if(a.direction*b.direction<0)return '同一指标的变化方向可能相反';
+      if(a.neg&&!b.neg&&(a.direction||b.direction))return '同一指标的否定限定可能遗漏';
+    }
+    return '';
   }
   window.validateAbstractTranslation=(english,zh)=>{
     if(typeof english!=='string'||typeof zh!=='string'||!english.trim()||!zh.trim())return '摘要或译文为空';
@@ -83,6 +129,8 @@
     if(new Set(parts).size!==parts.length||/(.{10,})\1/u.test(cn.slice(0,4000)))return '译文存在重复片段';
     if(!same(numbers(en),numbers(cn)))return '数值、百分比或比较符不一致';
     if(!same(units(en),units(cn)))return '剂量、时间或计量单位不一致';
+    const issue=claimProblem(en,cn);
+    if(issue)return issue;
     for(const token of new Set(en.match(/\b(?:[A-Z]{2,}[A-Z0-9]*|[a-z]{1,2}[A-Z]{2,})s?\b/g)||[])){
       const stem=token.replace(/s$/,'');
       if(!/^(?:AND|OR|NOT|IN|TO|OF|ON|BY|AS|AT|AN|IS|THE|WITH|BACKGROUND|METHODS|RESULTS|CONCLUSIONS?|OBJECTIVES?|PURPOSE|ABSTRACT|AIM)$/.test(stem)

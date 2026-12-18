@@ -18,7 +18,7 @@ COMPARISONS = {
     "no more than": "≤", "more than": ">", "no less than": "≥",
 }
 SIGN = re.compile("(" + "|".join(sorted(COMPARISONS, key=len, reverse=True)) + r")(?=\s*[-+.]?\d)", re.I)
-DOSE = re.compile(r"(" + NUMBER + r")\s*([μmnpk]?g|[μmnp]?mol|[μmnp]?M|[μmn]?L|IU|Gy|kDa|nm|mm|cm|μm|°C|min|h|s|d)(\s*/\s*(?:kg|mL|L|h|g|m2))?(?![a-zA-Z])")
+DOSE = re.compile(r"(" + NUMBER + r")\s*([μmnpk]?g|[μmnp]?mol|[μmnp]?M|[μmnd]?L|IU|Gy|kDa|nm|mm|cm|μm|°C|min|h|s|d|mV|V|mW|W|mPa|Pa|mmHg|kPa|Da|ms|m2|cm2)((?:\s*/\s*(?:kg|mL|μL|dL|L|h|min|s|g|m2|cm2|d))*)(?![a-zA-Z])")
 CODES = re.compile(r"(?<![A-Za-z0-9])(?:mRNA|siRNA|miRNA|DNA|RNA|PLGA|PEG|Cmax|AUC|IC50|EC50|Tmax|LD50|HPLC|H2O2|ATP|CYP\d[A-Z]\d+|CD\d{1,3}\+?|TNF-α|IL-\d+)(?![A-Za-z0-9])")
 BAD = re.compile(r"^抽象|型机车|机车|航空母舰|型飞机|药物车辆|毒品|交付|ABSTRAT|外线线粒体膜|线粒体聚变|聚乙烯[（(]PEI[）)]|自由的gingival|药物快递|药物交货|药物分娩|药物送货|药物传送带|系统管理|经皮管理|口服管理|静脉管理|阴道治疗夫妇|药物交付|药物运送系统|万科霉素|新安非他明|纳诺齐梅|抗药阻力|微滑动|等离子体浓度|等离子体半衰期|药物车辆|同样的车辆|药物动力学的车辆")
 HEADINGS = {
@@ -57,14 +57,89 @@ def _doses(value):
     for unit, symbol in (("毫克", "mg"), ("微克", "μg"), ("毫升", "mL"), ("千克", "kg"),
                          ("公斤", "kg"), ("纳米", "nm"), ("摄氏度", "°C"), ("ml", "mL"), ("ug", "μg"),
                          ("纳克", "ng"), ("微升", "μL"), ("微米", "μm"), ("毫米", "mm"), ("厘米", "cm"),
-                         ("μl", "μL"), ("ul", "μL"), ("uL", "μL"), ("克", "g"), ("分升", "dL")):
+                         ("μl", "μL"), ("ul", "μL"), ("uL", "μL"), ("毫伏", "mV"), ("毫瓦", "mW"), ("伏特", "V"), ("瓦特", "W"),
+                         ("克", "g"), ("分升", "dL")):
         value = value.replace(unit, symbol)
     value = re.sub(r"(?<=[\d/])\s*[升l](?![A-Za-z])", "L", value)
+    value = re.sub(r"(?<=/)\s*(?:days?|天|日)(?![A-Za-z])", "d", value, flags=re.I)
+    value = re.sub(r"(?<=/)\s*(?:hours?|hrs?|小时)(?![A-Za-z])", "h", value, flags=re.I)
     # Restrict time units to numeric contexts: 细胞上升 and 天然 are not quantities.
     for words, symbol in ((r"hours?|hrs?|小时", "h"), (r"minutes?|mins?|分钟", "min"),
                           (r"days?|天(?!然)", "d"), (r"seconds?|secs?|秒", "s")):
         value = re.sub(r"(?<=\d)\s*(?:" + words + r")(?![A-Za-z])", symbol, value, flags=re.I)
     return Counter((_canonical(v), u, re.sub(r"\s", "", per)) for v, u, per in DOSE.findall(value))
+
+
+# Compare claims only if the same unique endpoint or percentage identifies
+# the clause on each side. Sentence order need not survive translation.
+CLAUSE = re.compile(r"[。;!?\n]+|,(?!\d)|\.(?=\s|$|[\u3400-\u9fff])|\s+(?:and|but|whereas|while)\s+|而|但|并且", re.I)
+PERCENT = re.compile(NUMBER + r"\s*%")
+DIRECTION_EN = (re.compile(r"\b(?:increas(?:e[ds]?|ing)|rose|higher|enhanced|upregulated)\b", re.I),
+                re.compile(r"\b(?:decreas(?:e[ds]?|ing)|fell|lower|declined|reduced|downregulated)\b", re.I))
+DIRECTION_ZH = (re.compile(r"提高|增[大强多高加]|上调|升高|上升|提升|改善|促进|高于"),
+                re.compile(r"降低|降至|下降|下调|减[弱少小轻]|抑制|低于|缩小"))
+NEG_EN = re.compile(r"\b(?:not(?! only)|never|no (?:change|significant|difference)|failed to)\b", re.I)
+NEG_ZH = re.compile(r"未|无|没有|不|并非|缺乏|没能")
+RESIDUE = re.compile(r"\b(?:is|are|was|were|has|have|had|showed|found|demonstrated|observed|indicate[sd]?|suggest[sd]?)\b", re.I)
+
+
+def _claims(text, zh):
+    found = {}
+    plus, minus = DIRECTION_ZH if zh else DIRECTION_EN
+    for part in CLAUSE.split(text):
+        codes = set(CODES.findall(part))
+        values = {_canonical(v) for v in PERCENT.findall(part)}
+        direction = int(bool(plus.search(part))) - int(bool(minus.search(part)))
+        denied = bool((NEG_ZH if zh else NEG_EN).search(part))
+        # Multi-endpoint comparisons and repeated anchors cannot be aligned reliably.
+        if len(codes) > 1 or len(values) > 1:
+            for key in codes | values:
+                found[key] = None
+            continue
+        for key in codes | values:
+            found[key] = None if key in found else (direction, denied, values)
+    return found
+
+
+# Only align explicitly structured abstracts with the same set of labels.
+# This catches a value assigned to the wrong section even when totals agree.
+SECTION = re.compile(r"(?:^|[\s.。;])(?:materials and )?(methods|results|conclusions?|(?:材料与|研究)?方法|结果|结论)\s*:", re.I)
+
+
+def _sections(text):
+    labels = list(SECTION.finditer(text))
+    parts = {}
+    for index, label in enumerate(labels):
+        key = label[1].lower()
+        key = HEADINGS.get(key, key[-2:])
+        if key in parts:
+            return {}
+        end = labels[index + 1].start() if index + 1 < len(labels) else len(text)
+        parts[key] = _quantities(text[label.end():end])
+    return parts
+
+
+def _claim_problem(src, dst):
+    en, cn = _sections(src), _sections(dst)
+    if len(en) > 1 and en.keys() == cn.keys() and en != cn:
+        return "结构化摘要的分段数据不对应"
+    for span in re.findall(r"[A-Za-z]+(?:[ \t]+[A-Za-z]+){4,}", dst):
+        if RESIDUE.search(span):
+            return "摘要残留未译英文语句"
+    source, target = _claims(src, False), _claims(dst, True)
+    for key in source:
+        if key not in target:
+            continue
+        a, b = source[key], target[key]
+        if not a or not b:
+            continue
+        if a[2] and b[2] and a[2] != b[2]:
+            return "指标与百分比对应异常"
+        if a[0] * b[0] < 0:
+            return "同一指标的变化方向可能相反"
+        if a[1] and not b[1] and (a[0] or b[0]):
+            return "同一指标的否定限定可能遗漏"
+    return ""
 
 
 # Abstract-specific vocabulary is independent of the title cache.
@@ -115,6 +190,9 @@ def assess(english, zh):
         return "数值、符号、区间或百分比不一致"
     if _doses(src) != _doses(dst):
         return "剂量或单位不一致"
+    issue = _claim_problem(src, dst)
+    if issue:
+        return issue
     if set(CODES.findall(src)) - set(CODES.findall(dst)):
         return "关键缩写或化学式缺失"
     for word in ABSTRACT_WORDS.finditer(src):
