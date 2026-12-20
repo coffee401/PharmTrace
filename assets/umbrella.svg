@@ -1,12 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
   <title>安布雷拉 · 药剂学文献追踪</title>
-  <rect width="64" height="64" rx="14" fill="#191b20"/>
-  <g fill="#fff8eb">
-    <path d="M6 35Q13 18 31 20Q50 12 58 35Q44 30 32 38Q20 30 6 35Z"/>
-    <path d="M32 34V44a7.5 7.5 0 0 0 15 0" fill="none" stroke="#fff8eb" stroke-width="5.4" stroke-linecap="round"/>
-  </g>
-  <g stroke="#191b20" stroke-width="3.2" stroke-linejoin="round">
-    <path d="M4 29C11 14 24 8 33 17L31 32Q20 24 4 29Z" fill="#ee413d"/>
-    <path d="M33 17Q41 10 55 8L50 25Q38 26 31 32Z" fill="#ff5c50"/>
-  </g>
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="0.3" y2="1">
+      <stop stop-color="#ff3b42"/><stop offset="0.5" stop-color="#e21324"/><stop offset="1" stop-color="#b2071c"/>
+    </linearGradient>
+    <linearGradient id="shadow" x1="0.9" y1="1" x2=".25" y2="0">
+      <stop stop-color="#730015" stop-opacity=".74"/><stop offset="1" stop-color="#8c0017" stop-opacity=".28"/>
+    </linearGradient>
+    <linearGradient id="steel" x1=".15" y1=".08" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#e8edf2"/><stop offset="1" stop-color="#abb4c0"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".3" y1="1" x2=".85" y2="0">
+      <stop stop-color="#5d6778" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".56"/>
+    </linearGradient>
+  </defs>
+  <path fill="#101319" d="M32 1 62 17 57 46 32 63 7 46 2 17Z"/>
+  <path fill="url(#red)" d="M6 19 32 5 58 19 46 26 32 18 18 26Z"/>
+  <path fill="url(#shadow)" d="M32 5 58 19 46 26 32 18Z"/>
+  <path fill="url(#steel)" d="M7 24 18 30 20 39 32 47 44 39 46 30 57 24 54 44 32 59 10 44Z"/>
+  <path fill="url(#fold)" d="M32 47 44 39 46 30 57 24 54 44 32 59Z"/>
+  <path fill="url(#red)" d="M32 22 42 28 32 43 22 28Z"/>
+  <path fill="url(#shadow)" d="M32 22 42 28 32 43Z"/>
 </svg>
