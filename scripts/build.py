@@ -4,7 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ABOUT_IMAGE = "assets/about-timeline.webp"
-FILES = ("index.html", "app.js", "journals.js", "discovery.js", "journals.css", "discovery.css", "refresh.js", "search-pubmed.js", "search-crossref.js", "abstract-check.js", "abstract-reader.js", "styles.css", "data/feed.js", ABOUT_IMAGE)
+ICONS = {"assets/umbrella-32.png": "image/png", "assets/umbrella.svg": "image/svg+xml",
+         "assets/umbrella-touch.png": "image/png"}
+FILES = ("index.html", *ICONS, "app.js", "journals.js", "discovery.js", "journals.css", "discovery.css", "refresh.js", "search-pubmed.js", "search-crossref.js", "abstract-check.js", "abstract-reader.js", "styles.css", "data/feed.js", ABOUT_IMAGE)
 SNAPSHOT = ROOT / "安布雷拉-Coffee401版-真实抓取-离线预览.html"
 
 
@@ -52,6 +54,9 @@ def build(single=False):
     for name in (f for f in FILES if f.endswith(".css")):
         css = (ROOT / name).read_text(encoding="utf-8")
         html = html.replace(f'<link rel="stylesheet" href="./{name}">', "<style>"+css+"</style>")
+    for name, mime in ICONS.items():
+        data = base64.b64encode((ROOT / name).read_bytes()).decode("ascii")
+        html = html.replace(f'href="./{name}"', f'href="data:{mime};base64,{data}"')
     media_ref = 'src="./' + ABOUT_IMAGE + '"'
     assert html.count(media_ref) == 1, "Embed exactly the local About illustration"
     image_data = base64.b64encode(illustration).decode("ascii")

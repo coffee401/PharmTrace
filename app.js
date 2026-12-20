@@ -548,7 +548,9 @@ function bibtex(){
  else tell('当前没有可以导出的论文');
 }
 function releaseNotes(){
- openPanel('安布雷拉 v2.1.1',`<section class="notes"><strong>2026 年 12 月 18 日　·　期刊与课题组追踪</strong>
+ openPanel('安布雷拉 v2.1.2',`<section class="notes"><strong>2026 年 12 月 20 日　·　安布雷拉专属图标</strong>
+ <p>标签页、书签和手机主屏幕改用墨绿色白伞图标，方便在多个网站间找到安布雷拉。</p>
+ <h3>v2.1.1 · 期刊与课题组追踪</h3>
  <h3>按影响因子筛选</h3><p>自动匹配纸本和电子 ISSN。官网数据优先，年度汇编标「参考」。可保留或单看缺值，也能在期刊页按 JIF 排序。</p>
  <h3>自动补译摘要</h3><p>展开时在本机分段补译。备用语言包分块下载并自动重试，首次约 57 MB，数字或术语存疑时在原处提示。</p>
  <h3>追踪课题组</h3><p>「我的关注」旁点 ＋ 添加课题组。按作者或 ORCID 自动查询 PubMed，每组先看最新 50 条，点组名可按年份回查。机构按整篇匹配，可能有同名或遗漏。</p>
@@ -1114,7 +1116,7 @@ function settings(){
  <section><strong>本机记录</strong><p>${memoryOnly?'当前浏览器无法保存，请在关闭前导出。':'收藏、已读和偏好仅存于本浏览器，不会在不同设备间自动同步。'}备份包括已读、收藏标识、文件夹、笔记和关注条件。导入时合并记录，同篇已有笔记优先保留。</p>
  <p>已收藏 ${saved.size} 篇 · 已读 ${read.size} 篇</p>
  <div class="btns"><button class="boxbtn" data-action="import">合并备份</button><button class="boxbtn primary" data-action="backup">导出记录</button></div></section>
- <section><button type="button" class="plainBtn" data-action="release">安布雷拉 v2.1.1　更新说明 ↗</button></section>
+ <section><button type="button" class="plainBtn" data-action="release">安布雷拉 v2.1.2　更新说明 ↗</button></section>
  <h3>快捷键</h3><p><kbd>/</kbd> 搜索　<kbd>J</kbd> 下一篇　<kbd>K</kbd> 上一篇</p><p><kbd>S</kbd> 收藏　<kbd>R</kbd> 已读　<kbd>Enter</kbd> 摘要与来源</p>`);
  $('#choiceRow').prepend($('#zh'));
 }

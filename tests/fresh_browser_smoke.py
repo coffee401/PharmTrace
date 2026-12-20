@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright,expect
 if len(sys.argv) not in (1,3):raise SystemExit(__doc__)
 ROOT=(Path(sys.argv[1]) if len(sys.argv)==3 else Path(__file__).resolve().parents[1]).resolve()
 STANDALONE=(Path(sys.argv[2]) if len(sys.argv)==3 else ROOT/"安布雷拉-Coffee401版-真实抓取-离线预览.html").resolve()
-MAIN=('index.html','app.js','refresh.js','search-pubmed.js','search-crossref.js','abstract-check.js','abstract-reader.js','styles.css','journals.css','journals.js','discovery.css','discovery.js','data/feed.js','assets/about-timeline.webp')
+MAIN=('index.html','app.js','refresh.js','search-pubmed.js','search-crossref.js','abstract-check.js','abstract-reader.js','styles.css','journals.css','journals.js','discovery.css','discovery.js','data/feed.js','assets/about-timeline.webp','assets/umbrella.svg','assets/umbrella-32.png','assets/umbrella-touch.png')
 HOST='umbrella.qa'
 FEED=ROOT/'data/feed.js'
 RAW=FEED.read_text(encoding="utf-8")
@@ -132,6 +132,13 @@ def check(browser,base,width,tz):
         cold.on('pageerror',lambda e:errors.append(str(e)))
         cold.goto(base+'#about-time');cold.wait_for_function("document.activeElement?.id === 'aboutTimeTitle'")
         assert not errors and not external and not failed,(errors,external,failed)
+        icons=pg.evaluate("""async () => Promise.all([...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(async link=>{
+          const img=new Image();
+          img.src=link.href;
+          await img.decode();
+          return [img.naturalWidth, img.naturalHeight, link.href.startsWith('data:')];
+        }))""")
+        assert icons==[[32,32,not hosted],[32,32,not hosted],[180,180,not hosted]],icons
         if hosted:assert set(visited)==set(MAIN),(base,visited)
         else:assert not visited
         print('PASS',base,width,tz,'shell/assets/search/dates/inline/About/history',flush=True)
