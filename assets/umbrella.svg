@@ -1,31 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32">
   <title>安布雷拉 · 药剂学文献追踪</title>
-  <defs>
-    <linearGradient id="red" x1=".05" y1=".1" x2=".9" y2=".75">
-      <stop stop-color="#ee2530"/>
-      <stop offset=".48" stop-color="#ce101d"/>
-      <stop offset="1" stop-color="#900516"/>
-    </linearGradient>
-    <linearGradient id="silver" x1=".1" y1=".15" x2=".95" y2=".7">
-      <stop stop-color="#fffefb"/>
-      <stop offset=".52" stop-color="#f5f4f0"/>
-      <stop offset="1" stop-color="#c4c6cc"/>
-    </linearGradient>
-    <path id="panel" d="M32 32 19.9878 3 Q32 9.35 44.0122 3 Z"/>
-    <g id="fold">
-      <use href="#panel"/>
-      <path d="M32 31 19.9878 3 Q25.994 6.175 32 6.175Z" fill="#fff" opacity=".14"/>
-      <use href="#panel" fill="none" stroke="#17161a" stroke-width="1.6" stroke-linejoin="round"/>
-    </g>
-    <g id="pair">
-      <use href="#fold" fill="url(#red)"/>
-      <use href="#fold" fill="url(#silver)" transform="rotate(45 32 32)"/>
-    </g>
-  </defs>
-  <g id="canopy">
-    <use href="#pair"/>
-    <use href="#pair" transform="rotate(90 32 32)"/>
-    <use href="#pair" transform="rotate(180 32 32)"/>
-    <use href="#pair" transform="rotate(270 32 32)"/>
+  <rect width="64" height="64" rx="14" fill="#191b20"/>
+  <g fill="#fff8eb">
+    <path d="M6 35Q13 18 31 20Q50 12 58 35Q44 30 32 38Q20 30 6 35Z"/>
+    <path d="M32 34V44a7.5 7.5 0 0 0 15 0" fill="none" stroke="#fff8eb" stroke-width="5.4" stroke-linecap="round"/>
+  </g>
+  <g stroke="#191b20" stroke-width="3.2" stroke-linejoin="round">
+    <path d="M4 29C11 14 24 8 33 17L31 32Q20 24 4 29Z" fill="#ee413d"/>
+    <path d="M33 17Q41 10 55 8L50 25Q38 26 31 32Z" fill="#ff5c50"/>
   </g>
 </svg>

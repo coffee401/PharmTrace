@@ -87,7 +87,7 @@ def exercise(browser, w):
     p.click('[data-action=netExit]')
     p.click('#settings')
     p.click('#modal [data-action=release]')
-    expect(p.locator('#modalTitle')).to_contain_text('v2.1.3')
+    expect(p.locator('#modalTitle')).to_contain_text('v2.1.4')
     ui.hscroll(p)
     assert not errors,errors
     ctx.close()
