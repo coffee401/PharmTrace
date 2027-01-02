@@ -1100,13 +1100,21 @@ body .mastin{height:var(--bar)}
 .detail .paperUtilities .cap .read{margin-left:auto}
 
 /* The timeline ends on the same column as the paper cards. */
-#readTail{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin:2px 0 0 max(15px,calc(var(--rail) - 15px));padding:8px 0;min-height:50px;border-top:1px solid var(--hair);color:var(--hint);font-size:13px;font-variant-numeric:tabular-nums;overflow-anchor:none}
-#readProgress{margin:0;font-size:inherit;white-space:nowrap}
-#pagination{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
-#pagination .pageBtn{min-width:34px;min-height:40px;padding:0 6px;color:var(--sub);border-bottom:2px solid transparent;font-variant-numeric:tabular-nums}
-#pagination .pageBtn:hover:not(:disabled){color:var(--signalGreen);background:var(--wash)}
-#pagination .pageBtn.current{color:var(--signalGreen);font-weight:600;border-bottom-color:currentColor}
-#pagination .pageGap{padding:0 2px;color:var(--hint)}
+.pageBar{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin:2px 0 0 max(15px,calc(var(--rail) - 15px));padding:8px 0;min-height:50px;border-top:1px solid var(--hair);color:var(--hint);font-size:13px;font-variant-numeric:tabular-nums;overflow-anchor:none}
+.pageProgress{margin:0;font-size:inherit;white-space:normal;max-width:100%}
+.pageNav{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.pageNav .pageBtn{min-width:34px;min-height:40px;padding:0 6px;color:var(--sub);border-bottom:2px solid transparent;font-variant-numeric:tabular-nums}
+.pageNav .pageBtn:hover:not(:disabled){color:var(--signalGreen);background:var(--wash)}
+.pageNav .pageBtn[aria-label="上一页"],.pageNav .pageBtn[aria-label="下一页"]{font-size:19px}
+.pageNav .pageBtn.current{color:var(--signalGreen);font-weight:600;border-bottom-color:currentColor}
+.pageNav .pageGap{padding:0 2px;color:var(--hint)}
+#readHead{border-top:0;border-bottom:1px solid var(--hair);margin-top:0;margin-bottom:8px}
+.pageJump{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;max-width:100%;white-space:nowrap}
+.pageJump input{box-sizing:border-box;width:5ch;min-width:38px;height:32px;padding:3px 5px;text-align:center;font:inherit;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);border:1px solid var(--hair);border-radius:3px}
+.pageJump input[aria-invalid=true]{border-color:var(--accent)}
+.pageJump .plainBtn{color:var(--signalGreen);min-width:32px;min-height:36px;font-size:18px;padding:0 4px}
+.pageJumpError{color:var(--accent);font-size:12px;white-space:normal}
+.pageJumpError:empty{display:none}
 #netNext{font-size:13px;min-height:36px;color:var(--signalGreen);font-weight:500;margin:5px auto 0;display:flex;overflow-anchor:none}
 #netNext:hover{text-decoration:underline;text-underline-offset:4px}
 #readingFooter{margin-top:18px;overflow-anchor:none}
@@ -1115,16 +1123,18 @@ body .mastin{height:var(--bar)}
 @media(max-width:420px){#readingFooter>span small{display:none}}
 #readingFooter:focus-visible{outline:2px solid var(--signalGreen);outline-offset:3px}
 @media(max-width:570px){
- #readTail{font-size:12px;justify-content:center;gap:0 10px}
- #readProgress{flex-basis:100%;text-align:center;padding:4px 0}
- #pagination{gap:1px;width:100%}
- #pagination .pageBtn{min-width:29px;min-height:44px;padding:0 4px}
+ .pageBar{font-size:12px;justify-content:center;gap:0 10px}
+ .pageNav{gap:1px;width:100%}
+ .pageNav .pageBtn{min-width:29px;min-height:44px;padding:0 4px}
+ .pageJump{width:100%;gap:6px;min-height:44px}
+ .pageJump input{height:40px;font-size:16px}
+ .pageJump .plainBtn{min-height:44px}
  #netNext{min-height:42px}
  #readingFooter{padding-block:16px 62px;margin-top:10px}
 }
 @media(max-width:365px){
- #pagination .pageBtn{min-width:24px;padding:0 3px}
- #pagination .pageGap{padding:0 1px}
+ .pageNav .pageBtn{min-width:24px;padding:0 3px}
+ .pageNav .pageGap{padding:0 1px}
 }
 
 /* v2.0 · Reading, journals and a local library */

@@ -273,7 +273,8 @@ function refreshPrivateLead(j){
 
 const clean=()=>({mine:false,since:false,folder:'',journalLabel:'',issn:'',followedJournals:false,minJif:'',jifMode:'',kind:'',archiveOnly:false,localOnly:false,newsOnly:false,phrase:'',search:'',date:'',topics:[],journals:[],discovery:[],keyword:'',unread:false,reported:false,oa:false,direct:false,abstractOnly:false});
 let online=null;
-const batchSize=40;
+const datesPerPage=7;
+let datePages=[];
 let mode=prefs.basis==='firstSeen'?'firstSeen':'date',view='all',f=clean(),month='',page=1,matching=[],rows=[],auto=prefs.auto!==false;
 if(typeof prefs.titleDisplay!=='string')prefs.titleDisplay='zh';
 if(feed.titleAudit&&typeof prefs.unreviewedMT!=='boolean')prefs.unreviewedMT=true;
@@ -509,7 +510,8 @@ function paintShelves(){
 function resumeReading(){
  const idx=rows.indexOf(lastPaper);
  if(idx<0)return;
- if(page!==Math.floor(idx/batchSize)+1){page=Math.floor(idx/batchSize)+1;draw();syncTail();scheduleTranslations()}
+ const targetPage=pageForIndex(idx);
+ if(page!==targetPage){page=targetPage;draw();syncTail();scheduleTranslations()}
  const article=main.querySelector('[data-i="'+paperIndex.get(lastPaper)+'"]');
  if(article){
   const group=article.closest('.dayGroup');
@@ -801,13 +803,13 @@ function draw(target=null){
  const scope=JSON.stringify([mode,view,f,weekly?review:'',weekly?subset:'']);
  if(scope!==foldScope){foldedDays.clear();foldScope=scope}
  const arr=weekly?weekRows():matching.filter(p=>!f.date||date(p)===f.date);
- rows=arr;
+ rows=arr;datePages=buildDatePages(arr,date);
  if(target){
   let at=arr.findIndex(p=>p===target);
   if(at<0)at=arr.findIndex(p=>date(p)===rangeAnchor);
-  if(at>=0)page=Math.floor(at/batchSize)+1;
+  if(at>=0)page=pageForIndex(at);
  }
- page=Math.min(Math.max(1,page),Math.max(1,Math.ceil(arr.length/batchSize)));
+ page=Math.min(Math.max(1,page),pageCount());
  calendar();
  $('#result').textContent=arr.length?'已更新时间线':'暂无匹配论文';
  if($('#shown'))$('#shown').textContent='当前结果 '+arr.length+' 篇';
@@ -818,13 +820,12 @@ function draw(target=null){
  dayTotals.clear();
  for(const p of arr)dayTotals.set(date(p),1+(dayTotals.get(date(p))||0));
  main.replaceChildren();
- if(arr.length)renderCards((page-1)*batchSize);
+ if(arr.length){const range=pageRange();renderCards(range.start,range.end);}
  else main.innerHTML=empty();
 }
 
 const dayTotals=new Map();
-function renderCards(start){
- const stop=Math.min(start+batchSize,rows.length);
+function renderCards(start,stop){
  let html='';
  for(let i=start;i<stop;){
   const ds=date(rows[i]),first=i;
@@ -839,34 +840,92 @@ function renderCards(start){
 }
 
 // Only already available results count towards pagination. Network expansion stays explicit.
-const pageCount=()=>Math.max(1,Math.ceil(rows.length/batchSize));
+// Rows are ordered by their exact publication/collection date key. Preserve distinct
+// partial and unknown date keys; never invent a date or divide one date across pages.
+function buildDatePages(items,keyOf){
+ const out=[];
+ let start=0,keys=[];
+ for(let i=0;i<items.length;i++){
+  const key=keyOf(items[i]);
+  if(keys.length===0||key!==keys[keys.length-1]){
+   if(keys.length===datesPerPage){out.push({start,end:i,keys});start=i;keys=[]}
+   keys.push(key);
+  }
+ }
+ if(keys.length)out.push({start,end:items.length,keys});
+ return out;
+}
+const pageCount=()=>Math.max(1,datePages.length);
+const pageRange=(n=page)=>datePages[n-1]||{start:0,end:0,keys:[]};
+const pageForIndex=i=>Math.max(1,datePages.findIndex(r=>i>=r.start&&i<r.end)+1);
 function syncTail(){
- const total=rows.length,pages=pageCount(),tail=$('#readTail'),nav=$('#pagination');
- tail.hidden=!total;
- if(!total){nav.replaceChildren();return}
- const start=(page-1)*batchSize+1,stop=Math.min(page*batchSize,total);
- $('#readProgress').textContent=`第 ${page} / ${pages} 页 · ${start}–${stop} / ${total} 篇`;
- nav.hidden=pages<=1;
- const nums=[...new Set([1,page-1,page,page+1,pages].filter(n=>n>=1&&n<=pages))].sort((a,b)=>a-b);
+ const total=rows.length,pages=pageCount(),tail=$('#readTail'),head=$('#readHead');
+ const navs=$$('.pageNav'),forms=$$('.pageJump');
+ tail.hidden=!total||pages<=1;head.hidden=!total||pages<=1;
+ for(const nav of navs)nav.hidden=pages<=1;
+ for(const form of forms){
+  form.hidden=pages<=1;
+  const field=form.querySelector('input');
+  field.placeholder="";
+  field.title=`请输入 1 至 ${pages} 的整数`;
+ }
+ if(!total){for(const nav of navs)nav.replaceChildren();return}
+ const range=pageRange(),days=range.keys.filter(key=>/^\d{4}-\d{2}-\d{2}$/.test(key)).length;
+ const extra=range.keys.length-days;
+ const groups=extra?(days?`${days} 天 + ${extra} 组日期未详`:`${extra} 组日期未详`):`${days} 天`;
+ const summary=`第 ${page} / ${pages} 页 · ${groups} · ${range.end-range.start} / ${total} 篇`;
+ $('#readProgress').textContent=summary;$('#readProgressTop').textContent=summary;
+ const nums=pages<=7?Array.from({length:pages},(_,i)=>i+1):
+  [...new Set([1,2,3,page-1,page,page+1,pages].filter(n=>n>=1&&n<=pages))].sort((a,b)=>a-b);
  const item=(n,label,extra='')=>`<button type="button" class="pageBtn${n===page&&label===String(n)?' current':''}" data-page-number="${n}" aria-controls="feed" ${extra}>${label}</button>`;
- let buttons=item(page-1,'上一页',page===1?'disabled':'');
+ let buttons=item(page-1,'‹',`aria-label="上一页" title="上一页" ${page===1?'disabled':''}`);
  let prev=0;
  for(const n of nums){
-  if(prev&&n-prev>1)buttons+='<span class="pageGap" aria-hidden="true">…</span>';
+  if(prev&&n-prev===2)buttons+=item(prev+1,String(prev+1),`aria-label="第 ${prev+1} 页"`);
+  else if(prev&&n-prev>2)buttons+='<span class="pageGap" aria-hidden="true">…</span>';
   buttons+=item(n,String(n),`aria-label="第 ${n} 页" ${n===page?'aria-current="page"':''}`);
   prev=n;
  }
- buttons+=item(page+1,'下一页',page===pages?'disabled':'');
- nav.innerHTML=buttons;
+ buttons+=item(page+1,'›',`aria-label="下一页" title="下一页" ${page===pages?'disabled':''}`);
+ for(const nav of navs)nav.innerHTML=buttons;
+}
+function clearJump(){
+ for(const form of $$('.pageJump')){
+  form.querySelector('input').value='';
+  form.querySelector('input').removeAttribute('aria-invalid');
+  form.querySelector('.pageJumpError').textContent='';
+ }
+}
+for(const form of $$('.pageJump')){
+ const field=form.querySelector('input'),error=form.querySelector('.pageJumpError');
+ let composing=false;
+ field.addEventListener('compositionstart',()=>{composing=true});
+ field.addEventListener('compositionend',()=>{composing=false});
+ field.addEventListener('input',()=>{field.removeAttribute('aria-invalid');error.textContent=''});
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(composing)return;
+  const value=field.value.trim().replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296));
+  const target=/^[0-9]+$/.test(value)?Number(value):NaN;
+  if(!Number.isSafeInteger(target)||target<1||target>pageCount()){
+   field.setAttribute('aria-invalid','true');
+   error.textContent=`请输入 1 至 ${pageCount()} 的整数`;
+   field.focus({preventScroll:true});return;
+  }
+  clearJump();
+  if(target===page){main.focus({preventScroll:true});($('#readHead').hidden?main:$('#readHead')).scrollIntoView({block:'start',behavior:'instant'});return}
+  changePage(target);
+ });
 }
 function changePage(next,edge=null){
  if(!Number.isInteger(next)||next<1||next>pageCount()||page===next)return;
- page=next;
+ clearJump();page=next;
  draw();syncTail();scheduleTranslations();
  const list=$$('.paper').filter(el=>!el.closest('.dayBody[hidden],.dayBody[inert]'));
  const target=edge==='last'?list.at(-1):edge==='first'?list[0]:main;
  (target||main).focus({preventScroll:true});
- (target||main).scrollIntoView({block:edge==='last'?'end':'start',behavior:'instant'});
+ const scrollTarget=edge?(target||main):($('#readHead').hidden?main:$('#readHead'));
+ scrollTarget.scrollIntoView({block:edge==='last'?'end':'start',behavior:'instant'});
  progress();
 }
 
@@ -1069,7 +1128,7 @@ function settings(){
  openPanel('阅读设置',`<div class="choices" id="choiceRow">
  ${[['autoRead','展开即标为已读',prefs.autoRead!==false],['dark','夜间阅读',!!prefs.dark],['still','关闭动效',!!prefs.still]].map(([name,label,value])=>`<button class="switch" role="switch" aria-checked="${value}" data-pref="${name}">${label}<i></i></button>`).join('')}</div>
  <p>系统开启“减少动态效果”时，动画会自动停用。</p>
- <p>时间线每页最多显示 40 篇论文。使用页尾页码翻阅，联网检索下一批始终由你确认。</p>
+ <p>时间线每页最多显示 7 个有结果的日期分组，同一天的论文不会拆分。日期未详的文献按已有精度分组。列表顶部和底部均可点击或输入页码跳转；联网检索更多结果始终由你确认。</p>
  <section><strong>译文与原文</strong>
  <p>中文优先时先显示后台译文，缺译的英文摘要会在本页自动补译。双语模式并列显示中英文题名。题名检查发现明显异常时保留原题。分享和导出沿用原题。</p>
  <div class="choices"><button class="switch" type="button" id="unreviewedMT" role="switch" aria-checked="${prefs.unreviewedMT===true}" data-action="unreviewed">显示未核题名机译<i></i></button></div>
@@ -2009,9 +2068,9 @@ async function scheduleTranslations(){
  if(prefs.unreviewedMT!==true||!auto||!engine)return;
  if(busy){queuedTitles=true;return}
  queuedTitles=false;busy=true;
- const snapshot=rows,currentPage=page;
+ const snapshot=rows,currentPage=page,range=pageRange(currentPage);
  try{
-  for(const p of snapshot.slice((currentPage-1)*batchSize,currentPage*batchSize)){
+  for(const p of snapshot.slice(range.start,range.end)){
    if(snapshot!==rows||currentPage!==page||!auto||prefs.unreviewedMT!==true)break;
    const id=p.id+'title';
    if(p.abstractOriginalOnly===true||p.titleHold||!p.title||p.titleZh||tried.has(id)||!['','en','eng'].includes(p.language||''))continue;
@@ -2831,7 +2890,7 @@ function displaySearch(){
  const more=$('#netNext');
  more.hidden=!busy&&!open&&!failed;
  more.disabled=busy;
- more.textContent=busy?'正在检索…':open?'继续联网检索 ↓':'重试未完成的数据库';
+ more.textContent=busy?'正在检索…':open?'联网检索更多结果 ↓':'重试未完成的数据库';
  $('#globalSubmit').setAttribute('aria-busy',String(busy));
 }
 function collectSearch(s,items,source){

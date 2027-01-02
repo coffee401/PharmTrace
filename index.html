@@ -111,12 +111,18 @@
         <div id="applied" hidden></div>
         <p id="modeHelp" hidden>按首次收录时间倒序，包含早前发表、最近才收录的论文。</p>
         <div id="week" hidden></div>
-        <div id="feed" tabindex="-1"><noscript>打开 JavaScript 后即可在本地读取论文索引。</noscript></div>
-        <div id="readTail" hidden>
-          <span id="readProgress" role="status" aria-atomic="true"></span>
-          <nav id="pagination" aria-label="论文分页" hidden></nav>
+        <div id="readHead" class="pageBar" hidden>
+          <span id="readProgressTop" class="pageProgress srOnly"></span>
+          <nav id="paginationTop" class="pageNav" aria-label="结果顶部分页" hidden></nav>
+          <form class="pageJump" id="jumpTop" aria-label="顶部跳页" hidden novalidate><label for="pageInputTop">跳至</label><input id="pageInputTop" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" aria-label="顶部跳转页码" aria-describedby="jumpErrorTop"><span>页</span><button type="submit" class="plainBtn jumpSubmit" aria-label="跳转" title="跳转">→</button><span id="jumpErrorTop" class="pageJumpError" role="status"></span></form>
         </div>
-        <button type="button" class="plainBtn" id="netNext" hidden>继续联网检索 ↓</button>
+        <div id="feed" tabindex="-1"><noscript>打开 JavaScript 后即可在本地读取论文索引。</noscript></div>
+        <div id="readTail" class="pageBar" hidden>
+          <span id="readProgress" class="pageProgress srOnly" role="status" aria-atomic="true"></span>
+          <nav id="pagination" class="pageNav" aria-label="结果底部分页" hidden></nav>
+          <form class="pageJump" id="jumpBottom" aria-label="底部跳页" hidden novalidate><label for="pageInputBottom">跳至</label><input id="pageInputBottom" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" aria-label="底部跳转页码" aria-describedby="jumpErrorBottom"><span>页</span><button type="submit" class="plainBtn jumpSubmit" aria-label="跳转" title="跳转">→</button><span id="jumpErrorBottom" class="pageJumpError" role="status"></span></form>
+        </div>
+        <button type="button" class="plainBtn" id="netNext" hidden>联网检索更多结果 ↓</button>
       </section>
     </div>
     </div>

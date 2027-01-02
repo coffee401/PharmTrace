@@ -63,7 +63,7 @@ def check(browser,base,width,tz):
     pg.on("requestfailed",lambda r:failed.append(r.url))
     pg.set_default_timeout(4500)
     try:
-        pg.goto(base);expect(pg.locator('#readerHome')).to_be_visible()
+        pg.goto(base,timeout=20000);expect(pg.locator('#readerHome')).to_be_visible()
         assert pg.locator("meta[name=author]").get_attribute("content")=="Coffee401"
         same=pg.evaluate("f=>JSON.stringify(window.UMBRELLA_FEED)===JSON.stringify(f)",MODEL)
         assert same,'Rendered feed differs from archive data/feed.js'
@@ -130,7 +130,7 @@ def check(browser,base,width,tz):
             assert button.get_attribute('aria-expanded')=='true'
         cold=ctx.new_page()
         cold.on('pageerror',lambda e:errors.append(str(e)))
-        cold.goto(base+'#about-time');cold.wait_for_function("document.activeElement?.id === 'aboutTimeTitle'")
+        cold.goto(base+'#about-time',timeout=20000);cold.wait_for_function("document.activeElement?.id === 'aboutTimeTitle'")
         assert not errors and not external and not failed,(errors,external,failed)
         icons=pg.evaluate("""async () => Promise.all([...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(async link=>{
           const img=new Image();

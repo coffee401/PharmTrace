@@ -102,14 +102,19 @@ def fast(b):
   t.click();assert_open(p,A,False);ui.no_motion(p)
   t.click();assert_open(p,A,True);ui.no_motion(p);width(p)
 def paged(b):
- many=[paper(i,A if i<43 else B) for i in range(46)]
+ from datetime import date,timedelta
+ # One dense date plus seven earlier dates: page 1 has the complete 43-paper day.
+ many=[paper(i,A) for i in range(43)]+[paper(43+j,(date.fromisoformat(A)-timedelta(days=j+1)).isoformat()) for j in range(7)]
+ last=many[-1]['date']
  with page(b,many,w=320,reduce=True) as p:
   day(p,A).click();assert_open(p,A,False)
   assert p.locator('.qty').first.inner_text()=='43 篇'
-  p.get_by_role('button',name='下一页').click();assert_open(p,A,False);assert_open(p,B,True)
+  p.locator("#pagination").get_by_role('button',name='下一页').click()
+  assert day(p,A).count()==0 and day(p,last).is_visible() and ui.seq(p)==[49]
+  p.locator("#pagination").get_by_role('button',name='上一页').click();assert_open(p,A,False)
   day(p,A).click();assert row(p,42).is_visible()
   day(p,A).click();p.click('[data-batch="'+A+'"]')
-  assert_open(p,A,False);assert p.locator('.paper[data-read]').count()==3
+  assert_open(p,A,False);assert p.locator('.paper[data-read]').count()==43
   p.click('[data-action=undo]');assert_open(p,A,False);assert not p.locator('.paper[data-read]').count()
   width(p)
 def sample(b):

@@ -268,7 +268,8 @@ def fil(p):
     p.click('#weekly')
     assert seq(p) == [3, 4, 5, 6]
     p.click('#daily')
-    assert seq(p) == list(range(len(edge)))
+    assert seq(p) == list(range(7))
+    assert ris(p)==['10.99999/qa.'+str(i) for i in range(len(edge))]
     assert p.input_value('#search') == 'alpha' and 'X-PDT' in txt(p, '#applied')
     p.click('#monthly')
     p.fill('#search', 'empty-range-qa')
@@ -295,48 +296,52 @@ def empty(p):
     no_motion(p)
 bulk = [mk(f'2024-02-{29 - i % 29:02d}', i) for i in range(93)] + [mk('2024-01-31', 93)]
 order = sorted(range(93), key=lambda i: bulk[i]['date'], reverse=True)
+keys=list(dict.fromkeys(bulk[i]['date'] for i in order))
+ordered_pages=[[i for i in order if bulk[i]['date'] in keys[j:j+7]] for j in range(0,len(keys),7)]
 
 
 @case('pagination_ris', bulk)
 def pages(p):
     p.click('#monthly')
     assert '93 篇论文' in txt(p, '#week')
-    assert seq(p) == order[:40] and p.is_visible('#pagination')
+    assert seq(p) == ordered_pages[0] and p.is_visible('#pagination')
     assert ris(p) == ['10.99999/qa.' + str(i) for i in order]
-    p.get_by_role('button', name='下一页').click()
-    assert seq(p) == order[40:80] and p.is_visible('#pagination')
-    p.get_by_role('button', name='下一页').click()
-    assert seq(p) == order[80:] and p.get_by_role('button', name='下一页').is_disabled()
+    p.locator("#pagination").get_by_role('button', name='下一页').click()
+    assert seq(p) == ordered_pages[1] and p.is_visible('#pagination')
+    for expected in ordered_pages[2:]:
+        p.locator("#pagination").get_by_role('button', name='下一页').click()
+        assert seq(p)==expected
+    assert p.locator("#pagination").get_by_role('button', name='下一页').is_disabled()
     p.click(older)
     assert seq(p) == [93]
     p.click(newer)
-    assert seq(p) == order[:40]
+    assert seq(p) == ordered_pages[0]
 
 
 @case('keyboard_pagination', bulk, w=390)
 def hot(p):
     p.click('#monthly')
-    p.locator('article').nth(39).focus()
+    p.locator('article').last.focus()
     p.keyboard.press('j')
-    assert seq(p) == order[40:80] and active_idx(p) == order[40]
+    assert seq(p) == ordered_pages[1] and active_idx(p) == ordered_pages[1][0]
     p.keyboard.press('k')
-    assert active_idx(p) == order[39]
+    assert active_idx(p) == ordered_pages[0][-1]
     p.keyboard.press('j')
-    assert active_idx(p) == order[40]
+    assert active_idx(p) == ordered_pages[1][0]
     hscroll(p)
     no_motion(p)
 
 
 @case('viewport_day_month', bulk)
 def visible(p):
-    p.locator('article').nth(30).evaluate("el=>el.scrollIntoView({block:'center'})")
-    y = p.locator('article').nth(30).bounding_box()['y']
+    p.locator('article').nth(10).evaluate("el=>el.scrollIntoView({block:'center'})")
+    y = p.locator('article').nth(10).bounding_box()['y']
     realclick(p, '#monthly')
-    y2 = p.locator('article').nth(30).bounding_box()['y']
+    y2 = p.locator('article').nth(10).bounding_box()['y']
     assert abs(y2 - y) < 3, (y, y2)
 
 
-@case('day_visible_boundary')
+@case('day_visible_boundary', edges + [mk('2024-12-30',100+i) for i in range(8)])
 def dail(p):
     p.locator('article[data-i="5"]').evaluate("el=>window.scrollBy(0,el.getBoundingClientRect().top-document.querySelector('.toolbar').getBoundingClientRect().bottom-3)")
     realclick(p, '#monthly')
@@ -394,9 +399,9 @@ def off(p):
 
 @case('pagination_anchor', bulk)
 def deep(p):
-    p.get_by_role('button',name='第 2 页',exact=True).click()
-    p.locator('article').nth(25).evaluate("el=>el.scrollIntoView({block:'center'})")
-    idx = order[65]
+    p.locator("#pagination").get_by_role('button',name='第 2 页',exact=True).click()
+    p.locator('article').nth(5).evaluate("el=>el.scrollIntoView({block:'center'})")
+    idx = ordered_pages[1][5]
     y = p.locator(f'article[data-i="{idx}"]').bounding_box()['y']
     realclick(p, '#monthly')
     out = p.locator(f'article[data-i="{idx}"]')

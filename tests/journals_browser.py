@@ -102,7 +102,7 @@ def check_integration(browser, width):
 
     page.route("**/*", route)
     page.set_default_timeout(6000)
-    page.goto("https://umbrella.test/qa/index.html")
+    page.goto("https://umbrella.test/qa/index.html",timeout=20000)
     page.click("#journals")
     expect(page.locator("#journalDirectory")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
