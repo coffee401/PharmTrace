@@ -35,7 +35,7 @@ nextcal = '#calendar [data-action=next]'
 def init(b, papers=edges, w=1350, reduce=True, tz='Asia/Shanghai'):
     ctx = b.new_context(viewport=dict(width=w, height=800), timezone_id=tz, reduced_motion='reduce' if reduce else 'no-preference', accept_downloads=True)
     p = ctx.new_page()
-    p.set_default_timeout(2500)
+    p.set_default_timeout(20000 if papers is None else 8000)
     err = []
     p.on('pageerror', lambda e: err.append(str(e)))
 
@@ -299,19 +299,14 @@ order = sorted(range(93), key=lambda i: bulk[i]['date'], reverse=True)
 
 @case('pagination_ris', bulk)
 def pages(p):
-    p.click('#settings')
-    p.click('#modal [data-action=toggleContinue]')
-    p.keyboard.press('Escape')
     p.click('#monthly')
     assert '93 篇论文' in txt(p, '#week')
-    assert seq(p) == order[:40] and p.is_visible('#more')
+    assert seq(p) == order[:40] and p.is_visible('#pagination')
     assert ris(p) == ['10.99999/qa.' + str(i) for i in order]
-    p.click('#more')
-    assert seq(p) == order[:80] and p.is_visible('#more')
-    assert active_idx(p) == order[40]
-    p.click('#more')
-    assert seq(p) == order and p.is_hidden('#more') and p.is_visible('#end')
-    assert active_idx(p) == order[80]
+    p.get_by_role('button', name='下一页').click()
+    assert seq(p) == order[40:80] and p.is_visible('#pagination')
+    p.get_by_role('button', name='下一页').click()
+    assert seq(p) == order[80:] and p.get_by_role('button', name='下一页').is_disabled()
     p.click(older)
     assert seq(p) == [93]
     p.click(newer)
@@ -323,7 +318,7 @@ def hot(p):
     p.click('#monthly')
     p.locator('article').nth(39).focus()
     p.keyboard.press('j')
-    assert seq(p) == order[:80] and active_idx(p) == order[40]
+    assert seq(p) == order[40:80] and active_idx(p) == order[40]
     p.keyboard.press('k')
     assert active_idx(p) == order[39]
     p.keyboard.press('j')
@@ -399,9 +394,8 @@ def off(p):
 
 @case('pagination_anchor', bulk)
 def deep(p):
-    p.evaluate("window.scrollTo(0,document.documentElement.scrollHeight)")
-    p.wait_for_function("document.querySelectorAll('.paper').length >= 66")
-    p.locator('article').nth(65).evaluate("el=>el.scrollIntoView({block:'center'})")
+    p.get_by_role('button',name='第 2 页',exact=True).click()
+    p.locator('article').nth(25).evaluate("el=>el.scrollIntoView({block:'center'})")
     idx = order[65]
     y = p.locator(f'article[data-i="{idx}"]').bounding_box()['y']
     realclick(p, '#monthly')

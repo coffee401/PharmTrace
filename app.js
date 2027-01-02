@@ -274,7 +274,7 @@ function refreshPrivateLead(j){
 const clean=()=>({mine:false,since:false,folder:'',journalLabel:'',issn:'',followedJournals:false,minJif:'',jifMode:'',kind:'',archiveOnly:false,localOnly:false,newsOnly:false,phrase:'',search:'',date:'',topics:[],journals:[],discovery:[],keyword:'',unread:false,reported:false,oa:false,direct:false,abstractOnly:false});
 let online=null;
 const batchSize=40;
-let mode=prefs.basis==='firstSeen'?'firstSeen':'date',view='all',f=clean(),month='',limit=batchSize,matching=[],rows=[],auto=prefs.auto!==false;
+let mode=prefs.basis==='firstSeen'?'firstSeen':'date',view='all',f=clean(),month='',page=1,matching=[],rows=[],auto=prefs.auto!==false;
 if(typeof prefs.titleDisplay!=='string')prefs.titleDisplay='zh';
 if(feed.titleAudit&&typeof prefs.unreviewedMT!=='boolean')prefs.unreviewedMT=true;
 function applyReadingState(p){
@@ -509,7 +509,7 @@ function paintShelves(){
 function resumeReading(){
  const idx=rows.indexOf(lastPaper);
  if(idx<0)return;
- if(idx>=limit){limit=idx+batchSize;draw();syncTail();scheduleTranslations()}
+ if(page!==Math.floor(idx/batchSize)+1){page=Math.floor(idx/batchSize)+1;draw();syncTail();scheduleTranslations()}
  const article=main.querySelector('[data-i="'+paperIndex.get(lastPaper)+'"]');
  if(article){
   const group=article.closest('.dayGroup');
@@ -805,35 +805,31 @@ function draw(target=null){
  if(target){
   let at=arr.findIndex(p=>p===target);
   if(at<0)at=arr.findIndex(p=>date(p)===rangeAnchor);
-  if(at>=0)limit=Math.max(limit,batchSize*Math.ceil((at+1)/batchSize));
+  if(at>=0)page=Math.floor(at/batchSize)+1;
  }
+ page=Math.min(Math.max(1,page),Math.max(1,Math.ceil(arr.length/batchSize)));
  calendar();
  $('#result').textContent=arr.length?'已更新时间线':'暂无匹配论文';
  if($('#shown'))$('#shown').textContent='当前结果 '+arr.length+' 篇';
  $('#zh').setAttribute('aria-checked',auto);
  $('#titleDisplay').value=!auto?'en':bilingual()?'both':'zh';
  $('#savedCount').textContent=saved.size||'';
- // Rebuild only on dataset/view changes. Scrolling below only appends new nodes.
+ // Rebuild the current page; date counts always reflect the complete filtered result.
  dayTotals.clear();
  for(const p of arr)dayTotals.set(date(p),1+(dayTotals.get(date(p))||0));
  main.replaceChildren();
- if(arr.length)appendCards(0);
+ if(arr.length)renderCards((page-1)*batchSize);
  else main.innerHTML=empty();
 }
 
 const dayTotals=new Map();
-function appendCards(start){
- const stop=Math.min(limit,rows.length);
+function renderCards(start){
+ const stop=Math.min(start+batchSize,rows.length);
  let html='';
  for(let i=start;i<stop;){
   const ds=date(rows[i]),first=i;
   let cards='';
-  do{cards+=card(rows[i],i);i++}while(i<stop&&date(rows[i])===ds);
-  if(first===start&&start>0&&date(rows[start-1])===ds){
-   // Continue the open (or folded) day, preserving live abstracts and keyboard focus.
-   main.lastElementChild.lastElementChild.insertAdjacentHTML('beforeend',cards);
-   continue;
-  }
+  do{cards+=card(rows[i],i-start);i++}while(i<stop&&date(rows[i])===ds);
   const weekday='日一二三四五六'[new Date(ds).getUTCDay()];
   const closed=foldedDays.has(ds),uid='day-'+first;
   const name=ds?`<time datetime="${h(ds)}"><b>${h(ds.length===4?ds:ds.length===7?ds.slice(5)+' 月':ds.slice(5).replace('-','.'))}</b></time>`:'日期未知';
@@ -842,67 +838,36 @@ function appendCards(start){
  if(html)main.insertAdjacentHTML('beforeend',html);
 }
 
-const canContinue='function'===typeof window.IntersectionObserver;
-const continuous=()=>canContinue&&prefs.continuous!==false;
-let tailObserver;
+// Only already available results count towards pagination. Network expansion stays explicit.
+const pageCount=()=>Math.max(1,Math.ceil(rows.length/batchSize));
 function syncTail(){
- tailObserver?.disconnect();
- tailObserver=null;
- const tail=$('#readTail'),more=$('#more'),end=$('#end'),meter=$('#readProgress');
- const filtered=!!(online||view==='saved'||weekly||Object.entries(f).some(([,v])=>Array.isArray(v)?v.length:v));
- const total=rows.length,shown=Math.min(limit,total),remaining=shown<total;
- const moreOnline=!$('#netNext').hidden;
+ const total=rows.length,pages=pageCount(),tail=$('#readTail'),nav=$('#pagination');
  tail.hidden=!total;
- meter.hidden=!total||(!remaining&&!moreOnline);
- end.hidden=!total||remaining||moreOnline;
- more.hidden=!remaining||continuous();
- const modeSwitch=$('#autoContinue');
- modeSwitch.hidden=!canContinue||total<=batchSize;
- modeSwitch.setAttribute('aria-checked',String(continuous()));
- if(!total)return;
- if(!meter.hidden){
-  meter.textContent=!filtered?'继续向下阅读':remaining?`已显示 ${shown} / ${total} 篇`:`已合并 ${total} 篇`;
-  tail.style.setProperty('--portion',shown/total);
- }else end.textContent=filtered?`已显示全部 ${total} 篇`:'已到时间线末尾';
- if(!remaining||!continuous())return;
- // New results can arrive while an old intersection notification is still queued.
- tailObserver=new IntersectionObserver((entries,observer)=>{
-  if(observer!==tailObserver||!entries.at(-1).isIntersecting||!continuous())return;
-  if($('#readingFooter').contains(document.activeElement)||tail.contains(document.activeElement)||document.activeElement===$('#netNext')){
-   more.hidden=false;
-   return;
-  }
-  continueReading(false);
- },{rootMargin:'0px 0px 420px'});
- tailObserver.observe(tail);
-}
-
-function continueReading(focus){
- if(limit>=rows.length)return;
- const start=limit;
- let next=start;
- // A folded day may cover the entire following batch. Reach the next open date.
- while(next<rows.length&&foldedDays.has(date(rows[next])))next++;
- limit=Math.min(rows.length,Math.max(start+batchSize,next+1));
- appendCards(start);
- syncTail();
- scheduleTranslations();
- if(focus){
-  const added=main.querySelector('[data-i="'+paperIndex.get(rows[next]||rows[start])+'"]');
-  const target=next<rows.length?added:added?.closest('section').querySelector('.dayToggle');
-  target?.focus({preventScroll:true});
-  target?.scrollIntoView({block:'nearest',behavior:'instant'});
+ if(!total){nav.replaceChildren();return}
+ const start=(page-1)*batchSize+1,stop=Math.min(page*batchSize,total);
+ $('#readProgress').textContent=`第 ${page} / ${pages} 页 · ${start}–${stop} / ${total} 篇`;
+ nav.hidden=pages<=1;
+ const nums=[...new Set([1,page-1,page,page+1,pages].filter(n=>n>=1&&n<=pages))].sort((a,b)=>a-b);
+ const item=(n,label,extra='')=>`<button type="button" class="pageBtn${n===page&&label===String(n)?' current':''}" data-page-number="${n}" aria-controls="feed" ${extra}>${label}</button>`;
+ let buttons=item(page-1,'上一页',page===1?'disabled':'');
+ let prev=0;
+ for(const n of nums){
+  if(prev&&n-prev>1)buttons+='<span class="pageGap" aria-hidden="true">…</span>';
+  buttons+=item(n,String(n),`aria-label="第 ${n} 页" ${n===page?'aria-current="page"':''}`);
+  prev=n;
  }
- progress();
+ buttons+=item(page+1,'下一页',page===pages?'disabled':'');
+ nav.innerHTML=buttons;
 }
-
-function toggleContinue(j,button){
- if(!canContinue)return;
- prefs.continuous=!continuous();
- persist();
- button.setAttribute('aria-checked',String(continuous()));
- if(continuous()&&button.id==='autoContinue'&&limit<rows.length)continueReading(true);
- else syncTail();
+function changePage(next,edge=null){
+ if(!Number.isInteger(next)||next<1||next>pageCount()||page===next)return;
+ page=next;
+ draw();syncTail();scheduleTranslations();
+ const list=$$('.paper').filter(el=>!el.closest('.dayBody[hidden],.dayBody[inert]'));
+ const target=edge==='last'?list.at(-1):edge==='first'?list[0]:main;
+ (target||main).focus({preventScroll:true});
+ (target||main).scrollIntoView({block:edge==='last'?'end':'start',behavior:'instant'});
+ progress();
 }
 
 const modal=$('#modal'),body=$('#modalBody'),main=$('#feed');
@@ -1104,7 +1069,7 @@ function settings(){
  openPanel('阅读设置',`<div class="choices" id="choiceRow">
  ${[['autoRead','展开即标为已读',prefs.autoRead!==false],['dark','夜间阅读',!!prefs.dark],['still','关闭动效',!!prefs.still]].map(([name,label,value])=>`<button class="switch" role="switch" aria-checked="${value}" data-pref="${name}">${label}<i></i></button>`).join('')}</div>
  <p>系统开启“减少动态效果”时，动画会自动停用。</p>
- ${canContinue?('<div class="choices"><button type="button" class="switch" role="switch" aria-checked="'+continuous()+'" data-action="toggleContinue">自动续载论文<i></i></button></div><p>接近列表末尾时，自动显示下一批已有论文。关闭后可手动继续阅读。联网检索下一页始终由你确认。</p>'):''}
+ <p>时间线每页最多显示 40 篇论文。使用页尾页码翻阅，联网检索下一批始终由你确认。</p>
  <section><strong>译文与原文</strong>
  <p>中文优先时先显示后台译文，缺译的英文摘要会在本页自动补译。双语模式并列显示中英文题名。题名检查发现明显异常时保留原题。分享和导出沿用原题。</p>
  <div class="choices"><button class="switch" type="button" id="unreviewedMT" role="switch" aria-checked="${prefs.unreviewedMT===true}" data-action="unreviewed">显示未核题名机译<i></i></button></div>
@@ -1432,7 +1397,7 @@ function refresh(jump=false,keep=false,movement='preserve'){
  if(!online&&!f.search&&document.activeElement!==search)$('#queryOptions').hidden=true;
  const rangeTransition=movement==='range'||movement==='range-target';
  const frame=jump?captureViewport(movement==='preserve'||rangeTransition):null;
- if(!keep)limit=batchSize;
+ if(!keep)page=1;
  filterPapers();
  if(f.date)month=monthOf(f.date);
  const target=rangeTransition&&(frame?.states[0]&&papers[Number(frame.states[0].id)]);
@@ -2044,10 +2009,10 @@ async function scheduleTranslations(){
  if(prefs.unreviewedMT!==true||!auto||!engine)return;
  if(busy){queuedTitles=true;return}
  queuedTitles=false;busy=true;
- const snapshot=rows;
+ const snapshot=rows,currentPage=page;
  try{
-  for(const p of snapshot.slice(0,limit)){
-   if(snapshot!==rows||!auto||prefs.unreviewedMT!==true)break;
+  for(const p of snapshot.slice((currentPage-1)*batchSize,currentPage*batchSize)){
+   if(snapshot!==rows||currentPage!==page||!auto||prefs.unreviewedMT!==true)break;
    const id=p.id+'title';
    if(p.abstractOriginalOnly===true||p.titleHold||!p.title||p.titleZh||tried.has(id)||!['','en','eng'].includes(p.language||''))continue;
    tried.add(id);
@@ -2557,7 +2522,6 @@ const actions={
  release:releaseNotes,follow:()=>editFollows(),followQuery:()=>editFollows(true),resume:resumeReading,
  note:editNote,bibtex,dismissStatus:()=>{lastCheck=null;manualNotice()},
  journal:j=>{const name=papers[j].journal;selectJournal(journalBook.names(name),journalBook.label(name))},
- toggleContinue,
  readAbstract:j=>requestAbstract(j,true),retryAbstract:j=>{localAbstracts.delete(j);translateHere(j)},
  foldExcerpt:j=>{
   const top=$('#ab'+j)?.closest('article');
@@ -2612,6 +2576,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const d=b.dataset,j=Number(b.closest('article')?.dataset.i);
  if(d.review||d.reviewDay||d.reviewMonth||d.reviewTopic||d.reviewJournal||d.breakdown){handleReview(d);return}
+ if(d.pageNumber){changePage(Number(d.pageNumber));return}
  if(d.action){actions[d.action]?.(j,b);return}
  if('lab' in d){openLab(labs[Number(d.lab)]);return}
  if(d.view){navigateTo(d.view);return}
@@ -2651,7 +2616,6 @@ document.addEventListener('click',e=>{
   
   case 'export':closePanel();ris();break;
   case 'calMobile':case 'dateJump':openCalendar();break;
-  case 'more':continueReading(true);break;
  }
 });
 // Typing stays local. Only explicit submission contacts the literature databases.
@@ -2868,7 +2832,6 @@ function displaySearch(){
  more.hidden=!busy&&!open&&!failed;
  more.disabled=busy;
  more.textContent=busy?'正在检索…':open?'继续联网检索 ↓':'重试未完成的数据库';
- if(!more.hidden)$('#end').hidden=true;
  $('#globalSubmit').setAttribute('aria-busy',String(busy));
 }
 function collectSearch(s,items,source){
@@ -2940,7 +2903,6 @@ async function moreSearch(retry=false){
   finally{
    clearTimeout(timer);s.abort.signal.removeEventListener('abort',stop);x.busy=false;
    if(online===s){
-    limit=Math.max(limit,Math.min(s.ids.size,limit+50));
     refresh(false,true);
    }
   }
@@ -3009,7 +2971,8 @@ document.addEventListener('keydown',e=>{
   let index=list.indexOf(current);
   if(index<0)index=Math.max(0,list.findIndex(el=>el.getBoundingClientRect().bottom>$('.toolbar').getBoundingClientRect().bottom+24));
   else index+=k==='j'?1:-1;
-  if(k==='j'&&index>=list.length&&limit<rows.length){continueReading(true);return}
+  if(k==='j'&&index>=list.length&&page<pageCount()){e.preventDefault();changePage(page+1,'first');return}
+  if(k==='k'&&(!list.length||index<0)&&page>1){e.preventDefault();changePage(page-1,'last');return}
   const item=list[Math.min(list.length-1,Math.max(0,index))];
   if(item){item.focus({preventScroll:true});item.scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'})}
  }else if(i>=0){

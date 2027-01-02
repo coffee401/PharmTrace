@@ -104,13 +104,12 @@ def fast(b):
 def paged(b):
  many=[paper(i,A if i<43 else B) for i in range(46)]
  with page(b,many,w=320,reduce=True) as p:
-  p.click('#settings');p.click('#modal [data-action=toggleContinue]');p.keyboard.press('Escape')
   day(p,A).click();assert_open(p,A,False)
   assert p.locator('.qty').first.inner_text()=='43 篇'
-  p.click('#more');assert_open(p,A,False);assert_open(p,B,True);assert ui.active_idx(p)==43
+  p.get_by_role('button',name='下一页').click();assert_open(p,A,False);assert_open(p,B,True)
   day(p,A).click();assert row(p,42).is_visible()
   day(p,A).click();p.click('[data-batch="'+A+'"]')
-  assert_open(p,A,False);assert p.locator('.paper[data-read]').count()==43
+  assert_open(p,A,False);assert p.locator('.paper[data-read]').count()==3
   p.click('[data-action=undo]');assert_open(p,A,False);assert not p.locator('.paper[data-read]').count()
   width(p)
 def sample(b):
