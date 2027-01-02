@@ -1326,3 +1326,49 @@ body .mastin{height:var(--bar)}
  #week .reviewStrip button,#week .reviewStrip button b{font-size:12px}
  #week .periodCounts{margin-right:8px}
 }
+
+/* A focused editorial About page: one introduction, four useful lines,
+   and two disclosures. All reading-view styles remain untouched. */
+.aboutPage .aboutIntro{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);grid-template-rows:auto;column-gap:clamp(28px,4.6vw,60px);row-gap:20px;align-items:center;padding:clamp(28px,4vw,48px) 0 35px}
+.aboutPage .aboutLead{grid-column:1;grid-row:auto}
+.aboutPage .aboutLead .aboutSummary{font-size:16px;line-height:1.85;max-width:31em;color:var(--sub);text-wrap:pretty}
+.aboutPage .aboutKicker{font-size:13px;font-weight:500;letter-spacing:.05em}
+.aboutPage .aboutSignature{display:block;margin-top:24px;border:0;border-top:1px solid var(--hair);padding:12px 0 0}
+.aboutPage .signatureWord{font-size:clamp(35px,4.5vw,55px);margin:0 0 5px}
+.aboutPage .signatureCaption{font-size:12px}
+.aboutPage .aboutPlate{grid-column:2;grid-row:auto;align-self:center}
+.aboutFeatures{border-top:1px solid var(--hair);padding:25px 0 22px}
+.aboutFeatures h2{font:700 22px/1.5 var(--serif);margin:0 0 14px}
+.aboutFeatureList{list-style:none;margin:0;padding:0}
+.aboutFeatureList>div{display:grid;grid-template-columns:minmax(104px,150px) minmax(0,1fr);gap:20px;padding:10px 0;border-bottom:1px solid var(--dim);align-items:baseline}
+.aboutFeatureList>div:last-child{border-bottom:0}
+.aboutFeatureList dt{font:600 15px/1.55 var(--sans);color:var(--signalGreen)}
+.aboutFeatureList dd{margin:0;font-size:14px;line-height:1.75;color:var(--sub);text-wrap:pretty}
+.aboutPage .aboutDetail{border-top:1px solid var(--hair);margin:0;padding:0}
+.aboutDetail summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:12px 0;cursor:pointer}
+.aboutDetail summary::-webkit-details-marker{display:none}
+.aboutDetail summary h2,.aboutTime summary h2{font:600 17px/1.5 var(--serif);margin:0}
+.aboutDetail .aboutToggle{font:22px/1 var(--sans);color:var(--signalGreen);padding:4px 2px}
+.aboutToggle::after{content:"＋"}
+.aboutDetail details[open] .aboutToggle::after{content:"−"}
+.aboutDetailBody{padding:0 0 18px;color:var(--sub)}
+.aboutDetailBody p{font-size:14px;line-height:1.8;max-width:76ch;margin:8px 0}
+.aboutDetailBody.siteNotice p+p{margin-top:9px}
+.aboutPage .aboutFoot{border-top:1px solid var(--hair);margin-top:0;padding-top:16px}
+@media(max-width:760px){
+ .aboutPage .aboutIntro{column-gap:24px}
+ .aboutPage .aboutLead .aboutSummary{font-size:15px}
+ .aboutFeatureList>div{grid-template-columns:110px minmax(0,1fr);gap:14px}
+}
+@media(max-width:570px){
+ .aboutPage .aboutIntro{grid-template-columns:1fr;gap:18px;padding:20px 0 24px}
+ .aboutPage .aboutLead,.aboutPage .aboutPlate{grid-column:auto;grid-row:auto}
+ .aboutPage .aboutSignature{margin-top:15px;padding-top:10px}
+ .aboutPage .signatureWord{font-size:44px}
+ .aboutFeatures{padding:21px 0 17px}
+ .aboutFeatures h2{font-size:20px;margin-bottom:9px}
+ .aboutFeatureList>div{grid-template-columns:1fr;gap:3px;padding:10px 0}
+ .aboutFeatureList dt{font-size:14px}
+ .aboutFeatureList dd{font-size:13px}
+ .aboutDetail summary{min-height:52px}
+}

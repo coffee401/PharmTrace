@@ -554,7 +554,7 @@ function releaseNotes(){
  <h3>按日期翻页</h3><p>每页最多 7 个有记录的日期分组，同一天的论文完整保留；日期未详的文献按已有精度分组。顶部和底部均可选择页码、输入跳转，滚动不再自动追加论文。</p>
  <h3>轻量交互</h3><p>保留现有字体、配色和阅读布局；分页只显示必要的页码与操作。筛选、收藏、阅读位置、全文入口和周/月/年回顾继续可用。</p>
  <h3>文献自动更新</h3><p>定时检索、去重、翻译及索引流程保持不变。新日期加入时页码自动重新计算；需要更多联网检索结果时由读者主动确认。</p>
- <h3>关于与声明</h3><p>更新项目介绍与网站声明，保留作者署名、来源入口及反馈方式。中文译文仅辅助阅读。</p>
+ <h3>关于与声明</h3><p>重排项目介绍，突出核心功能，详细时间口径与网站声明可按需展开。中文译文仅辅助阅读。</p>
  <p>${links('查看完整更新记录 ↗','https://github.com/coffee401/PharmTrace/blob/main/CHANGELOG.md','ext')}</p></section>`);
 }
 
@@ -3118,7 +3118,7 @@ function setupAboutView(){
  let inAbout=false,lastY=0,lastFocus=null;
  const alignAbout=()=>{
   const title=isDetails()?$('#aboutTimeTitle'):$('#aboutTitle');
-  if(isDetails())$('#about-time').scrollIntoView({block:'start',behavior:'instant'});
+  if(isDetails()){$('#aboutTimeDetails').open=true;$('#about-time').scrollIntoView({block:'start',behavior:'instant'});}
   else window.scrollTo({top:0,behavior:'instant'});
   title.focus({preventScroll:true});
  };

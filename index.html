@@ -132,37 +132,48 @@
   <main class="frame aboutPage" id="about" aria-labelledby="aboutTitle" hidden>
     <section class="aboutIntro">
       <div class="aboutLead">
-        <p class="aboutKicker">项目手记 <span>01 / ABOUT</span></p>
+        <p class="aboutKicker">个人科研阅读项目</p>
         <h1 id="aboutTitle" tabindex="-1">给科研阅读<br>留一条时间线。</h1>
-        <p>本站每天追踪药剂学论文。按发表日期浏览，关注期刊和研究方向，在同一页读中英文摘要、核对原文，收藏值得细读的论文。</p>
-      </div>
-      <div class="aboutSignature">
-        <span class="signatureLabel"><span>作者签名</span><span>MADE BY</span></span>
-        <p class="signatureWord" aria-label="Coffee401" role="img"><span aria-hidden="true">Coffee</span><span class="signatureDigits" aria-hidden="true">401</span></p>
-        <div class="signatureRule" aria-hidden="true"><i></i><i></i><i></i></div>
-        <p class="signatureCaption">个人科研阅读项目</p>
+        <p class="aboutSummary">追踪药剂学论文，按日期阅读，关注感兴趣的期刊与研究方向，并整理自己的文献记录。</p>
+        <div class="aboutSignature">
+          <p class="signatureWord" aria-label="Coffee401" role="img"><span aria-hidden="true">Coffee</span><span class="signatureDigits" aria-hidden="true">401</span></p>
+          <p class="signatureCaption">独立维护 · 学术阅读与交流</p>
+        </div>
       </div>
       <figure class="aboutPlate">
         <img src="./assets/about-timeline.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
-        <figcaption><span><b>图 01</b>　散页归线</span><span>原创插图 · 为本站生成</span></figcaption>
+        <figcaption><span>散页归线</span><span>原创插图</span></figcaption>
       </figure>
-
     </section>
-    <ol class="aboutNotes" aria-label="项目说明">
-      <li><span class="noteNumber" aria-hidden="true">01</span><h2>同一篇，只出现一次</h2><p>用 PubMed、Crossref 和人工补录整理文献，尽量通过 DOI 或 PMID 合并同一篇。出版方原文、数据库收录和媒体报道分别标注。</p></li>
-      <li><span class="noteNumber" aria-hidden="true">02</span><h2>先看日期，再回顾</h2><p>默认最新发表期排，支持按日、周、月、年回顾，也可切换为本站收录日期。只有出版社公开了可信时分才标记上线时刻，不拿报道时间代替。</p></li>
-      <li><span class="noteNumber" aria-hidden="true">03</span><h2>摘要和导读分开</h2><p>作者摘要只在许可允许时展示，译文、原摘要和导读分别标注。没有展示权限时保留来源入口。网站持续追踪新发表和延迟建档的论文，部分来源可能滞后。</p></li>
-      <li class="siteNotice"><span class="noteNumber" aria-hidden="true">04</span><h2>网站声明</h2><p>本站由 Coffee401 独立维护，仅用于非商业性的学术交流与文献阅读，并非任何期刊、数据库或其他机构的官方项目。</p><p>本站引用的文献、摘要及期刊指标，相关权利归各自权利人所有。中文译文仅供辅助阅读，请以原文为准。本站内容不构成医疗或用药建议。</p><p>如发现内容错误或权利问题，欢迎通过 <a href="https://github.com/coffee401/PharmTrace/issues" target="_blank" rel="noopener noreferrer">GitHub</a> 联系维护者，我们将及时核实并处理。</p></li>
-    </ol>
-    <section class="aboutTime" id="about-time" aria-labelledby="aboutTimeTitle">
-      <p class="aboutKicker">时间口径 <span>02 / DATES</span></p>
-      <h2 id="aboutTimeTitle" tabindex="-1">怎么看日期与收录范围？</h2>
+    <section class="aboutFeatures" aria-labelledby="aboutFeatureTitle">
+      <h2 id="aboutFeatureTitle">核心功能</h2>
+      <dl class="aboutFeatureList">
+        <div><dt>定时追踪</dt><dd>定时检索 PubMed、Crossref 的新发表和延迟收录文献，按 DOI 或 PMID 去重。</dd></div>
+        <div><dt>日期阅读</dt><dd>发表与收录日期双视图，按日期分页，支持周、月、年回顾。</dd></div>
+        <div><dt>聚焦研究</dt><dd>中英检索、关注期刊与研究方向，也可整理关注的课题组。</dd></div>
+        <div><dt>整理文献</dt><dd>查看可用摘要与译文，直达原文；本机收藏、笔记及 RIS、BibTeX 导出。</dd></div>
+      </dl>
+    </section>
+    <section class="aboutTime aboutDetail" id="about-time" aria-labelledby="aboutTimeTitle">
+      <details id="aboutTimeDetails">
+        <summary><h2 id="aboutTimeTitle" tabindex="-1">日期与收录范围</h2><span class="aboutToggle" aria-hidden="true"></span></summary>
+        <div class="aboutDetailBody">
       <p class="timeSpan" id="aboutTimeCount"></p>
       <dl class="timePolicy">
         <div><dt>日期与时分</dt><dd>默认按论文发表日期归档。出版社明确披露首发时刻和时区时才显示“上线”时分，统一换算为北京时间。本站首次收录时间是另一条轴；数据库的建档日期、媒体报道日期和本站更新批次都不等于论文发表时间。</dd></div>
         <div><dt>自动回查与迟收</dt><dd>常规更新默认回查近 4 天的发表记录（含当天）。手动触发更新可设为 1 至 31 天。数据库晚一些才收录的文章，另回查距今至多 90 天的发表日期；有来源上限与延时，不保证查全。</dd></div>
         <div><dt>早期资料与日期精度</dt><dd>有可靠来源和完整年月日的早期论文可以单独补入。导入支持 1500 年及以后的有效日期；只有年份或月份时，不用 1 月 1 日或每月 1 日补齐。支持早期日期不等于已经回填旧论文，当前更新也不会从早年起自动抓取。</dd></div>
       </dl>
+        </div>
+      </details>
+    </section>
+    <section class="aboutNotice aboutDetail" aria-labelledby="aboutNoticeTitle">
+      <details id="aboutNoticeDetails">
+        <summary><h2 id="aboutNoticeTitle">网站声明</h2><span class="aboutToggle" aria-hidden="true"></span></summary>
+        <div class="aboutDetailBody siteNotice">
+          <p>本站由 Coffee401 独立维护，仅用于非商业性的学术交流与文献阅读，并非任何期刊、数据库或其他机构的官方项目。</p><p>本站引用的文献、摘要及期刊指标，相关权利归各自权利人所有。中文译文仅供辅助阅读，请以原文为准。本站内容不构成医疗或用药建议。</p><p>如发现内容错误或权利问题，欢迎通过 <a href="https://github.com/coffee401/PharmTrace/issues" target="_blank" rel="noopener noreferrer">GitHub</a> 联系维护者，我们将及时核实并处理。</p>
+        </div>
+      </details>
     </section>
 
     <footer class="aboutFoot"><span>Coffee401</span><a href="#feed" class="backToReading">返回时间线 <span aria-hidden="true">↗</span></a></footer>
