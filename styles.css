@@ -574,6 +574,11 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
 .readerFootLinks{display:flex;gap:clamp(12px,2vw,25px);align-items:center;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
 .aboutReturn{grid-column:4;justify-self:end;padding:7px 0}
 body[data-page=about] .navtools,body[data-page=about] .views,body[data-page=about] #top{display:none!important}
+.aboutMastLabel{display:none}
+body[data-page=about] #wordmark,body[data-page=about] .brandMeta{display:none!important}
+body[data-page=about] .mastin{grid-template-columns:minmax(0,1fr) auto}
+body[data-page=about] .aboutMastLabel{display:block;grid-column:1;font:600 14px var(--sans);color:var(--ink)}
+body[data-page=about] .aboutReturn{grid-column:2}
 .aboutPage{border-top:1px solid var(--hair)}
 .aboutPage .aboutIntro{display:grid;grid-template-columns:1fr minmax(225px,.9fr);gap:48px;align-items:center;min-height:338px;padding:47px 0 50px}
 .aboutKicker{font-size:14px;color:var(--accent);font-weight:600;display:flex;align-items:center;gap:12px}
@@ -596,6 +601,9 @@ body[data-page=about] .navtools,body[data-page=about] .views,body[data-page=abou
 .aboutNotes li+li{padding-left:24px;border-left:1px solid var(--hair)}
 .aboutNotes h2{font:700 20px/1.5 var(--serif);margin:9px 0}
 .aboutNotes p{font-size:14px;color:var(--sub);line-height:1.85;line-break:strict}
+.aboutNotes li.siteNotice{grid-column:1/-1;border-left:0;border-top:1px solid var(--hair)}
+.aboutNotes .siteNotice p+p{margin-top:7px}
+@media(min-width:571px){.aboutNotes li.siteNotice{padding:23px 0 20px}.aboutNotes .siteNotice p{max-width:76ch}}
 .aboutFoot{margin-top:19px;color:var(--hint)}
 @media(max-width:760px){
  .aboutPage .aboutIntro{min-height:0;gap:25px;padding:29px 0 35px}

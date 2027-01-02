@@ -550,19 +550,12 @@ function bibtex(){
  else tell('当前没有可以导出的论文');
 }
 function releaseNotes(){
- openPanel('安布雷拉 v2.1.5',`<section class="notes"><strong>2026 年 12 月 20 日　·　六角银翼 U 徽标</strong>
- <p>安布雷拉采用六角几何徽标，红色折面下方的银色 U 取自 Umbrella 的首字母。浏览器标签页、书签和手机主屏幕统一采用这枚图标。</p>
- <h3>v2.1.1 · 期刊与课题组追踪</h3>
- <h3>按影响因子筛选</h3><p>自动匹配纸本和电子 ISSN。官网数据优先，年度汇编标「参考」。可保留或单看缺值，也能在期刊页按 JIF 排序。</p>
- <h3>自动补译摘要</h3><p>展开时在本机分段补译。备用语言包分块下载并自动重试，首次约 57 MB，数字或术语存疑时在原处提示。</p>
- <h3>追踪课题组</h3><p>「我的关注」旁点 ＋ 添加课题组。按作者或 ORCID 自动查询 PubMed，每组先看最新 50 条，点组名可按年份回查。机构按整篇匹配，可能有同名或遗漏。</p>
- <h3>v2.0.0 · 阅读与追踪</h3>
- <h3>打开就读</h3><p>首页按发表日期排列，切换「最近更新」可以发现较早发表、最近才查到的论文。下次有新数据时，可查看上次浏览后新增的论文，或回到上次展开的位置。</p>
- <h3>按日、周、月、年阅读</h3><p>按日连续浏览。周回顾可点选一天，补看未读和综述。月回顾按期刊或研究方向筛选。年回顾可以点月份看月回顾，或点「查其他年份」按发表年份联网检索。统计只反映当前范围。</p>
- <h3>关注期刊和课题</h3><p>从「期刊」按刊名、简称或 ISSN 找期刊，点刊名看时间线。通过「我的关注」旁的 ＋ 添加关键词、研究方向、研究对象和给药途径。匹配范围为当前和后续更新的站内文献。</p>
- <h3>阅读与整理</h3><p>展开论文查看原题、作者摘要与可用译文。点击「整理收藏」保存文件夹和笔记。收藏可按文件夹导出 RIS 或 BibTeX。关注、收藏和笔记保存在当前浏览器，换设备前请导出备份。</p>
- <h3>自动更新与翻译</h3><p>每天北京时间 05:17、16:17 计划检索并翻译，00:37、11:37 继续补译。最多四组并行，优先新论文。用可用摘要中的明确线索辅助辨义，自动检查术语、缩写和数值。机器翻译仍可能有误，可随时对照英文。</p>
- <p>计划任务可能排队。点击首页更新时间查看最近一次执行结果。</p></section>`);
+ openPanel('更新说明 · v2.2.0',`<section class="notes"><strong>2027 年 1 月 2 日　·　阅读体验更新</strong>
+ <h3>按日期翻页</h3><p>每页最多 7 个有记录的日期分组，同一天的论文完整保留；日期未详的文献按已有精度分组。顶部和底部均可选择页码、输入跳转，滚动不再自动追加论文。</p>
+ <h3>轻量交互</h3><p>保留现有字体、配色和阅读布局；分页只显示必要的页码与操作。筛选、收藏、阅读位置、全文入口和周/月/年回顾继续可用。</p>
+ <h3>文献自动更新</h3><p>定时检索、去重、翻译及索引流程保持不变。新日期加入时页码自动重新计算；需要更多联网检索结果时由读者主动确认。</p>
+ <h3>关于与声明</h3><p>更新项目介绍与网站声明，保留作者署名、来源入口及反馈方式。中文译文仅辅助阅读。</p>
+ <p>${links('查看完整更新记录 ↗','https://github.com/coffee401/PharmTrace/blob/main/CHANGELOG.md','ext')}</p></section>`);
 }
 
 if(prefs.mine&&hasSubscriptions())f.mine=true;
@@ -1140,7 +1133,7 @@ function settings(){
  <section><strong>本机记录</strong><p>${memoryOnly?'当前浏览器无法保存，请在关闭前导出。':'收藏、已读和偏好仅存于本浏览器，不会在不同设备间自动同步。'}备份包括已读、收藏标识、文件夹、笔记和关注条件。导入时合并记录，同篇已有笔记优先保留。</p>
  <p>已收藏 ${saved.size} 篇 · 已读 ${read.size} 篇</p>
  <div class="btns"><button class="boxbtn" data-action="import">合并备份</button><button class="boxbtn primary" data-action="backup">导出记录</button></div></section>
- <section><button type="button" class="plainBtn" data-action="release">安布雷拉 v2.1.5　更新说明 ↗</button></section>
+ <section><button type="button" class="plainBtn" data-action="release">v2.2.0　更新说明 ↗</button></section>
  <h3>快捷键</h3><p><kbd>/</kbd> 搜索　<kbd>J</kbd> 下一篇　<kbd>K</kbd> 上一篇</p><p><kbd>S</kbd> 收藏　<kbd>R</kbd> 已读　<kbd>Enter</kbd> 摘要与来源</p>`);
  $('#choiceRow').prepend($('#zh'));
 }
@@ -3139,7 +3132,7 @@ function setupAboutView(){
    if(home.contains(document.activeElement))lastFocus=document.activeElement;
    if(modal.open)closePanel();
    home.hidden=true;about.hidden=false;headReturn.hidden=false;
-   document.title='关于安布雷拉 · Coffee401';
+   document.title='关于 · Coffee401';
    $('#top').hidden=true;
    alignAbout();
    requestAnimationFrame(()=>{if(inAbout)alignAbout()});

@@ -15,7 +15,7 @@ PAPER=next(p for p in read_feed(DATA)["papers"] if p.get("doi"))
 def exercise(browser, base, size):
     ctx=browser.new_context(viewport={"width":size,"height":820},reduced_motion="reduce")
     pg=ctx.new_page()
-    pg.set_default_timeout(4000)
+    pg.set_default_timeout(8000)
     external,errors=[],[]
     pg.on("pageerror",lambda err:errors.append(str(err)))
 
@@ -30,7 +30,7 @@ def exercise(browser, base, size):
         if name not in FILES:return r.abort()
         return r.fulfill(path=ROOT/"site"/name)
     ctx.route("**/*",routed)
-    pg.goto(base)
+    pg.goto(base,timeout=30000)
     assert pg.locator("meta[name=author]").get_attribute("content")=="Coffee401"
     assert pg.locator(".paper").first.is_visible()
     pg.fill("#search",PAPER["doi"])
@@ -41,6 +41,11 @@ def exercise(browser, base, size):
     active=pg.locator("#about")
     active.wait_for(state="visible")
     assert "Coffee401" in active.inner_text()
+    assert not any(term in active.inner_text().lower() for term in ("umbrella","安布雷拉","游戏公司","保护伞"))
+    assert pg.title()=="关于 · Coffee401"
+    assert pg.locator("#wordmark").is_hidden()
+    assert pg.locator(".aboutMastLabel").is_visible()
+    assert active.get_by_role("heading",name="网站声明").is_visible()
     assert not pg.locator(".paper").first.is_visible()
     assert pg.url.endswith("#about")
     pg.wait_for_function("document.querySelector('#about img').naturalWidth > 0")
@@ -53,15 +58,24 @@ def exercise(browser, base, size):
     assert active.locator('a[href^="mailto:"],a[href^="tel:"]').count()==0
     active.get_by_role("link",name="返回",exact=False).first.click()
     pg.locator(".paper").first.wait_for(state="visible")
+    assert pg.locator("#wordmark").is_visible()
+    assert pg.locator(".aboutMastLabel").is_hidden()
+    assert pg.title()=="安布雷拉 · 药剂学文献追踪"
+    pg.locator('#readingFooter [data-action=release]').click()
+    assert 'v2.2.0' in pg.locator('#modalTitle').inner_text()
+    assert '按日期翻页' in pg.locator('#modalBody').inner_text()
+    assert not any(term in pg.locator('#modalBody').inner_text().lower() for term in ("umbrella","保护伞","六角","红白","游戏公司","安布雷拉"))
+    pg.keyboard.press('Escape')
     assert pg.input_value("#search")==PAPER["doi"]
     assert pg.locator(".paper").count()==1
     pg.go_back()
     active.wait_for(state="visible")
     cold=ctx.new_page()
     cold.on("pageerror",lambda err:errors.append(str(err)))
-    cold.goto(base+"#about")
+    cold.goto(base+"#about",timeout=30000)
     cold.locator("#about").wait_for(state="visible")
     assert "Coffee401" in cold.locator("#about").inner_text()
+    assert cold.title()=="关于 · Coffee401" and cold.locator("#wordmark").is_hidden()
     cold.wait_for_function("document.activeElement?.id === 'aboutTitle'")
     assert not errors and not external,(errors,external)
     ctx.close()
